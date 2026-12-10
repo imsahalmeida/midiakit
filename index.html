@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Michroma&family=Playfair+Display:ital,wght@0,500;0,700;1,400;1,500;1,700&family=Lexend:wght@300;400;600&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="imagens/capa.jpg" fetchpriority="high">
 <script>document.documentElement.classList.add('js');</script>
 <style>
 :root{
@@ -1195,13 +1196,13 @@ html.natal:not(.sem-aviso){--aviso:58px}
 /* Natal: luzinhas sob o menu e flocos caindo */
 .luzinhas,.flocos,.so-natal{display:none}
 .natal .so-natal{display:inline}
-.natal .luzinhas{display:block;position:fixed;left:0;right:0;top:var(--topo);height:30px;z-index:99;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 30'%3E%3Cpath d='M0 1Q30 15 60 1T120 1T180 1T240 1' fill='none' stroke='%232b0a0c' stroke-width='1.6'/%3E%3Cg%3E%3Crect x='28' y='7' width='4' height='4' rx='1' fill='%232b0a0c'/%3E%3Cellipse cx='30' cy='16' rx='4.6' ry='6' fill='%23f6a24a'/%3E%3Crect x='88' y='7' width='4' height='4' rx='1' fill='%232b0a0c'/%3E%3Cellipse cx='90' cy='16' rx='4.6' ry='6' fill='%23f4f2ee'/%3E%3Crect x='148' y='7' width='4' height='4' rx='1' fill='%232b0a0c'/%3E%3Cellipse cx='150' cy='16' rx='4.6' ry='6' fill='%23e2722a'/%3E%3Crect x='208' y='7' width='4' height='4' rx='1' fill='%232b0a0c'/%3E%3Cellipse cx='210' cy='16' rx='4.6' ry='6' fill='%23ffd27a'/%3E%3C/g%3E%3C/svg%3E") left top/240px 30px repeat-x;filter:drop-shadow(0 0 5px rgba(246,162,74,.75));animation:pisca 2.6s ease-in-out infinite alternate}
-@keyframes pisca{from{filter:drop-shadow(0 0 2px rgba(246,162,74,.35));opacity:.82}to{filter:drop-shadow(0 0 8px rgba(255,200,110,.95));opacity:1}}
+.natal .luzinhas{display:block;position:fixed;left:0;right:0;top:var(--topo);height:30px;z-index:99;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 30'%3E%3Cpath d='M0 1Q30 15 60 1T120 1T180 1T240 1' fill='none' stroke='%232b0a0c' stroke-width='1.6'/%3E%3Cg%3E%3Crect x='28' y='7' width='4' height='4' rx='1' fill='%232b0a0c'/%3E%3Cellipse cx='30' cy='16' rx='4.6' ry='6' fill='%23f6a24a'/%3E%3Crect x='88' y='7' width='4' height='4' rx='1' fill='%232b0a0c'/%3E%3Cellipse cx='90' cy='16' rx='4.6' ry='6' fill='%23f4f2ee'/%3E%3Crect x='148' y='7' width='4' height='4' rx='1' fill='%232b0a0c'/%3E%3Cellipse cx='150' cy='16' rx='4.6' ry='6' fill='%23e2722a'/%3E%3Crect x='208' y='7' width='4' height='4' rx='1' fill='%232b0a0c'/%3E%3Cellipse cx='210' cy='16' rx='4.6' ry='6' fill='%23ffd27a'/%3E%3C/g%3E%3C/svg%3E") left top/240px 30px repeat-x;filter:drop-shadow(0 0 5px rgba(246,162,74,.75));animation:luz-pisca 2.6s ease-in-out infinite alternate}
+@keyframes luz-pisca{from{opacity:.78}to{opacity:1}}
 .natal .flocos{display:block;position:fixed;inset:0;z-index:80;pointer-events:none;overflow:hidden}
-.flocos i{position:absolute;top:-24px;display:block;background:#fff;opacity:.55;-webkit-mask:var(--estrela) center/contain no-repeat;mask:var(--estrela) center/contain no-repeat;animation:cair linear infinite}
+.flocos i{position:absolute;top:-24px;display:block;will-change:transform;background:#fff;opacity:.55;-webkit-mask:var(--estrela) center/contain no-repeat;mask:var(--estrela) center/contain no-repeat;animation:cair linear infinite}
 .flocos i.bolinha{-webkit-mask:none;mask:none;border-radius:50%;filter:blur(.4px)}
 .flocos i.dourado{background:var(--laranja-claro)}
-.flocos i.neve{background:none;-webkit-mask:none;mask:none;width:auto;height:auto;line-height:1;opacity:.9;font-style:normal;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;filter:drop-shadow(0 1px 2px rgba(40,4,6,.35))}
+.flocos i.neve{background:none;-webkit-mask:none;mask:none;width:auto;height:auto;line-height:1;opacity:.9;font-style:normal;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
 @keyframes cair{from{transform:translate3d(0,-30px,0) rotate(0)}to{transform:translate3d(var(--dx,30px),105vh,0) rotate(220deg)}}
 .natal .capa .selo-capa::after{content:"edição de Natal";margin-left:10px;padding-left:10px;border-left:1px solid rgba(246,162,74,.5);color:var(--laranja-claro);font-weight:600}
 html[lang="en"].natal .capa .selo-capa::after{content:"holiday edition"}
@@ -3099,7 +3100,7 @@ const natal = { ativo: true, ate: "2027-01-06" };
   if (natal.ativo && new Date() <= new Date(natal.ate + "T23:59:59")) {
     document.documentElement.classList.add("natal");
     if (!reduzir) {
-      const n = innerWidth < 700 ? 18 : 32, caixa = $("#flocos");
+      const n = innerWidth < 700 ? 12 : 22, caixa = $("#flocos");
       let h = "";
       for (let i = 0; i < n; i++) {
         // Um em cada dois é o floco de neve do emoji ❄️
