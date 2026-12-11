@@ -1,0 +1,106 @@
+/* Ligação do portfólio com o banco.
+   1. carregarVideos: lê a tabela videos. Se o banco não responder, usa a lista fixa da página.
+   2. enviarContato: grava o formulário de contato na tabela marcas, como "lead".
+   3. registrarVisita: grava uma visita na tabela visitas. Sem cookie e sem serviço de fora. */
+(function () {
+  var db = function () { return window.banco || null; };
+  var ehLocal = function (link) { return /^videos\//.test(link || ""); };
+  var ehMp4 = function (link) { return /\.mp4(\?|#|$)/i.test(link || ""); };
+
+  // Transforma uma linha da tabela no formato que o site já usa nos cartões
+  function paraCartao(v, nichos) {
+    var n = nichos.find(function (x) { return x.id === v.nicho; });
+    var link = (v.link || "").trim();
+    var capa = (v.capa || "").trim();
+    if (!capa && ehLocal(link) && ehMp4(link)) capa = link.replace(/\.mp4$/i, ".jpg");
+    var cartao = {
+      nicho: v.nicho,
+      tipo: n ? n.nome : (v.formato || ""),
+      marca: v.marca || "",
+      contexto: v.titulo || "",
+      destaque: v.destaque || "",
+      capa: capa || ""
+    };
+    if (ehMp4(link)) cartao.video = link;
+    else if (link) cartao.link = link;
+    return cartao;
+  }
+
+  function comTempo(promessa, ms) {
+    return Promise.race([
+      promessa,
+      new Promise(function (_, nao) { setTimeout(function () { nao(new Error("tempo esgotado")); }, ms); })
+    ]);
+  }
+
+  // Devolve a lista de vídeos do banco ou, se algo der errado, a lista fixa
+  window.carregarVideos = function (fixos, nichos) {
+    if (!db()) return Promise.resolve(fixos);
+    var consulta = db().from("videos").select("*")
+      .eq("visivel", true).eq("exemplo", false)
+      .order("ordem", { ascending: true });
+    return comTempo(consulta, 6000).then(function (r) {
+      if (r.error || !r.data || !r.data.length) return fixos;
+      return r.data.map(function (v) { return paraCartao(v, nichos); });
+    }).catch(function () { return fixos; });
+  };
+
+  // Formulário de contato: vira uma marca com situação "lead"
+  window.enviarContato = function (form) {
+    if (!db()) return Promise.resolve(false);
+    var f = new FormData(form);
+    var pega = function (k) { return String(f.get(k) || "").trim().slice(0, 2000); };
+    var nome = pega("marca") || pega("nome");
+    var partes = [];
+    if (pega("nome")) partes.push("Contato: " + pega("nome"));
+    if (pega("orcamento")) partes.push("Orçamento: " + pega("orcamento"));
+    if (pega("mensagem")) partes.push("Mensagem: " + pega("mensagem"));
+    partes.push("Veio pelo formulário do portfólio");
+    var hoje = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date());
+    return comTempo(db().from("marcas").insert({
+      nome: nome.slice(0, 200),
+      email: pega("email").slice(0, 200),
+      situacao: "lead",
+      origem: "site",
+      obs: partes.join("\n").slice(0, 5000),
+      ultimo_contato: hoje
+    }), 10000).then(function (r) { return !r.error; }).catch(function () { return false; });
+  };
+
+  // De onde a pessoa veio, num nome fácil de ler
+  function origemDaVisita() {
+    try {
+      var p = new URLSearchParams(location.search);
+      var utm = p.get("utm_source") || p.get("origem");
+      if (utm) return utm.slice(0, 60);
+      if (!document.referrer) return "Direto";
+      var host = new URL(document.referrer).hostname.replace(/^www\./, "");
+      if (host === location.hostname) return "Direto";
+      var nomes = [
+        [/instagram\.com$/, "Instagram"], [/tiktok\.com$/, "TikTok"], [/(facebook\.com|fb\.com|fb\.me)$/, "Facebook"],
+        [/(whatsapp\.com|wa\.me)$/, "WhatsApp"], [/linkedin\.com$|lnkd\.in$/, "LinkedIn"], [/(youtube\.com|youtu\.be)$/, "YouTube"],
+        [/(^|\.)google\./, "Google"], [/bing\.com$/, "Bing"], [/(t\.co|twitter\.com|x\.com)$/, "X"],
+        [/threads\.(net|com)$/, "Threads"], [/linktr\.ee$/, "Linktree"], [/mail\./, "E-mail"]
+      ];
+      for (var i = 0; i < nomes.length; i++) if (nomes[i][0].test(host)) return nomes[i][1];
+      return host.slice(0, 60);
+    } catch (e) { return "Direto"; }
+  }
+
+  // Uma visita por aba aberta. Não conta quando é a Sarah (logada no painel neste navegador).
+  window.registrarVisita = function () {
+    if (!db()) return;
+    try {
+      if (sessionStorage.getItem("visitaContada") === "1") return;
+      if (localStorage.getItem("naoContarVisita") === "1") return;
+    } catch (e) {}
+    var origem = origemDaVisita();
+    if (origem === "") return;
+    db().auth.getSession().then(function (s) {
+      if (s && s.data && s.data.session) return;
+      return db().from("visitas").insert({ pagina: location.pathname.slice(0, 200), origem: origem }).then(function (r) {
+        if (!r.error) { try { sessionStorage.setItem("visitaContada", "1"); } catch (e) {} }
+      });
+    }).catch(function () {});
+  };
+})();

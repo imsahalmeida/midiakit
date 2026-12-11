@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Entrar | Painel Sarah Almeida</title>
+<meta name="theme-color" content="#8c1a1e">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --vinho:#4f0a10;--vermelho:#8c1a1e;--vermelho-vivo:#a3161b;--laranja:#b24b0c;--laranja-claro:#f6a24a;
+  --pessego:#f8d2a8;--creme:#f4f2ee;--tinta:#2b0a0c;
+  --fonte:"Lexend",system-ui,sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;font-family:var(--fonte);font-weight:300;font-size:14px;line-height:1.5;color:var(--tinta);
+  background:radial-gradient(120% 80% at 20% 0%,#a3161b 0%,var(--vermelho) 45%,var(--vinho) 100%)}
+.cartao{width:100%;max-width:360px;background:var(--creme);border-radius:24px;padding:28px 26px 24px;box-shadow:0 20px 60px rgba(30,4,6,.35)}
+.marca{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--vermelho);font-weight:600;margin:0 0 4px}
+h1{font-size:18px;font-weight:600;margin:0 0 18px}
+label{display:block;font-size:12px;font-weight:400;color:#6b4a4c;margin:0 0 5px}
+input{width:100%;font:inherit;font-size:14px;color:var(--tinta);background:#fff;border:1px solid #e3d6d0;border-radius:14px;padding:.7em .9em;margin:0 0 14px;outline:none;transition:border-color .15s,box-shadow .15s}
+input:focus{border-color:var(--vermelho);box-shadow:0 0 0 3px rgba(140,26,30,.12)}
+button{font:inherit;cursor:pointer}
+.btn{width:100%;border:0;border-radius:999px;background:var(--vermelho);color:var(--creme);font-weight:600;font-size:14px;padding:.8em 1em;margin-top:4px;transition:background .15s}
+.btn:hover{background:var(--vermelho-vivo)}
+.btn:disabled{opacity:.6;cursor:wait}
+.link{display:block;margin:14px auto 0;background:none;border:0;color:var(--vermelho);font-size:13px;text-decoration:underline;text-underline-offset:3px}
+.faixa{display:none;border-radius:14px;padding:.7em .9em;margin:0 0 14px;font-size:13px}
+.faixa.erro{display:block;background:#fbe3e1;color:#8c1a1e;border:1px solid #f1c2be}
+.faixa.ok{display:block;background:#fdf0de;color:#7a3a08;border:1px solid #f6d3a6}
+[hidden]{display:none!important}
+.volta{display:block;text-align:center;margin-top:16px;font-size:12px;color:rgba(244,242,238,.8)}
+.volta a{color:inherit}
+</style>
+</head>
+<body>
+<main>
+  <div class="cartao">
+    <p class="marca">Sarah Almeida</p>
+
+    <!-- Entrar -->
+    <form id="form-entrar" novalidate>
+      <h1>Entrar no painel</h1>
+      <div class="faixa" id="faixa" role="alert"></div>
+      <label for="email">E-mail</label>
+      <input id="email" name="email" type="email" autocomplete="username" required>
+      <label for="senha">Senha</label>
+      <input id="senha" name="senha" type="password" autocomplete="current-password" required>
+      <button class="btn" type="submit" id="btn-entrar">Entrar</button>
+      <button class="link" type="button" id="btn-esqueci">Esqueci minha senha</button>
+    </form>
+
+    <!-- Nova senha (abre quando você clica no link do e-mail de recuperação) -->
+    <form id="form-nova" novalidate hidden>
+      <h1>Criar uma senha nova</h1>
+      <div class="faixa" id="faixa-nova" role="alert"></div>
+      <label for="nova">Senha nova (mínimo 8 caracteres)</label>
+      <input id="nova" type="password" autocomplete="new-password" minlength="8" required>
+      <label for="nova2">Repita a senha nova</label>
+      <input id="nova2" type="password" autocomplete="new-password" minlength="8" required>
+      <button class="btn" type="submit" id="btn-nova">Salvar senha e entrar</button>
+    </form>
+  </div>
+  <p class="volta"><a href="../">Voltar para o portfólio</a></p>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../js/banco.js"></script>
+<script>
+(function () {
+  var db = window.banco;
+  var $ = function (s) { return document.querySelector(s); };
+  var recuperando = /type=recovery/.test(location.hash) || /type=recovery/.test(location.search);
+
+  function faixa(el, texto, tipo) {
+    el.textContent = texto;
+    el.className = "faixa " + (texto ? tipo : "");
+  }
+  function irProPainel() {
+    try { localStorage.setItem("naoContarVisita", "1"); } catch (e) {}
+    location.replace("../admin/");
+  }
+  function mostrarNovaSenha() {
+    recuperando = true;
+    $("#form-entrar").hidden = true;
+    $("#form-nova").hidden = false;
+    $("#nova").focus();
+  }
+
+  if (!db) {
+    faixa($("#faixa"), "Não consegui conectar ao banco. Confira a internet e recarregue a página.", "erro");
+    $("#btn-entrar").disabled = true;
+    return;
+  }
+
+  db.auth.onAuthStateChange(function (evento) {
+    if (evento === "PASSWORD_RECOVERY") mostrarNovaSenha();
+  });
+
+  if (recuperando) {
+    mostrarNovaSenha();
+  } else {
+    // Já tem sessão aberta? Vai direto pro painel.
+    // (Se veio de um link de e-mail com código, espera um instante pra saber se é recuperação de senha.)
+    var espera = /[?&]code=/.test(location.search) ? 1500 : 0;
+    db.auth.getSession().then(function (r) {
+      setTimeout(function () {
+        if (!recuperando && r && r.data && r.data.session) irProPainel();
+      }, espera);
+    });
+  }
+
+  function traduzir(erro) {
+    var m = ((erro && (erro.code || "")) + " " + (erro && erro.message || "")).toLowerCase();
+    if (/invalid|credentials|password|user not found/.test(m)) return "E-mail ou senha incorretos";
+    if (/not confirmed|confirm/.test(m)) return "Esse e-mail ainda não foi confirmado. Veja a sua caixa de entrada.";
+    if (/rate|too many|seconds/.test(m)) return "Muitas tentativas seguidas. Espere um minuto e tente de novo.";
+    if (/fetch|network|failed/.test(m)) return "Sem conexão com o banco. Confira a internet e tente de novo.";
+    return "E-mail ou senha incorretos";
+  }
+
+  $("#form-entrar").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var email = $("#email").value.trim(), senha = $("#senha").value;
+    if (!email || !senha) { faixa($("#faixa"), "Preencha o e-mail e a senha.", "erro"); return; }
+    $("#btn-entrar").disabled = true;
+    $("#btn-entrar").textContent = "Entrando...";
+    db.auth.signInWithPassword({ email: email, password: senha }).then(function (r) {
+      if (r.error) throw r.error;
+      irProPainel();
+    }).catch(function (err) {
+      faixa($("#faixa"), traduzir(err), "erro");
+      $("#btn-entrar").disabled = false;
+      $("#btn-entrar").textContent = "Entrar";
+    });
+  });
+
+  $("#btn-esqueci").addEventListener("click", function () {
+    var email = $("#email").value.trim();
+    if (!email) { faixa($("#faixa"), "Escreva o seu e-mail no campo acima e clique de novo em \"Esqueci minha senha\".", "erro"); $("#email").focus(); return; }
+    var volta = location.origin + location.pathname;
+    db.auth.resetPasswordForEmail(email, { redirectTo: volta }).then(function (r) {
+      if (r.error && /rate|seconds|too many/i.test(r.error.message || "")) {
+        faixa($("#faixa"), "Um e-mail de recuperação acabou de ser enviado. Espere um minuto antes de pedir outro.", "erro");
+        return;
+      }
+      faixa($("#faixa"), "Se esse e-mail tiver acesso ao painel, o link para criar uma senha nova chega em alguns minutos. Olhe também o spam.", "ok");
+    }).catch(function () {
+      faixa($("#faixa"), "Sem conexão com o banco. Confira a internet e tente de novo.", "erro");
+    });
+  });
+
+  $("#form-nova").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var a = $("#nova").value, b = $("#nova2").value;
+    if (a.length < 8) { faixa($("#faixa-nova"), "A senha precisa ter pelo menos 8 caracteres.", "erro"); return; }
+    if (a !== b) { faixa($("#faixa-nova"), "As duas senhas não estão iguais.", "erro"); return; }
+    $("#btn-nova").disabled = true;
+    db.auth.updateUser({ password: a }).then(function (r) {
+      if (r.error) throw r.error;
+      history.replaceState(null, "", location.pathname);
+      irProPainel();
+    }).catch(function (err) {
+      var m = (err && err.message || "").toLowerCase();
+      var texto = /session|expired|jwt|missing/.test(m) ? "O link de recuperação expirou. Volte, clique em \"Esqueci minha senha\" e use o e-mail novo."
+        : /same|different/.test(m) ? "A senha nova precisa ser diferente da antiga."
+        : /weak|short|characters/.test(m) ? "Essa senha é fraca demais. Tente uma mais longa, com letras e números."
+        : "Não consegui salvar a senha. Tente de novo.";
+      faixa($("#faixa-nova"), texto, "erro");
+      $("#btn-nova").disabled = false;
+    });
+  });
+})();
+</script>
+</body>
+</html>

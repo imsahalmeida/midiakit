@@ -1209,6 +1209,8 @@ html[lang="en"].natal .capa .selo-capa::after{content:"holiday edition"}
 .natal .rodape{position:relative}
 @media (prefers-reduced-motion:reduce){.natal .flocos{display:none}.natal .luzinhas{animation:none}}
 @media (max-width:620px){.natal .luzinhas{height:22px;background-size:176px 22px}.natal .capa .selo-capa::after{display:block;margin:4px 0 0;padding:0;border:0}}
+.trabalho .destaque-video{font-weight:600;color:var(--laranja);font-size:.78rem;margin-top:2px}
+.erro-envio{margin:12px 0 0;padding:.7em 1em;border-radius:14px;background:rgba(20,11,12,.5);color:var(--pessego);font-size:.85rem}
 </style>
 </head>
 <body>
@@ -1647,9 +1649,7 @@ html[lang="en"].natal .capa .selo-capa::after{content:"holiday edition"}
           <h2 id="titulo-contato">Bora criar algo <em>juntos</em>?</h2>
           <p class="intro">Conta um pouco sobre a sua marca e o que você quer alcançar. Eu respondo rapidinho com uma proposta feita sob medida.</p>
         </div>
-        <!-- Formulário: hoje ele só mostra a confirmação na tela.
-             Para receber as mensagens no e-mail, crie um formulário grátis no Formspree
-             e coloque action="https://formspree.io/f/SEU_CODIGO" na tag form (o script já envia por fetch). -->
+        <!-- Formulário: cada envio entra na sua base de Marcas do painel admin, como "Lead". -->
         <form id="form-contato" novalidate>
           <div class="form-grid">
             <div class="campo">
@@ -1797,6 +1797,11 @@ html[lang="en"].natal .capa .selo-capa::after{content:"holiday edition"}
   </div>
 </div>
 
+<!-- Banco de dados: vídeos, formulário de contato e visitas -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/banco.js"></script>
+<script src="js/nichos.js"></script>
+<script src="js/site-banco.js"></script>
 <script>
 /* =========================================================
    DADOS DO PORTFÓLIO: edite aqui sem mexer no HTML
@@ -1986,26 +1991,12 @@ const resumoDestaques = [
 ];
 
 /* NICHOS: cada um vira uma linha de carrossel */
-const nichos = [
-  { id: "fitness", nome: "Fitness", frase: "Treino, academia e evolução de verdade" },
-  { id: "modafit", nome: "Moda fitness", frase: "Looks de treino, caimento e conforto em movimento" },
-  { id: "suplementos", nome: "Suplementação e bem-estar", frase: "Suplementos, chás e rotina de autocuidado" },
-  { id: "alimentacao", nome: "Alimentação", frase: "Comidas, bebidas e marmitas no dia a dia" },
-  { id: "restaurantes", nome: "Restaurantes & Delivery", frase: "Restaurantes, docerias e pedidos chegando em casa" },
-  { id: "saude", nome: "Saúde e Estética", frase: "Clínicas, dentistas, quiropraxia e tratamentos" },
-  { id: "moda", nome: "Moda", frase: "Roupas, camisetas e looks no dia a dia" },
-  { id: "acessorios", nome: "Acessórios", frase: "Óculos, relógios, bolsas e detalhes do look" },
-  { id: "haircare", nome: "Haircare", frase: "Uso real, finalização e resultado no cabelo" },
-  { id: "make", nome: "Maquiagem e perfumes", frase: "Make, batom e fragrâncias em uso real" },
-  { id: "skincare", nome: "Skincare e bodycare", frase: "Cuidados com a pele, o corpo e a rotina" },
-  { id: "experiencias", nome: "Experiências", frase: "Motéis, salões, eventos e lugares para viver" },
-  { id: "tattoo", nome: "Tattoo & Piercing", frase: "Estúdios, tatuagens, piercings e eventos de tattoo" },
-  { id: "lifestyle", nome: "Lifestyle", frase: "Pole, flexibilidade, bastidores e dia a dia" },
-  { id: "tech", nome: "Tech & Apps", frase: "Aparelhos, apps e compras online em uso real" }
-];
+/* NICHOS: a lista fica em js/nichos.js (o painel admin usa a mesma) */
+const nichos = window.NICHOS;
 
-/* VÍDEOS por nicho (9:16). arquivo: nome do vídeo e da capa dentro da pasta videos/ */
-const videos = [
+/* VÍDEOS por nicho (9:16): agora eles vêm do painel admin (tabela videos do banco).
+   Esta lista fixa só é usada se o banco não responder, pra o site nunca ficar vazio. */
+const videosFixos = [
   { nicho: "fitness", tipo: "Fitness", marca: "Treinador Thiago Vilela", contexto: "consultoria de treino", arquivo: "thiago-vilela" },
   { nicho: "fitness", tipo: "Fitness", marca: "Treinador Thiago Vilela", contexto: "treino", arquivo: "d-treinador-thiago-vilela" },
   { nicho: "fitness", tipo: "Fitness", marca: "Treinador Thiago Vilela", contexto: "registrando a evolução", arquivo: "s3-thiago-vilela-2" },
@@ -2576,9 +2567,10 @@ const depoimentos = [
     <article class="trabalho ${ehVideo ? "" : "foto"}">
       ${envolto}
       <h4>${esc(t.marca || t.tipo)}</h4>
-      <p>${esc(t.contexto)}</p>
+      <p>${esc(t.contexto)}</p>${t.destaque ? `<p class="destaque-video">${esc(t.destaque)}</p>` : ""}
     </article>`;
   };
+  function montarNichos(videos) {
   const comItens = nichos.map((n) => {
     const v = videos.filter((x) => x.nicho === n.id);
     // As fotos UGC ficam só na galeria; o nicho aparece quando tiver vídeo
@@ -2626,6 +2618,7 @@ const depoimentos = [
     });
     if (abasN.length) escolher(abasN[0], false);
   })();
+  }
   // Vídeos dos nichos: tocam ali mesmo no card, um de cada vez
   const tocarVideo = (e) => {
     const b = e.target.closest("[data-video]");
@@ -2868,8 +2861,9 @@ const depoimentos = [
     ant.disabled = t.scrollLeft <= 2;
     prox.disabled = t.scrollLeft >= fim;
   }
-  document.querySelectorAll("[data-carrossel]").forEach((c) => {
+  const ligarCarrossel = (c) => {
     const t = c.querySelector(".trilho");
+    if (!t || !t.firstElementChild) return;
     const porSlide = c.dataset.passo === "slide";
     const passo = () => porSlide ? t.firstElementChild.offsetWidth + parseFloat(getComputedStyle(t).columnGap || 0) : t.clientWidth * 0.9;
     if (porSlide) {
@@ -2898,7 +2892,16 @@ const depoimentos = [
     t.addEventListener("scroll", () => atualizarSetas(c), { passive: true });
     window.addEventListener("resize", () => atualizarSetas(c));
     atualizarSetas(c);
+  };
+  document.querySelectorAll("[data-carrossel]").forEach(ligarCarrossel);
+
+  // Vídeos por nicho: lidos do banco (painel admin). Se o banco falhar, usa a lista fixa.
+  window.carregarVideos(videosFixos, nichos).then((lista) => {
+    montarNichos(lista);
+    document.querySelectorAll("#linhas-nichos [data-carrossel]").forEach(ligarCarrossel);
+    window.dispatchEvent(new Event("resize"));
   });
+  window.registrarVisita();
 
   // Indicadores do carrossel de modelos em casal
   (function () {
@@ -3005,6 +3008,20 @@ const depoimentos = [
         return;
       }
       form.querySelectorAll("[aria-invalid]").forEach((c) => c.removeAttribute("aria-invalid"));
+      if (form.id === "form-contato") {
+        const botao = form.querySelector("[type=submit]");
+        botao.disabled = true;
+        const ok = await window.enviarContato(form);
+        botao.disabled = false;
+        if (!ok) {
+          erroEl.textContent = "Não consegui enviar agora. Me chama pelo WhatsApp ou pelo e-mail ao lado.";
+          erroEl.classList.remove("sr-only");
+          erroEl.classList.add("erro-envio");
+          return;
+        }
+        erroEl.textContent = "";
+        erroEl.classList.remove("erro-envio");
+      }
       const destino = form.getAttribute("action");
       if (destino) {
         try { await fetch(destino, { method: "POST", body: new FormData(form), headers: { Accept: "application/json" } }); } catch (err) {}

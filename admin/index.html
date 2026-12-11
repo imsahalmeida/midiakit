@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="pt-BR" class="conferindo">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Painel | Sarah Almeida</title>
+<meta name="theme-color" content="#8c1a1e">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;600&display=swap" rel="stylesheet">
+<style>html.conferindo body{visibility:hidden}</style>
+<link rel="stylesheet" href="painel.css">
+</head>
+<body>
+<!-- Ícones de traço, usados no menu e nos botões -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-play" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M10 9l5 3-5 3z"/></symbol>
+  <symbol id="i-marcas" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12h18"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+  <symbol id="i-camp" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 12l3 3 5-6"/></symbol>
+  <symbol id="i-sair" viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+  <symbol id="i-mais" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-baixar" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
+  <symbol id="i-olho" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-olho-f" viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6 0 10 7 10 7a17 17 0 0 1-3 3.7M6.6 6.6C3.9 8.4 2 12 2 12s4 7 10 7a9.6 9.6 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2"/></symbol>
+  <symbol id="i-lapis" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4"/></symbol>
+  <symbol id="i-lixo" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
+  <symbol id="i-alca" viewBox="0 0 24 24"><circle cx="9" cy="6" r="1"/><circle cx="15" cy="6" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="9" cy="18" r="1"/><circle cx="15" cy="18" r="1"/></symbol>
+  <symbol id="i-zap" viewBox="0 0 24 24"><path d="M3 21l1.7-5A8.5 8.5 0 1 1 8 19.3z"/><path d="M9 9.5c.3 2.5 2.5 4.8 5 5.2l1.2-1.3 2 1-.4 1.6c-3.8.4-8.5-4.3-8.1-8.1l1.6-.4 1 2z"/></symbol>
+  <symbol id="i-insta" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h0"/></symbol>
+  <symbol id="i-esq" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-dir" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+  <symbol id="i-estrela" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 17l-5.4 2.8 1.1-6.1-4.5-4.3 6.1-.8z"/></symbol>
+  <symbol id="i-fechar" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+</svg>
+
+<aside class="menu" id="menu" aria-label="Menu do painel">
+  <div class="menu-topo"><b>Sarah Almeida</b><small>painel</small></div>
+  <nav>
+    <p class="menu-secao">meu site</p>
+    <a href="#portfolio" data-aba="portfolio"><svg class="ic"><use href="#i-play"/></svg>Portfólio</a>
+    <a href="#marcas" data-aba="marcas"><svg class="ic"><use href="#i-marcas"/></svg>Marcas</a>
+    <p class="menu-secao">minha rotina</p>
+    <a href="#calendario" data-aba="calendario"><svg class="ic"><use href="#i-cal"/></svg>Calendário</a>
+    <a href="#campanhas" data-aba="campanhas"><svg class="ic"><use href="#i-camp"/></svg>Campanhas</a>
+    <a href="#checklist" data-aba="checklist"><svg class="ic"><use href="#i-check"/></svg>Checklist</a>
+  </nav>
+  <div class="menu-pe">
+    <span id="meu-email"></span>
+    <button type="button" id="sair"><svg class="ic"><use href="#i-sair"/></svg>Sair</button>
+  </div>
+</aside>
+<div class="fundo-gaveta" id="fundo-gaveta"></div>
+
+<main class="conteudo">
+  <header class="topo">
+    <button type="button" class="abrir-menu" id="abrir-menu" aria-label="Abrir menu"><svg class="ic"><use href="#i-menu"/></svg></button>
+    <h1 id="titulo-aba">Painel</h1>
+    <a class="ver-site" href="../" target="_blank" rel="noopener"><svg class="ic"><use href="#i-link"/></svg>Ver meu site</a>
+  </header>
+  <div id="avisos" aria-live="polite"></div>
+
+  <section class="aba" id="aba-portfolio" hidden></section>
+  <section class="aba" id="aba-marcas" hidden></section>
+  <section class="aba" id="aba-calendario" hidden></section>
+  <section class="aba" id="aba-campanhas" hidden></section>
+  <section class="aba" id="aba-checklist" hidden></section>
+</main>
+
+<div id="toast" role="status"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../js/banco.js"></script>
+<script src="painel.js"></script>
+<script src="../js/nichos.js"></script>
+<script src="../js/biblioteca.js"></script>
+<script src="aba-portfolio.js"></script>
+<script src="aba-marcas.js"></script>
+<script src="aba-calendario.js"></script>
+<script src="aba-campanhas.js"></script>
+<script src="aba-checklist.js"></script>
+<script>
+  if (window.P) P.comecar();
+  else {
+    document.documentElement.classList.remove("conferindo");
+    document.querySelector(".conteudo").innerHTML = '<div class="aviso erro">Não consegui carregar o painel. Recarregue a página. Se continuar, confira a internet.</div>';
+  }
+</script>
+</body>
+</html>
