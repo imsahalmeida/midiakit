@@ -915,7 +915,9 @@ section,.rodape{isolation:isolate}
   .hamburguer{display:block}
   .menu a{background:transparent;border-color:transparent;border-radius:12px}
   .topo .btn{display:none}
-  .menu{position:fixed;top:var(--topo);left:0;right:0;flex-direction:column;gap:0;background:var(--vinho);border-bottom:3px solid var(--laranja-vivo);padding:8px 16px 16px;max-height:calc(100vh - var(--topo));overflow-y:auto;transform:translateY(-12px);opacity:0;visibility:hidden;transition:opacity .25s,transform .25s,visibility .25s}
+  /* O menu abre colado na barra, cabe na tela e rola sozinho; a página de trás fica parada */
+  html.menu-aberto,html.menu-aberto body{overflow:hidden;overscroll-behavior:none}
+  .menu{position:absolute;top:100%;left:0;right:0;flex-direction:column;flex-wrap:nowrap;gap:0;background:var(--vinho);border-bottom:3px solid var(--laranja-vivo);padding:8px 16px calc(84px + env(safe-area-inset-bottom,0px));max-height:calc(100vh - var(--topo));max-height:calc(100dvh - var(--topo));overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;transform:translateY(-12px);opacity:0;visibility:hidden;transition:opacity .25s,transform .25s,visibility .25s}
   .menu.aberto{transform:none;opacity:1;visibility:visible}
   .menu a{font-size:.95rem;padding:.8em 1em}
   .influ-grid{grid-template-columns:1fr 1fr}
@@ -2978,14 +2980,19 @@ window.montarSite = function () {
 
   // Menu sanduíche
   const hamb = $(".hamburguer"), menu = $("#menu-lista");
-  const fechaMenu = () => { menu.classList.remove("aberto"); hamb.setAttribute("aria-expanded", "false"); hamb.setAttribute("aria-label", "Abrir menu"); };
+  const fechaMenu = () => { menu.classList.remove("aberto"); document.documentElement.classList.remove("menu-aberto"); hamb.setAttribute("aria-expanded", "false"); hamb.setAttribute("aria-label", "Abrir menu"); };
   hamb.addEventListener("click", () => {
     const abre = !menu.classList.contains("aberto");
     menu.classList.toggle("aberto", abre);
+    document.documentElement.classList.toggle("menu-aberto", abre);
+    if (abre) menu.scrollTop = 0;
     hamb.setAttribute("aria-expanded", abre);
     hamb.setAttribute("aria-label", abre ? "Fechar menu" : "Abrir menu");
   });
   menu.addEventListener("click", (e) => { if (e.target.closest("a")) fechaMenu(); });
+  // Com o menu aberto, arrastar fora dele não move a página, e tocar fora fecha
+  document.addEventListener("touchmove", (e) => { if (menu.classList.contains("aberto") && !e.target.closest("#menu-lista")) e.preventDefault(); }, { passive: false });
+  document.addEventListener("click", (e) => { if (menu.classList.contains("aberto") && !e.target.closest(".nav")) fechaMenu(); });
 
   // Menu marca a seção que está na tela
   const linksMenu = [...menu.querySelectorAll("a")];
