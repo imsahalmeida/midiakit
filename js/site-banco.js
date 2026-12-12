@@ -2,7 +2,7 @@
    1. carregarVideos: lê a tabela videos. Se o banco não responder, usa a lista fixa da página.
    2. enviarContato: grava o formulário de contato na tabela marcas, como "lead".
    3. registrarVisita: grava uma visita na tabela visitas. Sem cookie e sem serviço de fora.
-   4. registrarEvento: anota vídeo clicado, chegada ao formulário e mensagem enviada. */
+   4. registrarEvento: anota vídeo clicado, chegada ao formulário, mensagem enviada e clique no WhatsApp. */
 (function () {
   var db = function () { return window.banco || null; };
   var ehLocal = function (link) { return /^videos\//.test(link || ""); };
@@ -133,6 +133,27 @@
     return com ? com.getAttribute("aria-label").replace(/^(Assistir ao vídeo|Ver)\s+/i, "") : "";
   }
 
+  // Qual botão do WhatsApp foi clicado, pelo texto que ele já leva escrito
+  function nomeDoWhats(href) {
+    var texto = "";
+    try { texto = new URL(href).searchParams.get("text") || ""; } catch (e) {}
+    var m = texto.match(/pacote (.+) de (.+?)\.?$/i);
+    if (m) return "Pacote " + m[1] + " (" + m[2] + ")";
+    m = texto.match(/interesse em (.+?)\.?$/i);
+    if (m) return "Serviço: " + m[1];
+    if (/modelos em casal/i.test(texto)) return "Modelos em casal";
+    if (/como modelo/i.test(texto)) return "Trabalho como modelo";
+    if (/fim de ano/i.test(texto)) return "Aviso de fim de ano, no topo";
+    if (/vim pelo seu portf/i.test(texto)) return "Número do WhatsApp, no contato";
+    return texto ? "Outro botão" : "WhatsApp do rodapé";
+  }
+
+  // Anota duas coisas: que esta visita clicou no WhatsApp (uma vez só) e em qual botão
+  window.anotarWhats = function (botao) {
+    registrarEvento("whatsapp");
+    registrarEvento("whatsapp", botao, botao);
+  };
+
   window.registrarVisita = function () {
     if (!db()) return;
     visita = contarVisita();
@@ -145,6 +166,8 @@
     // Vídeo que abre fora (Instagram, TikTok, YouTube)
     document.addEventListener("click", function (e) {
       if (e.defaultPrevented || !e.target.closest) return;
+      var w = e.target.closest('a[href*="wa.me/"]');
+      if (w) window.anotarWhats(nomeDoWhats(w.href));
       var a = e.target.closest("#linhas-nichos a[href], a.case-video[href]");
       if (a) registrarEvento("clique", a.getAttribute("href"), nomeDoVideo(a));
     });

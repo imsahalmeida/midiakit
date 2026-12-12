@@ -3041,6 +3041,7 @@ const depoimentos = [
     const linhas = ["Oi, Sarah! Vim pelo seu portfólio e quero conversar sobre uma parceria.", "", "Nome: " + nome, "E-mail: " + email];
     if (marca) linhas.push("Marca ou agência: " + marca);
     window.open("https://wa.me/5511978855896?text=" + encodeURIComponent(linhas.join("\n")), "_blank", "noopener");
+    if (window.anotarWhats) window.anotarWhats("Cartão que pede nome e e-mail");
   });
   prepararForm($("#form-kit"), $("#erro-kit"), $("#ok-kit"), () => { $("#modal-conteudo").hidden = true; try { localStorage.setItem("popupEnviado", "1"); } catch (e) {} });
 
@@ -3183,6 +3184,7 @@ const natal = { ativo: true, ate: "2027-01-06" };
     if (obj.length) linhas.push("Objetivo: " + obj.join(", "));
     if (ideia) linhas.push("Ideia: " + ideia);
     window.open("https://wa.me/5511978855896?text=" + encodeURIComponent(linhas.join("\n")), "_blank", "noopener");
+    if (window.anotarWhats) window.anotarWhats("Orçamento personalizado");
   });
 })();
 </script>

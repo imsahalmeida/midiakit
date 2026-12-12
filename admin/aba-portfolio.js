@@ -107,11 +107,19 @@
       : `<p class="vazio">Quando alguém der play num vídeo do seu portfólio, aqui aparecem os 10 mais clicados.</p>`;
 
     const abriram = soma("visita"), rolaram = soma("formulario"), mandaram = soma("mensagem");
+    // A linha sem detalhe conta a visita uma vez; as com detalhe dizem qual botão
+    const whats = linhas.filter((x) => x.tipo === "whatsapp");
+    const clicaram = whats.filter((x) => !x.detalhe).reduce((s, x) => s + P.num(x.total), 0);
+    const botoes = whats.filter((x) => x.detalhe).map((x) => ({ nome: x.detalhe, n: P.num(x.total) })).sort((a, b) => b.n - a.n).slice(0, 10);
     const pct = (n) => (abriram > 0 ? Math.min(100, Math.round((n / abriram) * 100)) : 0) + "% de quem visitou";
     el.querySelector("#pf-funil").innerHTML = resumo === null ? falta : `<div class="funil">
       <div><strong>${abriram}</strong><span>Abriram o portfólio</span><small>todas as visitas registradas</small></div>
       <div><strong>${rolaram}</strong><span>Rolaram até o formulário</span><small>${pct(rolaram)}</small></div>
-      <div><strong>${mandaram}</strong><span>Mandaram mensagem</span><small>${pct(mandaram)}</small></div></div>`;
+      <div><strong>${clicaram}</strong><span>Clicaram no WhatsApp</span><small>${pct(clicaram)}</small></div>
+      <div><strong>${mandaram}</strong><span>Mandaram o formulário</span><small>${pct(mandaram)}</small></div></div>`;
+    el.querySelector("#pf-whats").innerHTML = resumo === null ? falta
+      : botoes.length ? listaBarras(botoes)
+      : `<p class="vazio">Quando alguém clicar num botão do WhatsApp no seu site, aqui aparece qual foi. Clicar não garante que a pessoa mandou a mensagem.</p>`;
   }
 
   function desenharVideos() {
@@ -260,6 +268,7 @@
         <div class="bloco"><h2>Por onde as pessoas chegaram <span class="nota">últimos 14 dias</span></h2><div id="pf-origens"></div></div>
         <div class="bloco"><h2>Vídeos mais clicados</h2><div id="pf-cliques"><p class="vazio">Carregando...</p></div></div>
         <div class="bloco"><h2>Do primeiro clique até a mensagem</h2><div id="pf-funil"><p class="vazio">Carregando...</p></div></div>
+        <div class="bloco"><h2>Botões do WhatsApp mais clicados</h2><div id="pf-whats"><p class="vazio">Carregando...</p></div></div>
         <div class="bloco">
           <div class="bloco-topo"><h2>Meus vídeos <span class="nota" id="pf-qtd"></span></h2>
             <span class="nota">Arraste pela alcinha para mudar a ordem no site</span>

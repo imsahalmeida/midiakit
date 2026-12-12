@@ -8,7 +8,8 @@
 
 -- 1. CAMPOS NOVOS na tabela visitas. As visitas antigas continuam lá.
 -- O que aconteceu: 'visita' (abriu o site), 'clique' (tocou um vídeo),
--- 'formulario' (rolou até o formulário) ou 'mensagem' (mandou o formulário).
+-- 'formulario' (rolou até o formulário), 'mensagem' (mandou o formulário)
+-- ou 'whatsapp' (clicou num botão do WhatsApp).
 -- "detalhe" é o link do vídeo clicado e "rotulo" é o nome dele.
 alter table public.visitas add column if not exists tipo text not null default 'visita';
 alter table public.visitas add column if not exists detalhe text;
@@ -16,13 +17,13 @@ alter table public.visitas add column if not exists rotulo text;
 
 
 -- 2. A TRANCA. Quem é de fora continua podendo só INSERIR, e só nestes
--- quatro tipos, com a hora certa e textos curtos. Ler, só você.
+-- cinco tipos, com a hora certa e textos curtos. Ler, só você.
 drop policy if exists "registrar visita" on public.visitas;
 create policy "registrar visita" on public.visitas
   for insert to anon, authenticated
   with check (
     data between now() - interval '5 minutes' and now() + interval '5 minutes'
-    and tipo in ('visita', 'clique', 'formulario', 'mensagem')
+    and tipo in ('visita', 'clique', 'formulario', 'mensagem', 'whatsapp')
     and coalesce(length(pagina), 0) <= 200
     and coalesce(length(origem), 0) <= 60
     and coalesce(length(detalhe), 0) <= 300
