@@ -5,6 +5,11 @@
    4. registrarEvento: anota vídeo clicado, chegada ao formulário, mensagem enviada e clique no WhatsApp. */
 (function () {
   var db = function () { return window.banco || null; };
+  // O banco carrega em paralelo, sem segurar a abertura da página. "pronto" avisa quando ele já pode ser usado.
+  var pronto = new Promise(function (ok) {
+    if (document.readyState !== "loading") ok();
+    else document.addEventListener("DOMContentLoaded", function () { ok(); });
+  });
   var ehLocal = function (link) { return /^videos\//.test(link || ""); };
   var ehMp4 = function (link) { return /\.mp4(\?|#|$)/i.test(link || ""); };
 
@@ -36,10 +41,12 @@
 
   // Devolve a lista de vídeos do banco ou, se algo der errado, a lista fixa
   window.carregarVideos = function (fixos, nichos) {
-    if (!db()) return Promise.resolve(fixos);
-    var consulta = db().from("videos").select("*")
-      .eq("visivel", true).eq("exemplo", false)
-      .order("ordem", { ascending: true });
+    var consulta = pronto.then(function () {
+      if (!db()) throw new Error("sem banco");
+      return db().from("videos").select("*")
+        .eq("visivel", true).eq("exemplo", false)
+        .order("ordem", { ascending: true });
+    });
     return comTempo(consulta, 6000).then(function (r) {
       if (r.error || !r.data || !r.data.length) return fixos;
       return r.data.map(function (v) { return paraCartao(v, nichos); });
@@ -155,8 +162,7 @@
   };
 
   window.registrarVisita = function () {
-    if (!db()) return;
-    visita = contarVisita();
+    visita = pronto.then(function () { return db() ? contarVisita() : false; });
 
     // Vídeo que começou a tocar dentro do site
     document.addEventListener("play", function (e) {
