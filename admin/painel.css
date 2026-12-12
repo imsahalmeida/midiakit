@@ -137,10 +137,18 @@ tr.alvo-baixo td{box-shadow:inset 0 -2px 0 var(--principal)}
 .barras .col.hoje .barra{background:var(--laranja-vivo)}
 .barras .valor{font-size:10.5px;color:var(--suave);margin-bottom:3px}
 .barras .dia{font-size:10px;color:var(--apagado);margin-top:5px;white-space:nowrap}
-.origens{list-style:none;margin:0;padding:0}
-.origens li{display:grid;grid-template-columns:1fr auto;gap:2px 8px;margin-bottom:10px;font-size:12.5px}
-.origens .trilho-o{grid-column:1/-1;height:5px;background:#f3ece7;border-radius:var(--pilula);overflow:hidden}
-.origens .trilho-o i{display:block;height:100%;background:var(--laranja-vivo);border-radius:var(--pilula)}
+.linhas-barra{list-style:none;margin:0;padding:0}
+.linhas-barra li{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr) auto;align-items:center;gap:12px;padding:6px 0;font-size:12.5px}
+.linhas-barra .nome{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.linhas-barra b{font-weight:600;min-width:20px;text-align:right}
+.trilho-o{height:6px;background:#f3ece7;border-radius:var(--pilula);overflow:hidden}
+.trilho-o i{display:block;height:100%;background:var(--laranja-vivo);border-radius:var(--pilula)}
+.funil{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.funil > div{padding:2px 16px;border-left:1px solid var(--borda)}
+.funil > div:first-child{border-left:0;padding-left:0}
+.funil strong{display:block;font-size:20px;font-weight:600;color:var(--principal)}
+.funil span{display:block;font-size:12.5px;font-weight:600}
+.funil small{display:block;font-size:11px;color:var(--suave)}
 
 /* Calendário */
 .cal-topo{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:12px}
@@ -269,6 +277,8 @@ details.secao[open] > summary{border-bottom:1px solid #f3ece7}
   .busca{width:100%}
   .campos{grid-template-columns:1fr}
   .faixa{grid-template-columns:1fr 1fr}
+  .linhas-barra li{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto}
+  .funil > div{padding:2px 8px}
   .faixa > div{border-bottom:1px solid var(--borda)}
 }
 @media (max-width: 520px){

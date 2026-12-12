@@ -132,6 +132,7 @@ create table if not exists public.marcados (
 -- ---------------------------------------------------------------------
 -- 7. TABELA VISITAS
 -- Uma linha por visita ao portfólio: quando, qual página e de onde veio.
+-- Também guarda os vídeos clicados e quem chegou até o formulário.
 -- Não guarda nada de quem visitou (nem IP, nem nome).
 -- ---------------------------------------------------------------------
 create table if not exists public.visitas (
@@ -140,6 +141,13 @@ create table if not exists public.visitas (
   pagina text,
   origem text
 );
+
+-- O que aconteceu: 'visita' (abriu o site), 'clique' (tocou um vídeo),
+-- 'formulario' (rolou até o formulário) ou 'mensagem' (mandou o formulário).
+-- "detalhe" é o link do vídeo clicado e "rotulo" é o nome dele.
+alter table public.visitas add column if not exists tipo text not null default 'visita';
+alter table public.visitas add column if not exists detalhe text;
+alter table public.visitas add column if not exists rotulo text;
 
 create index if not exists visitas_data_idx on public.visitas (data);
 create index if not exists videos_ordem_idx on public.videos (ordem);
@@ -212,8 +220,11 @@ create policy "registrar visita" on public.visitas
   for insert to anon, authenticated
   with check (
     data between now() - interval '5 minutes' and now() + interval '5 minutes'
+    and tipo in ('visita', 'clique', 'formulario', 'mensagem')
     and coalesce(length(pagina), 0) <= 200
     and coalesce(length(origem), 0) <= 60
+    and coalesce(length(detalhe), 0) <= 300
+    and coalesce(length(rotulo), 0) <= 200
   );
 
 -- Necessário para o site funcionar: o portfólio é público, então quem
@@ -259,7 +270,8 @@ as $$
          coalesce(nullif(v.origem, ''), 'Direto') as origem,
          count(*) as total
   from public.visitas v
-  where v.data >= (((now() at time zone 'America/Sao_Paulo')::date - (dias - 1))::timestamp
+  where v.tipo = 'visita'
+    and v.data >= (((now() at time zone 'America/Sao_Paulo')::date - (dias - 1))::timestamp
                    at time zone 'America/Sao_Paulo')
   group by 1, 2
   order by 1, 2;
@@ -267,6 +279,24 @@ $$;
 
 revoke all on function public.visitas_resumo(integer) from public, anon;
 grant execute on function public.visitas_resumo(integer) to authenticated;
+
+-- Soma tudo por tipo: visitas, cliques em cada vídeo, quem rolou até o
+-- formulário e quem mandou mensagem. Também só você consegue ver.
+create or replace function public.portfolio_resumo()
+returns table (tipo text, detalhe text, rotulo text, total bigint)
+language sql
+stable
+security invoker
+set search_path = ''
+as $$
+  select v.tipo, v.detalhe, max(v.rotulo) as rotulo, count(*) as total
+  from public.visitas v
+  group by v.tipo, v.detalhe
+  order by 4 desc;
+$$;
+
+revoke all on function public.portfolio_resumo() from public, anon;
+grant execute on function public.portfolio_resumo() to authenticated;
 
 
 -- ---------------------------------------------------------------------

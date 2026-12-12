@@ -1,7 +1,8 @@
 /* Ligação do portfólio com o banco.
    1. carregarVideos: lê a tabela videos. Se o banco não responder, usa a lista fixa da página.
    2. enviarContato: grava o formulário de contato na tabela marcas, como "lead".
-   3. registrarVisita: grava uma visita na tabela visitas. Sem cookie e sem serviço de fora. */
+   3. registrarVisita: grava uma visita na tabela visitas. Sem cookie e sem serviço de fora.
+   4. registrarEvento: anota vídeo clicado, chegada ao formulário e mensagem enviada. */
 (function () {
   var db = function () { return window.banco || null; };
   var ehLocal = function (link) { return /^videos\//.test(link || ""); };
@@ -64,7 +65,10 @@
       origem: "site",
       obs: partes.join("\n").slice(0, 5000),
       ultimo_contato: hoje
-    }), 10000).then(function (r) { return !r.error; }).catch(function () { return false; });
+    }), 10000).then(function (r) {
+      if (!r.error) registrarEvento("mensagem");
+      return !r.error;
+    }).catch(function () { return false; });
   };
 
   // De onde a pessoa veio, num nome fácil de ler
@@ -88,19 +92,71 @@
   }
 
   // Uma visita por aba aberta. Não conta quando é a Sarah (logada no painel neste navegador).
-  window.registrarVisita = function () {
-    if (!db()) return;
+  // Resolve true quando a visita foi contada: só aí os cliques e a rolagem contam também.
+  function contarVisita() {
     try {
-      if (sessionStorage.getItem("visitaContada") === "1") return;
-      if (localStorage.getItem("naoContarVisita") === "1") return;
+      if (localStorage.getItem("naoContarVisita") === "1") return Promise.resolve(false);
+      if (sessionStorage.getItem("visitaContada") === "1") return Promise.resolve(true);
     } catch (e) {}
-    var origem = origemDaVisita();
-    if (origem === "") return;
-    db().auth.getSession().then(function (s) {
-      if (s && s.data && s.data.session) return;
-      return db().from("visitas").insert({ pagina: location.pathname.slice(0, 200), origem: origem }).then(function (r) {
-        if (!r.error) { try { sessionStorage.setItem("visitaContada", "1"); } catch (e) {} }
+    return db().auth.getSession().then(function (s) {
+      if (s && s.data && s.data.session) return false;
+      return db().from("visitas").insert({ pagina: location.pathname.slice(0, 200), origem: origemDaVisita() }).then(function (r) {
+        if (r.error) return false;
+        try { sessionStorage.setItem("visitaContada", "1"); } catch (e) {}
+        return true;
+      });
+    }).catch(function () { return false; });
+  }
+
+  var visita = Promise.resolve(false);
+  var jaAnotado = {};
+
+  // Cada coisa conta uma vez por visita: dar play de novo no mesmo vídeo não soma
+  function registrarEvento(tipo, detalhe, rotulo) {
+    var chave = "ev:" + tipo + ":" + (detalhe || "");
+    try { if (sessionStorage.getItem(chave) === "1") return; } catch (e) {}
+    if (jaAnotado[chave]) return;
+    jaAnotado[chave] = true;
+    visita.then(function (contada) {
+      if (!contada) return;
+      var linha = { pagina: location.pathname.slice(0, 200), origem: origemDaVisita(), tipo: tipo };
+      if (detalhe) linha.detalhe = detalhe.slice(0, 300);
+      if (rotulo) linha.rotulo = rotulo.slice(0, 200);
+      return db().from("visitas").insert(linha).then(function (r) {
+        if (!r.error) { try { sessionStorage.setItem(chave, "1"); } catch (e) {} }
       });
     }).catch(function () {});
+  }
+
+  function nomeDoVideo(el) {
+    var com = el.closest("[aria-label]");
+    return com ? com.getAttribute("aria-label").replace(/^(Assistir ao vídeo|Ver)\s+/i, "") : "";
+  }
+
+  window.registrarVisita = function () {
+    if (!db()) return;
+    visita = contarVisita();
+
+    // Vídeo que começou a tocar dentro do site
+    document.addEventListener("play", function (e) {
+      var v = e.target;
+      if (v && v.tagName === "VIDEO" && v.getAttribute("src")) registrarEvento("clique", v.getAttribute("src"), nomeDoVideo(v));
+    }, true);
+    // Vídeo que abre fora (Instagram, TikTok, YouTube)
+    document.addEventListener("click", function (e) {
+      if (e.defaultPrevented || !e.target.closest) return;
+      var a = e.target.closest("#linhas-nichos a[href], a.case-video[href]");
+      if (a) registrarEvento("clique", a.getAttribute("href"), nomeDoVideo(a));
+    });
+    // Chegou até o formulário de contato
+    var form = document.getElementById("form-contato");
+    if (form && "IntersectionObserver" in window) {
+      var olho = new IntersectionObserver(function (itens) {
+        if (!itens.some(function (i) { return i.isIntersecting; })) return;
+        olho.disconnect();
+        registrarEvento("formulario");
+      }, { threshold: 0.2 });
+      olho.observe(form);
+    }
   };
 })();

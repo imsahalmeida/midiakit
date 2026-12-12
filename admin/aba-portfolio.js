@@ -5,7 +5,7 @@
   const nichos = window.NICHOS || [];
   const nomeNicho = (id) => (nichos.find((n) => n.id === id) || {}).nome || id || "";
   const diaBR = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo", year: "numeric", month: "2-digit", day: "2-digit" });
-  let el, videos = [], visitas = [];
+  let el, videos = [], visitas = [], resumo = null;
 
   async function carregarVisitas() {
     const r = await P.rpc("visitas_resumo", { dias: 14 });
@@ -16,7 +16,7 @@
     const desde = P.somarDias(P.hoje(), -13);
     const mapa = {};
     t.dados.forEach((v) => {
-      if (!v.data) return;
+      if (!v.data || (v.tipo && v.tipo !== "visita")) return;
       const dia = diaBR.format(new Date(v.data));
       if (dia < desde) return;
       const k = dia + "|" + (v.origem || "Direto");
@@ -25,8 +25,17 @@
     return Object.entries(mapa).map(([k, total]) => { const [dia, origem] = k.split("|"); return { dia, origem, total }; });
   }
 
+  // Cliques, rolagem e mensagens. Sem os campos novos no banco, devolve null e o resto segue normal.
+  async function carregarResumo() {
+    const r = await P.rpc("portfolio_resumo");
+    if (!r.erro) { P.limparAviso("metricas"); return r.dados || []; }
+    P.avisar("metricas", "Não consegui ler os vídeos mais clicados e a rolagem. Se você ainda não rodou o arquivo metricas.sql no Supabase, é isso que falta. O resto do painel funciona normal.");
+    return null;
+  }
+
   async function carregar() {
-    const [v, s] = await Promise.all([P.ler("videos", [["ordem", true]]), carregarVisitas()]);
+    const [v, s, m] = await Promise.all([P.ler("videos", [["ordem", true]]), carregarVisitas(), carregarResumo()]);
+    resumo = m;
     videos = v.dados;
     visitas = s;
     P.conferirCampos("videos", videos, ["titulo", "link", "nicho", "formato", "marca", "destaque", "ordem", "visivel", "exemplo"]);
@@ -68,13 +77,41 @@
         }).join("")}</div>`;
 
     el.querySelector("#pf-origens").innerHTML = origens.length
-      ? `<ul class="origens">${origens.map(([nome, n]) => {
-          const pct = total14 > 0 ? Math.round((n / total14) * 100) : 0;
-          return `<li><span>${esc(nome)}</span><span class="nota">${n} · ${pct}%</span><span class="trilho-o"><i style="width:${pct}%"></i></span></li>`;
-        }).join("")}</ul>`
+      ? listaBarras(origens.map(([nome, n]) => ({ nome, n })))
       : `<p class="vazio">Aqui aparece de onde as pessoas chegam no seu site: Instagram, TikTok, Google, link direto...</p>`;
 
+    desenharResumo();
     desenharVideos();
+  }
+
+  // Linhas com nome, barrinha e número. A barra compara com o maior da lista.
+  function listaBarras(itens) {
+    const maior = Math.max(0, ...itens.map((x) => x.n));
+    return `<ul class="linhas-barra">${itens.map((x) => `<li><span class="nome" title="${esc(x.nome)}">${esc(x.nome)}</span><span class="trilho-o"><i style="width:${maior > 0 ? Math.round((x.n / maior) * 100) : 0}%"></i></span><b>${x.n}</b></li>`).join("")}</ul>`;
+  }
+
+  function nomeDoClicado(x) {
+    const v = videos.find((y) => (y.link || "").trim() === x.detalhe);
+    if (v) return [v.marca, v.titulo].filter(Boolean).join(" · ") || x.detalhe;
+    return x.rotulo || x.detalhe || "Vídeo sem nome";
+  }
+
+  function desenharResumo() {
+    const linhas = resumo || [];
+    const soma = (tipo) => linhas.filter((x) => x.tipo === tipo).reduce((s, x) => s + P.num(x.total), 0);
+    const cliques = linhas.filter((x) => x.tipo === "clique").map((x) => ({ nome: nomeDoClicado(x), n: P.num(x.total) }))
+      .sort((a, b) => b.n - a.n).slice(0, 10).map((x, i) => ({ nome: `${i + 1}. ${x.nome}`, n: x.n }));
+    const falta = `<p class="vazio">Falta rodar o arquivo metricas.sql no Supabase para estes números aparecerem.</p>`;
+    el.querySelector("#pf-cliques").innerHTML = resumo === null ? falta
+      : cliques.length ? listaBarras(cliques)
+      : `<p class="vazio">Quando alguém der play num vídeo do seu portfólio, aqui aparecem os 10 mais clicados.</p>`;
+
+    const abriram = soma("visita"), rolaram = soma("formulario"), mandaram = soma("mensagem");
+    const pct = (n) => (abriram > 0 ? Math.min(100, Math.round((n / abriram) * 100)) : 0) + "% de quem visitou";
+    el.querySelector("#pf-funil").innerHTML = resumo === null ? falta : `<div class="funil">
+      <div><strong>${abriram}</strong><span>Abriram o portfólio</span><small>todas as visitas registradas</small></div>
+      <div><strong>${rolaram}</strong><span>Rolaram até o formulário</span><small>${pct(rolaram)}</small></div>
+      <div><strong>${mandaram}</strong><span>Mandaram mensagem</span><small>${pct(mandaram)}</small></div></div>`;
   }
 
   function desenharVideos() {
@@ -219,16 +256,17 @@
       el = aba;
       el.innerHTML = `
         <div class="faixa" id="pf-faixa"></div>
-        <div class="grade-2">
-          <div class="bloco"><h2>Visitas nos últimos 14 dias</h2><div id="pf-grafico"></div></div>
-          <div class="bloco"><h2>Por onde chegaram</h2><div id="pf-origens"></div></div>
-        </div>
+        <div class="bloco"><h2>Visitas dos últimos 14 dias</h2><div id="pf-grafico"></div></div>
+        <div class="bloco"><h2>Por onde as pessoas chegaram <span class="nota">últimos 14 dias</span></h2><div id="pf-origens"></div></div>
+        <div class="bloco"><h2>Vídeos mais clicados</h2><div id="pf-cliques"><p class="vazio">Carregando...</p></div></div>
+        <div class="bloco"><h2>Do primeiro clique até a mensagem</h2><div id="pf-funil"><p class="vazio">Carregando...</p></div></div>
         <div class="bloco">
           <div class="bloco-topo"><h2>Meus vídeos <span class="nota" id="pf-qtd"></span></h2>
             <span class="nota">Arraste pela alcinha para mudar a ordem no site</span>
             <button type="button" class="btn principal" id="pf-novo">${ic("mais")}Adicionar vídeo</button></div>
           <div id="pf-videos"><p class="vazio">Carregando...</p></div>
         </div>`;
+      resumo = [];
       desenhar();
       ligarEventos();
       await carregar();
