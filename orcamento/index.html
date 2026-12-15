@@ -4,246 +4,338 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Orçamento · Sarah Almeida UGC</title>
-<meta name="description" content="Monte o orçamento do seu conteúdo com a Sarah Almeida: vídeos UGC, stories, carrossel e Reels em collab. O valor aparece na hora.">
+<meta name="description" content="Monte o orçamento do seu conteúdo com a Sarah Almeida: vídeos UGC, posts em collab e conteúdo em casal. O valor aparece na hora.">
 <meta property="og:title" content="Orçamento · Sarah Almeida UGC">
-<meta property="og:description" content="Monte o seu pedido de conteúdo e veja o valor na hora.">
+<meta property="og:description" content="Monte o seu pacote de conteúdo e veja o valor na hora.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://imsahalmeida.github.io/midiakit/imagens/capa.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Michroma&family=Playfair+Display:ital,wght@0,500;0,700;1,400;1,500;1,700&family=Lexend:wght@300;400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Michroma&family=Playfair+Display:ital,wght@0,500;0,700;1,400;1,500;1,700&family=Lexend:wght@300;400;600;700&display=swap" rel="stylesheet">
 <!-- Mesmo banco do mídia kit: o pedido entra na lista "marcas" como lead -->
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script defer src="../js/banco.js"></script>
 <style>
 :root{--vermelho:#8c1a1e;--vermelho-vivo:#a3161b;--vinho:#4f0a10;--escuro:#140b0c;--tinta:#2b0a0c;--creme:#f4f2ee;--pessego:#f8d2a8;--laranja:#b24b0c;--laranja-vivo:#e2722a;--laranja-claro:#f6a24a;
---display:"Michroma","Arial Black",sans-serif;--script:"Playfair Display",Georgia,serif;--texto:"Lexend",system-ui,sans-serif}
+--display:"Michroma","Arial Black",sans-serif;--script:"Playfair Display",Georgia,serif;--texto:"Lexend",system-ui,sans-serif;
+--estrela:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 0C53 37 63 47 100 50C63 53 53 63 50 100C47 63 37 53 0 50C37 47 47 37 50 0Z'/%3E%3C/svg%3E");
+--papel:url("../imagens/papel.jpg") center/520px auto repeat;
+--vidro:rgba(40,4,6,.38);--borda:rgba(246,162,74,.32)}
 *{box-sizing:border-box;margin:0}
 html{scroll-behavior:smooth}
-body{background:var(--vermelho);color:var(--creme);font-family:var(--texto);font-weight:300;font-size:1rem;line-height:1.6;padding-bottom:100px}
+body{background:linear-gradient(rgba(70,8,12,.38),rgba(70,8,12,.38)),url("../imagens/fundo-gradiente.jpg") center/cover fixed no-repeat,var(--vinho);color:var(--creme);font-family:var(--texto);font-weight:300;font-size:1rem;line-height:1.6}
 a{color:inherit}
-.wrap{max-width:1120px;margin:0 auto;padding:0 22px}
-header{padding:22px 0}
-header .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px}
-.logo{font-family:var(--script);font-style:italic;font-weight:500;font-size:1.7rem;text-decoration:none}
-.voltar{font-size:.74rem;letter-spacing:.14em;text-transform:uppercase;font-weight:600;text-decoration:none;border:2px solid var(--creme);border-radius:999px;padding:.6em 1.1em}
-.voltar:hover{background:var(--creme);color:var(--vermelho)}
-.hero{padding:clamp(40px,7vw,80px) 0 clamp(30px,5vw,50px)}
-.kicker{font-size:.74rem;letter-spacing:.2em;text-transform:uppercase;font-weight:600;color:var(--laranja-claro)}
-h1{font-family:var(--display);font-weight:400;font-size:clamp(1.9rem,5.6vw,4rem);line-height:1.02;text-transform:uppercase;letter-spacing:-.02em;margin:14px 0 18px;max-width:16ch}
-h1 em{font-family:var(--script);font-style:italic;text-transform:none;color:var(--laranja-claro);letter-spacing:0}
-.lead{max-width:54ch;font-size:1.08rem;opacity:.92}
-.grid{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:32px;align-items:start}
-.passo{background:var(--creme);color:var(--tinta);border-radius:26px;padding:clamp(22px,3vw,34px);margin-bottom:18px}
-.passo .n{font-family:var(--display);font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;color:var(--laranja)}
-.passo h2{font-family:var(--script);font-style:italic;font-weight:500;font-size:clamp(1.8rem,3.6vw,2.4rem);line-height:1.05;color:var(--vinho);margin:6px 0 6px}
-.passo p.d{font-size:.92rem;opacity:.78;margin-bottom:16px;max-width:62ch}
-.linha{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0;border-top:1px solid rgba(43,10,12,.14)}
-.linha:first-of-type{border-top:0}
-.linha .t b{display:block;font-weight:600;font-size:1rem;line-height:1.25}
-.linha .t span{font-size:.86rem;opacity:.75}
-.linha .t .preco{opacity:1;font-weight:600;color:var(--laranja)}
-.qtd{display:flex;align-items:center;background:#fff;border:2px solid var(--vinho);border-radius:999px;flex-shrink:0}
-.qtd button{width:40px;height:40px;border:0;background:none;color:var(--vinho);font-size:1.3rem;cursor:pointer;border-radius:999px;font-family:var(--texto)}
-.qtd button:hover{background:var(--vinho);color:var(--creme)}
-.qtd output{min-width:28px;text-align:center;font-weight:600;font-variant-numeric:tabular-nums}
-.opcoes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.opcoes.quatro{grid-template-columns:repeat(4,1fr)}
-.op{position:relative;display:block;cursor:pointer}
-.op input{position:absolute;opacity:0;pointer-events:none}
-.op .c{display:block;height:100%;border:2px solid rgba(43,10,12,.18);border-radius:18px;background:#fff;padding:14px 16px;transition:border-color .15s,background .15s,color .15s}
-.op .c b{display:block;font-weight:600;line-height:1.25;margin-bottom:3px}
-.op .c span{display:block;font-size:.84rem;opacity:.75;line-height:1.4}
-.op .c i{display:inline-block;margin-top:8px;font-style:normal;font-size:.8rem;font-weight:600;letter-spacing:.04em;color:var(--laranja)}
-.op:hover .c{border-color:var(--vinho)}
-.op input:checked+.c{border-color:var(--laranja-claro);background:var(--escuro);color:var(--creme)}
-.op input:checked+.c i{color:var(--laranja-claro)}
-.op input:focus-visible+.c,.qtd button:focus-visible,.btn:focus-visible{outline:3px solid var(--laranja-vivo);outline-offset:2px}
-.check .c{padding-left:48px}
-.check .c::before{content:"";position:absolute;left:16px;top:16px;width:20px;height:20px;border:2px solid currentColor;border-radius:6px}
-.check input:checked+.c::before{content:"✓";display:grid;place-items:center;font-weight:600;font-size:.8rem;background:var(--laranja-claro);color:var(--escuro);border-color:var(--laranja-claro)}
-.pacs{font-size:.84rem;opacity:.8;margin-top:12px;padding-top:12px;border-top:1px dashed rgba(43,10,12,.25)}
-.pacs b{font-weight:600}
-.op input:disabled+.c{cursor:default}
-.sub-t{font-family:var(--display);font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;margin:22px 0 10px;color:var(--vinho)}
-.resumo{position:sticky;top:20px;background:var(--escuro);border-radius:26px;padding:28px 24px;box-shadow:inset 0 0 0 2px var(--laranja-claro)}
-.resumo h2{font-family:var(--script);font-style:italic;font-weight:500;font-size:1.9rem;color:var(--laranja-claro);margin-bottom:14px;line-height:1}
-.resumo ul{list-style:none;padding:0;display:grid;gap:8px;font-size:.88rem;margin-bottom:18px}
-.resumo li{display:flex;justify-content:space-between;gap:12px}
-.resumo li span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:400}
-.resumo li.consulta span:last-child{color:var(--pessego);font-size:.8rem}
-.resumo .vazio{opacity:.7}
-.total{border-top:1px solid rgba(246,162,74,.35);padding-top:16px}
-.total small{font-family:var(--display);font-size:.64rem;letter-spacing:.16em;text-transform:uppercase;color:var(--laranja-claro)}
-.total b{display:block;font-family:var(--display);font-weight:400;font-size:2.1rem;line-height:1.2;font-variant-numeric:tabular-nums;margin-top:4px}
-.total .parc{font-size:.84rem;opacity:.8;margin-top:6px}
-.total .obs{font-size:.78rem;color:var(--pessego);margin-top:8px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:.6em;font-family:var(--texto);font-weight:600;font-size:.9rem;letter-spacing:.04em;text-transform:uppercase;text-decoration:none;padding:1em 1.5em;border-radius:14px;border:2px solid transparent;cursor:pointer;background:var(--laranja-claro);color:var(--vinho);transition:transform .25s,background-color .25s;width:100%;margin-top:18px}
+button{font-family:inherit;color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+
+/* ---------- topo ---------- */
+.barra-topo{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:18px 0}
+.marca{display:flex;align-items:center;gap:8px;text-decoration:none;font-family:var(--display);font-size:.9rem}
+.marca::before,.estrelinha{content:"";width:12px;height:12px;background:var(--laranja-claro);-webkit-mask:var(--estrela) center/contain no-repeat;mask:var(--estrela) center/contain no-repeat;flex:none}
+.acoes-topo{display:flex;gap:8px}
+.pill{display:inline-flex;align-items:center;border-radius:999px;padding:.6em 1.15em;font-size:.68rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;border:1.5px solid rgba(244,242,238,.35);transition:background-color .2s,color .2s}
+.pill:hover{background:rgba(244,242,238,.12)}
+.pill.laranja{background:var(--laranja-claro);color:var(--vinho);border-color:var(--laranja-claro)}
+.pill.laranja:hover{background:var(--pessego)}
+.hero{background:radial-gradient(ellipse at 85% 20%,rgba(226,114,42,.35),transparent 55%),linear-gradient(160deg,var(--vermelho-vivo),var(--vermelho) 55%,var(--vinho));border-bottom:1px solid var(--borda);position:relative;overflow:hidden}
+.hero .conteudo{padding:clamp(26px,5vw,60px) 0 clamp(40px,6vw,70px)}
+.chip{display:inline-flex;align-items:center;gap:8px;background:rgba(20,11,12,.35);border:1px solid rgba(246,162,74,.25);border-radius:999px;padding:.45em 1em .45em .5em;font-size:.78rem}
+.chip .ok{width:20px;height:20px;border-radius:50%;background:var(--laranja-claro);color:var(--vinho);display:grid;place-items:center;font-size:.7rem;font-weight:700}
+.hero h1{font-family:var(--display);font-weight:400;font-size:clamp(2.1rem,6vw,4.6rem);line-height:1;text-transform:uppercase;letter-spacing:-.01em;margin:22px 0 6px}
+.hero .sub{font-family:var(--script);font-style:italic;font-weight:400;font-size:clamp(1.5rem,3.2vw,2.4rem);line-height:1.15;color:var(--pessego)}
+.hero .sub em{color:var(--laranja-claro)}
+.hero p.lead{max-width:50ch;margin-top:14px;opacity:.92}
+.numeros{margin-top:12px;font-weight:600;color:var(--laranja-claro);font-size:.95rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+
+/* ---------- duas colunas ---------- */
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:30px;align-items:start;padding-top:clamp(40px,5vw,60px);padding-bottom:60px}
+.passo{margin-bottom:clamp(40px,5vw,56px)}
+.rot{display:block;font-family:var(--script);font-style:italic;font-size:1.2rem;color:var(--laranja-claro);margin-bottom:4px}
+.inv-sub{display:flex;align-items:center;gap:12px;font-family:var(--display);font-weight:400;text-transform:uppercase;font-size:clamp(.95rem,1.8vw,1.15rem);margin:0 0 18px;color:var(--creme);line-height:1.3}
+.seta{flex:0 0 32px;width:32px;height:32px;border-radius:50%;border:1.5px solid var(--laranja-claro);color:var(--laranja-claro);display:inline-grid;place-items:center;font-size:1.2rem;line-height:1;font-family:var(--texto)}
+.vidro{background:var(--vidro);border:1px solid var(--borda);border-radius:24px;padding:clamp(18px,2.6vw,26px);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.rotulo{font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;color:var(--pessego);margin:24px 0 12px}
+.rotulo:first-child{margin-top:0}
+
+/* cartões de papel com canto dobrado (iguais aos pacotes do portfólio) */
+.blocos{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.bloco{--c:24px;position:relative;background:var(--papel),var(--creme);color:var(--tinta);border-radius:20px;padding:18px 18px 16px;display:flex;flex-direction:column;gap:4px;clip-path:polygon(0 0,calc(100% - var(--c)) 0,100% var(--c),100% 100%,0 100%);transition:transform .2s}
+.bloco::after{content:"";position:absolute;top:0;right:0;width:var(--c);height:var(--c);background:linear-gradient(to bottom left,transparent 50%,#d9cdbd 50%,#efe7dc 100%);border-bottom-left-radius:6px;box-shadow:-2px 2px 4px rgba(43,10,12,.12)}
+.bloco:hover{transform:translateY(-2px)}
+.bloco .estrela{position:absolute;top:14px;right:16px;width:24px;height:24px;background:#ffb21e;-webkit-mask:var(--estrela) center/contain no-repeat;mask:var(--estrela) center/contain no-repeat;display:none}
+.bloco.on,label.bloco:has(input:checked){background:var(--escuro);color:var(--creme);box-shadow:inset 0 0 0 2px var(--laranja-claro);clip-path:none}
+.bloco.on::after,label.bloco:has(input:checked)::after{display:none}
+.bloco.on .estrela,label.bloco:has(input:checked) .estrela{display:block}
+.topo-b{display:flex;align-items:center;gap:10px;background:none;border:0;padding:0 30px 0 0;text-align:left;cursor:pointer}
+.nome{font-family:var(--display);font-size:.78rem;text-transform:uppercase;color:var(--laranja);line-height:1.35}
+.on .nome,label.bloco:has(input:checked) .nome{color:var(--laranja-claro)}
+.bolinha{flex:none;width:20px;height:20px;border-radius:50%;border:1.5px solid rgba(178,75,12,.55);display:grid;place-items:center;font-size:.68rem;font-weight:700;color:var(--vinho)}
+.on .bolinha{background:var(--laranja-claro);border-color:var(--laranja-claro)}
+.on .bolinha::after{content:"✓"}
+label.bloco:has(input:checked) .bolinha{background:var(--laranja-claro);border-color:var(--laranja-claro)}
+label.bloco:has(input:checked) .bolinha::after{content:"";width:7px;height:7px;border-radius:50%;background:var(--vinho)}
+.bloco .preco{font-family:var(--display);font-size:1.15rem;color:var(--vermelho-vivo);line-height:1.2;margin:6px 0 2px}
+.bloco .preco small{font-family:var(--texto);font-size:.7rem;font-weight:400;display:block;color:var(--laranja);letter-spacing:0}
+.on .preco,label.bloco:has(input:checked) .preco{color:#fff}
+.bloco p{font-size:.82rem;line-height:1.45;opacity:.8}
+.bloco .pe{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:auto;padding-top:12px;font-size:.8rem}
+.bloco .pe b{font-weight:600}
+.qtd{display:inline-flex;align-items:center;border-radius:999px;background:rgba(178,75,12,.1)}
+.on .qtd{background:rgba(246,162,74,.16)}
+.qtd button{width:32px;height:32px;border:0;background:none;font-size:1.05rem;cursor:pointer;border-radius:999px;color:var(--vermelho-vivo);font-weight:600}
+.on .qtd button{color:var(--laranja-claro)}
+.qtd button:hover{background:var(--vermelho-vivo);color:#fff}
+.qtd output{min-width:22px;text-align:center;font-weight:600;font-size:.88rem;font-variant-numeric:tabular-nums}
+label.bloco{cursor:pointer}
+label.bloco input{position:absolute;opacity:0;pointer-events:none}
+label.bloco .topo-b{pointer-events:none}
+label.bloco:has(input:focus-visible),.topo-b:focus-visible,.qtd button:focus-visible,.btn:focus-visible,.pill:focus-visible{outline:3px solid var(--laranja-claro);outline-offset:3px}
+.tag{display:inline-block;font-size:.72rem;background:rgba(226,114,42,.14);color:var(--laranja);border-radius:10px;padding:.35em .7em;margin-top:8px;align-self:flex-start}
+label.bloco:has(input:checked) .tag{background:rgba(246,162,74,.16);color:var(--pessego)}
+.segmento{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.segmento .bloco{--c:16px;padding:12px 14px;border-radius:16px}
+.segmento .nome{font-size:.68rem}
+.segmento .tag{margin-top:6px}
+
+/* rodapé de cada passo */
+.soma{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-top:1px solid var(--borda);margin-top:22px;padding-top:16px;font-size:.78rem;letter-spacing:.16em;text-transform:uppercase;color:var(--pessego)}
+.soma b{font-family:var(--display);font-weight:400;font-size:1.35rem;letter-spacing:0;color:var(--creme);font-variant-numeric:tabular-nums;text-transform:none}
+.economia{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:.86rem;color:var(--laranja-claro);font-weight:600}
+.economia::before{content:"";width:12px;height:12px;background:var(--laranja-claro);-webkit-mask:var(--estrela) center/contain no-repeat;mask:var(--estrela) center/contain no-repeat;flex:none}
+.economia:empty{display:none}
+.dica{margin-top:12px;font-family:var(--script);font-style:italic;font-size:1.05rem;color:var(--pessego)}
+.pacs{font-size:.78rem;color:rgba(248,210,168,.75);margin-top:6px;line-height:1.6}
+.pacs b{font-weight:600;color:var(--pessego)}
+.casal-frase{font-family:var(--script);font-style:italic;font-size:clamp(1.4rem,2.6vw,1.9rem);line-height:1.1;color:var(--creme)}
+.casal-frase em{color:var(--laranja-claro)}
+.casal-d{font-size:.88rem;color:var(--pessego);margin-top:6px}
+
+/* adicionais: cartões laranja (iguais aos avulsos do portfólio) */
+.extras{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.extra{--c:24px;position:relative;background:var(--laranja-vivo);color:#fff;border-radius:22px;padding:18px 18px 18px;display:flex;flex-direction:column;gap:4px;clip-path:polygon(0 0,calc(100% - var(--c)) 0,100% var(--c),100% 100%,0 100%);cursor:pointer;transition:transform .2s}
+.extra::after{content:"";position:absolute;top:0;right:0;width:var(--c);height:var(--c);background:linear-gradient(to bottom left,transparent 50%,#b9561a 50%,#f08a45 100%);border-bottom-left-radius:6px}
+.extra:hover{transform:translateY(-2px)}
+.extra h3{font-family:var(--script);font-weight:500;font-size:clamp(1.15rem,1.9vw,1.4rem);line-height:1.1;display:flex;align-items:center;gap:10px;padding-right:24px}
+.extra .valor{font-weight:600;font-size:1.15rem}
+.extra p{font-size:.8rem;opacity:.92;line-height:1.4}
+.extra .pe{margin-top:auto;padding-top:10px;display:flex;justify-content:flex-end}
+.extra .bolinha{border-color:rgba(255,255,255,.75);color:var(--vinho)}
+.extra .qtd{background:rgba(255,255,255,.18)}
+.extra .qtd button{color:#fff}
+.extra .qtd button:hover{background:#fff;color:var(--laranja-vivo)}
+.extra input{position:absolute;opacity:0;pointer-events:none}
+.extra.on,.extra:has(input:checked){background:var(--escuro);box-shadow:inset 0 0 0 2px var(--laranja-claro);clip-path:none}
+.extra.on::after,.extra:has(input:checked)::after{display:none}
+.extra.on .valor,.extra:has(input:checked) .valor{color:var(--laranja-claro)}
+.extra:has(input:checked) .bolinha{background:var(--laranja-claro);border-color:var(--laranja-claro)}
+.extra:has(input:checked) .bolinha::after{content:"✓"}
+.extra:has(input:disabled){cursor:default}
+.extra:has(input:focus-visible){outline:3px solid var(--laranja-claro);outline-offset:3px}
+
+/* formulário (igual ao contato do portfólio) */
+form{display:grid;grid-template-columns:1fr 1fr;gap:18px 20px}
+.campo{display:flex;flex-direction:column;gap:8px}
+.campo.inteiro{grid-column:1/-1}
+.campo span{font-size:.72rem;letter-spacing:.2em;text-transform:uppercase;color:var(--pessego)}
+.campo input,.campo textarea{font:inherit;font-weight:300;font-size:1rem;color:var(--creme);background:rgba(255,255,255,.06);border:1px solid rgba(246,162,74,.35);border-radius:12px;padding:.9em 1em;width:100%;transition:border-color .2s,box-shadow .2s,background-color .2s}
+.campo input::placeholder,.campo textarea::placeholder{color:rgba(248,210,168,.5)}
+.campo textarea{min-height:120px;resize:vertical}
+.campo input:focus,.campo textarea:focus{outline:none;border-color:var(--laranja-claro);background:rgba(255,255,255,.1);box-shadow:0 0 0 3px rgba(246,162,74,.3)}
+.form-envio{grid-column:1/-1;display:flex;justify-content:center;margin-top:6px}
+.msg{grid-column:1/-1;font-size:.95rem;padding:14px 16px;border-radius:14px;background:rgba(246,162,74,.16);border:1px solid var(--borda);color:var(--pessego);display:none}
+.msg.on{display:block}
+.msg a{font-weight:600;color:var(--laranja-claro)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.6em;font-family:var(--texto);font-weight:600;font-size:.9rem;letter-spacing:.04em;text-transform:uppercase;text-decoration:none;padding:1em 1.6em;border-radius:14px;border:2px solid transparent;cursor:pointer;background:var(--laranja-claro);color:var(--vinho);transition:transform .25s,background-color .25s}
 .btn:hover{transform:translateY(-2px);background:var(--pessego)}
 .btn:disabled{opacity:.6;cursor:wait;transform:none}
-.inclui{list-style:none;padding:0;display:grid;gap:8px;font-size:.95rem}
-.inclui li{padding-left:26px;position:relative}
-.inclui li::before{content:"✦";position:absolute;left:0;color:var(--laranja)}
-.cond{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.cond div{border:2px solid rgba(43,10,12,.14);border-radius:18px;padding:16px 18px;background:#fff}
-.cond b{display:block;font-family:var(--display);font-weight:400;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;margin-bottom:6px;color:var(--vinho)}
-.cond p{font-size:.92rem}
-form{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-label.campo{display:grid;gap:6px;font-size:.74rem;letter-spacing:.12em;text-transform:uppercase;font-weight:600;color:var(--vinho)}
-label.campo.full{grid-column:1/-1}
-input[type=text],input[type=email],input[type=tel],textarea{width:100%;background:#fff;border:2px solid rgba(43,10,12,.18);border-radius:12px;color:var(--tinta);font-family:var(--texto);font-size:1rem;font-weight:300;padding:12px 14px;letter-spacing:0;text-transform:none}
-textarea{min-height:96px;resize:vertical}
-input:focus,textarea:focus{outline:none;border-color:var(--laranja-vivo)}
-form .btn{grid-column:1/-1;margin-top:4px;background:var(--vermelho-vivo);color:var(--creme)}
-form .btn:hover{background:var(--vinho)}
-.msg{grid-column:1/-1;font-size:.95rem;padding:14px 16px;border-radius:14px;background:var(--pessego);color:var(--vinho);display:none}
-.msg.on{display:block}
-.msg a{font-weight:600}
-footer{margin-top:40px;padding:30px 0;text-align:center;font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;opacity:.85}
+
+/* ---------- coluna da direita ---------- */
+.lateral{position:sticky;top:20px;display:grid;gap:16px}
+.total-card{position:relative;background:var(--escuro);color:var(--creme);border-radius:26px;padding:24px 22px 22px;box-shadow:inset 0 0 0 2px var(--laranja-claro),0 18px 40px rgba(20,4,6,.45)}
+.total-card .estrela{position:absolute;top:18px;right:20px;width:28px;height:28px;background:#ffb21e;-webkit-mask:var(--estrela) center/contain no-repeat;mask:var(--estrela) center/contain no-repeat}
+.total-card .nome{color:var(--laranja-claro);font-size:.85rem}
+.total-card .l{display:flex;justify-content:space-between;font-size:.84rem;color:var(--pessego);padding:3px 0;font-variant-numeric:tabular-nums}
+.total-card .l:first-of-type{margin-top:14px}
+.total-card .t{border-top:1px solid rgba(246,162,74,.25);margin-top:10px;padding-top:12px}
+.total-card .t span{font-family:var(--script);font-style:italic;font-size:1.25rem;color:var(--pessego)}
+.total-card .t b{display:block;font-family:var(--display);font-weight:400;font-size:clamp(1.7rem,2.6vw,2.1rem);color:#fff;font-variant-numeric:tabular-nums;line-height:1.15;margin-top:2px}
+.total-card .t b small{display:block;font-family:var(--texto);font-size:.72rem;color:var(--pessego)}
+.total-card .parc{font-size:.78rem;background:rgba(246,162,74,.16);color:var(--pessego);border-radius:10px;padding:.5em .8em;margin-top:12px}
+.total-card details{margin-top:12px;font-size:.78rem;color:var(--pessego)}
+.total-card summary{cursor:pointer}
+.total-card ul{list-style:none;padding:8px 0 0;display:grid;gap:5px}
+.total-card li{display:flex;justify-content:space-between;gap:10px}
+.total-card li span:last-child{white-space:nowrap}
+.total-card .obs{font-size:.74rem;color:var(--laranja-claro);margin-top:8px}
+.total-card .obs:empty{display:none}
+.total-card .btn{width:100%;margin-top:16px}
+.info{--c:26px;position:relative;background:var(--papel),var(--creme);color:var(--tinta);border-radius:22px;padding:22px 22px 20px;clip-path:polygon(0 0,calc(100% - var(--c)) 0,100% var(--c),100% 100%,0 100%)}
+.info::after{content:"";position:absolute;top:0;right:0;width:var(--c);height:var(--c);background:linear-gradient(to bottom left,transparent 50%,#d9cdbd 50%,#efe7dc 100%);border-bottom-left-radius:6px;box-shadow:-2px 2px 4px rgba(43,10,12,.12)}
+.info .nome{font-size:.8rem}
+.info h3{font-family:var(--script);font-weight:500;font-style:italic;font-size:1.35rem;color:var(--vermelho-vivo);margin:4px 0 10px;line-height:1.1}
+.info ul{list-style:none;padding:0;display:grid;gap:7px;font-size:.86rem;font-weight:400}
+.info li{display:flex;gap:8px;align-items:flex-start}
+.info li::before{content:"";width:10px;height:10px;margin-top:6px;flex:none;background:var(--laranja-vivo);-webkit-mask:var(--estrela) center/contain no-repeat;mask:var(--estrela) center/contain no-repeat}
+
+footer{text-align:center;font-size:.76rem;letter-spacing:.14em;text-transform:uppercase;color:var(--pessego);padding:0 0 40px}
 footer a{text-decoration:none}
 .barra{display:none}
-@media (max-width:900px){
+
+@media (max-width:980px){
  .grid{grid-template-columns:minmax(0,1fr)}
- .resumo{position:static}
- .opcoes,.cond,form{grid-template-columns:1fr}
- .opcoes.quatro{grid-template-columns:1fr 1fr}
- .barra{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--escuro);border-top:2px solid var(--laranja-claro);padding:12px 18px;justify-content:space-between;align-items:center;gap:12px}
- .barra small{display:block;font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--laranja-claro)}
- .barra b{font-family:var(--display);font-weight:400;font-size:1.3rem;font-variant-numeric:tabular-nums}
- .barra a{background:var(--laranja-claro);color:var(--vinho);border-radius:12px;padding:10px 16px;font-weight:600;text-decoration:none;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+ .lateral{position:static}
+ body{padding-bottom:84px;background-attachment:scroll}
+ .barra{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--escuro);color:var(--creme);padding:12px 18px;justify-content:space-between;align-items:center;gap:12px;border-top:2px solid var(--laranja-claro)}
+ .barra small{display:block;font-family:var(--script);font-style:italic;font-size:.9rem;color:var(--pessego)}
+ .barra b{font-family:var(--display);font-weight:400;font-size:1.15rem;font-variant-numeric:tabular-nums}
+ .barra a{background:var(--laranja-claro);color:var(--vinho);border-radius:12px;padding:10px 16px;font-weight:600;text-decoration:none;font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
 }
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}}
+@media (max-width:640px){
+ .acoes-topo .pill:not(.laranja){display:none}
+ .blocos,.extras,form{grid-template-columns:1fr}
+ .segmento{grid-template-columns:1fr 1fr}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn,.bloco,.extra{transition:none}}
 </style>
+
 </head>
 <body>
 
-<header><div class="wrap">
-  <a class="logo" href="../">Sarah Almeida</a>
-  <a class="voltar" href="../">Ver mídia kit</a>
-</div></header>
-
-<main class="wrap">
-  <section class="hero">
-    <span class="kicker">Orçamento na hora</span>
-    <h1>Monte o seu <em>pedido</em> de conteúdo</h1>
-    <p class="lead">Escolha os vídeos, quem cuida do roteiro e da edição, e o que mais a sua marca precisa. O valor aparece na hora. No final, é só me mandar o pedido que eu respondo com a proposta.</p>
-  </section>
-
-  <div class="grid">
-    <div>
-      <section class="passo">
-        <span class="n">01</span>
-        <h2>Vídeos e fotos UGC</h2>
-        <p class="d">Conteúdo pra sua marca postar e anunciar nos canais dela. Quando a sua escolha bater com um pacote, o desconto entra sozinho.</p>
-        <div id="lista-ugc"></div>
-        <p class="pacs" id="pacs-ugc"></p>
-      </section>
-
-      <section class="passo">
-        <span class="n">02</span>
-        <h2>Quem faz o roteiro?</h2>
-        <p class="d">Vale para os vídeos UGC do pedido.</p>
-        <div class="opcoes">
-          <label class="op"><input type="radio" name="roteiro" value="eu" checked><span class="c"><b>Eu crio</b><span>Roteiro pensado pra sua marca, aprovado por você antes de gravar.</span><i>Incluso</i></span></label>
-          <label class="op"><input type="radio" name="roteiro" value="marca"><span class="c"><b>A marca envia</b><span>Vocês mandam o roteiro pronto e eu gravo.</span><i>Mesmo valor</i></span></label>
-        </div>
-      </section>
-
-      <section class="passo">
-        <span class="n">03</span>
-        <h2>Quem edita?</h2>
-        <p class="d">Vale para os vídeos UGC do pedido.</p>
-        <div class="opcoes">
-          <label class="op"><input type="radio" name="edicao" value="eu" checked><span class="c"><b>Eu edito</b><span>Vídeo pronto pra postar: cortes, legenda e trilha.</span><i>Incluso</i></span></label>
-          <label class="op"><input type="radio" name="edicao" value="marca"><span class="c"><b>A marca edita</b><span>Vocês recebem o material bruto, com todas as cenas gravadas.</span><i id="i-edicao"></i></span></label>
-        </div>
-      </section>
-
-      <section class="passo">
-        <span class="n">04</span>
-        <h2>Posts no meu perfil</h2>
-        <p class="d">Publicados no meu perfil, falando com a minha comunidade. Reels e feed saem em collab com a marca. Pacotes com desconto entram sozinhos.</p>
-        <div id="lista-influ"></div>
-        <p class="pacs" id="pacs-influ"></p>
-        <p class="sub-t">Licenciamento para anúncios destes posts</p>
-        <div class="opcoes quatro" id="lista-licenca"></div>
-      </section>
-
-      <section class="passo">
-        <span class="n">05</span>
-        <h2>Em casal com o Dudu</h2>
-        <p class="d" id="d-casal"></p>
-        <p class="sub-t">UGC em casal · pra marca postar</p>
-        <div id="lista-casal-ugc"></div>
-        <p class="sub-t">Influenciadores em casal · nos nossos perfis</p>
-        <div id="lista-casal-influ"></div>
-        <p class="sub-t">Licenciamento para anúncios dos Reels em casal</p>
-        <div class="opcoes quatro" id="lista-licenca-casal"></div>
-      </section>
-
-      <section class="passo">
-        <span class="n">06</span>
-        <h2>Adicionais</h2>
-        <p class="d">O que mais o seu projeto precisa.</p>
-        <div id="lista-extras-qtd"></div>
-        <div class="opcoes" style="margin-top:14px">
-          <label class="op check"><input type="checkbox" id="x-bruto"><span class="c"><b>Material bruto</b><span id="d-bruto"></span><i id="i-bruto"></i></span></label>
-          <label class="op check"><input type="checkbox" id="x-expressa"><span class="c"><b>Entrega expressa</b><span>Mediante disponibilidade de agenda.</span><i id="i-expressa"></i></span></label>
-        </div>
-      </section>
-
-      <section class="passo">
-        <span class="n">sempre</span>
-        <h2>O que já está incluso</h2>
-        <ul class="inclui" id="inclusos"></ul>
-      </section>
-
-      <section class="passo">
-        <span class="n">condições</span>
-        <h2>Pagamento e prazo</h2>
-        <div class="cond">
-          <div><b>Pagamento</b><p>50% na assinatura do contrato e o restante na entrega do material.</p></div>
-          <div><b>Prazo</b><p>Depende dos conteúdos escolhidos. Eu confirmo a data de entrega junto com a proposta.</p></div>
-        </div>
-      </section>
-
-      <section class="passo" id="pedido">
-        <span class="n">último passo</span>
-        <h2>Me envie o pedido</h2>
-        <p class="d">O pedido chega pra mim com tudo o que você escolheu. Eu respondo com a proposta e o contrato.</p>
-        <form id="form" novalidate>
-          <label class="campo">Empresa<input type="text" name="empresa" required autocomplete="organization"></label>
-          <label class="campo">Seu nome<input type="text" name="nome" required autocomplete="name"></label>
-          <label class="campo">WhatsApp<input type="tel" name="whatsapp" required autocomplete="tel" placeholder="(11) 90000-0000"></label>
-          <label class="campo">E-mail<input type="email" name="email" required autocomplete="email"></label>
-          <label class="campo full">Instagram da marca<input type="text" name="instagram" required placeholder="@suamarca"></label>
-          <label class="campo full">Conte sobre o produto (opcional)<textarea name="mensagem" placeholder="Qual produto, objetivo da campanha, data que precisa..."></textarea></label>
-          <div class="msg" id="msg" role="status" aria-live="polite"></div>
-          <button class="btn" type="submit" id="enviar">Enviar pedido</button>
-        </form>
-      </section>
+<header class="hero">
+  <div class="wrap">
+    <div class="barra-topo">
+      <a class="marca" href="../">Sarah Almeida</a>
+      <div class="acoes-topo"><a class="pill" href="../">Ver mídia kit</a><a class="pill laranja" href="#pedido">Enviar pedido</a></div>
     </div>
-
-    <aside class="resumo" aria-label="Resumo do orçamento">
-      <h2>Seu orçamento</h2>
-      <ul id="itens"></ul>
-      <div class="total">
-        <small>Total estimado</small>
-        <b id="total">R$ 0</b>
-        <p class="parc" id="parcelas"></p>
-        <p class="obs" id="obs"></p>
+    <div class="conteudo">
+      <span class="chip"><span class="estrelinha"></span>UGC creator, influenciadora e modelo · São Paulo</span>
+      <h1>Monte o seu<br>orçamento</h1>
+      <p class="sub">do seu jeito, com o <em>valor na hora</em></p>
+      <p class="lead">Escolha os conteúdos que fazem sentido pra sua marca. O total se ajusta enquanto você monta, e eu recebo o seu pedido com tudo certinho.</p>
+      <p class="numeros">+100 marcas | +33K seguidores | +2,8M views em um vídeo</p>
+      <div class="chips">
+        <span class="chip"><span class="ok">✓</span>Pacotes com desconto automático</span>
+        <span class="chip"><span class="ok">✓</span>Solo ou em casal</span>
+        <span class="chip"><span class="ok">✓</span>Resposta com proposta e contrato</span>
       </div>
-      <a class="btn" href="#pedido">Enviar pedido</a>
-    </aside>
+    </div>
   </div>
-</main>
+</header>
 
-<footer><div class="wrap">
-  <a href="https://instagram.com/imsahalmeida" target="_blank" rel="noopener">@imsahalmeida</a> · São Paulo, SP
-</div></footer>
+<div class="wrap grid">
+  <main>
+    <section class="passo">
+      <span class="rot">passo 01:</span>
+      <h2 class="inv-sub"><span class="seta" aria-hidden="true">›</span>Vídeos e fotos UGC</h2>
+      <div class="vidro">
+        <p class="rotulo">Conteúdos pra sua marca postar e anunciar</p>
+        <div class="blocos" id="lista-ugc"></div>
+        <p class="rotulo">Roteiro</p>
+        <div class="blocos">
+          <label class="bloco"><input type="radio" name="roteiro" value="eu" checked><span class="estrela"></span><span class="topo-b"><span class="bolinha"></span><span class="nome">Sarah cria</span></span><p>Roteiro pensado pra sua marca, aprovado por você antes de gravar.</p><span class="tag">Incluso</span></label>
+          <label class="bloco"><input type="radio" name="roteiro" value="marca"><span class="estrela"></span><span class="topo-b"><span class="bolinha"></span><span class="nome">A marca envia</span></span><p>Vocês mandam o roteiro pronto e eu gravo.</p><span class="tag">Mesmo valor</span></label>
+        </div>
+        <p class="rotulo">Edição</p>
+        <div class="blocos">
+          <label class="bloco"><input type="radio" name="edicao" value="eu" checked><span class="estrela"></span><span class="topo-b"><span class="bolinha"></span><span class="nome">Sarah edita</span></span><p>Vídeo pronto pra postar ou anunciar: cortes, legenda e trilha.</p><span class="tag">Incluso</span></label>
+          <label class="bloco"><input type="radio" name="edicao" value="marca"><span class="estrela"></span><span class="topo-b"><span class="bolinha"></span><span class="nome">A marca edita</span></span><p>Vocês recebem o material bruto, com todas as cenas gravadas.</p><span class="tag" id="i-edicao"></span></label>
+        </div>
+        <div class="soma"><span>Vídeos e fotos UGC</span><b id="soma-ugc">R$ 0</b></div>
+        <p class="economia" id="eco-ugc"></p>
+        <p class="dica">quando a sua escolha bate com um pacote, o desconto entra sozinho</p>
+        <p class="pacs" id="pacs-ugc"></p>
+      </div>
+    </section>
+
+    <section class="passo">
+      <span class="rot">passo 02:</span>
+      <h2 class="inv-sub"><span class="seta" aria-hidden="true">›</span>Posts no meu perfil</h2>
+      <div class="vidro">
+        <p class="rotulo">Em collab com a marca, falando com a minha comunidade</p>
+        <div class="blocos" id="lista-influ"></div>
+        <p class="rotulo">Licenciamento para anúncios destes posts</p>
+        <div class="segmento" id="lista-licenca"></div>
+        <div class="soma"><span>Posts no meu perfil</span><b id="soma-influ">R$ 0</b></div>
+        <p class="economia" id="eco-influ"></p>
+        <p class="pacs" id="pacs-influ"></p>
+      </div>
+    </section>
+
+    <section class="passo">
+      <span class="rot">passo 03:</span>
+      <h2 class="inv-sub"><span class="seta" aria-hidden="true">›</span>Em casal com o Dudu</h2>
+      <div class="vidro">
+        <p class="casal-frase">Duas perspectivas, <em>uma conexão real.</em></p>
+        <p class="casal-d" id="d-casal"></p>
+        <p class="rotulo" style="margin-top:22px">UGC em casal · pra marca postar</p>
+        <div class="blocos" id="lista-casal-ugc"></div>
+        <p class="rotulo">Influenciadores em casal · nos nossos perfis</p>
+        <div class="blocos" id="lista-casal-influ"></div>
+        <p class="rotulo">Licenciamento para anúncios dos Reels em casal</p>
+        <div class="segmento" id="lista-licenca-casal"></div>
+        <div class="soma"><span>Em casal</span><b id="soma-casal">R$ 0</b></div>
+      </div>
+    </section>
+
+    <section class="passo">
+      <span class="rot">adicionais:</span>
+      <h2 class="inv-sub"><span class="seta" aria-hidden="true">›</span>Precisa de algo a mais?</h2>
+      <div class="extras" id="lista-extras"></div>
+    </section>
+
+    <section class="passo" id="pedido">
+      <span class="rot">último passo:</span>
+      <h2 class="inv-sub"><span class="seta" aria-hidden="true">›</span>Envie o seu pedido</h2>
+      <div class="vidro">
+        <form id="form" novalidate>
+          <label class="campo"><span>Nome da empresa *</span><input type="text" name="empresa" required autocomplete="organization" placeholder="Nome da marca"></label>
+          <label class="campo"><span>Seu nome *</span><input type="text" name="nome" required autocomplete="name" placeholder="Seu nome"></label>
+          <label class="campo"><span>WhatsApp *</span><input type="tel" name="whatsapp" required autocomplete="tel" placeholder="(11) 90000-0000"></label>
+          <label class="campo"><span>E-mail *</span><input type="email" name="email" required autocomplete="email" placeholder="voce@marca.com"></label>
+          <label class="campo inteiro"><span>Instagram da marca *</span><input type="text" name="instagram" required placeholder="@suamarca"></label>
+          <label class="campo inteiro"><span>Conte sobre o produto (opcional)</span><textarea name="mensagem" placeholder="Qual produto, objetivo da campanha, data que precisa..."></textarea></label>
+          <div class="msg" id="msg" role="status" aria-live="polite"></div>
+          <div class="form-envio"><button class="btn" type="submit" id="enviar">Enviar pedido →</button></div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <aside class="lateral" aria-label="Resumo do orçamento">
+    <div class="total-card">
+      <span class="estrela"></span>
+      <span class="nome">Seu orçamento</span>
+      <div class="l"><span>Conteúdos</span><span id="v-conteudos">R$ 0</span></div>
+      <div class="l"><span>Adicionais</span><span id="v-adicionais">+ R$ 0</span></div>
+      <div class="t"><span>total:</span><b id="total">R$ 0</b></div>
+      <p class="parc" id="parcelas"></p>
+      <details><summary>ver detalhes</summary><ul id="itens"></ul></details>
+      <p class="obs" id="obs"></p>
+      <a class="btn" href="#pedido">Enviar pedido →</a>
+    </div>
+    <div class="info">
+      <span class="nome">Incluso</span>
+      <h3>o que você recebe</h3>
+      <ul id="inclusos"></ul>
+    </div>
+    <div class="info">
+      <span class="nome">Condições</span>
+      <h3>como funciona</h3>
+      <ul>
+        <li>50% na assinatura do contrato</li>
+        <li>Restante na entrega do material</li>
+        <li>Prazo conforme os conteúdos escolhidos, confirmado na proposta</li>
+        <li>Publicação no meu perfil só nos posts em collab</li>
+      </ul>
+    </div>
+  </aside>
+</div>
+
+<footer><a href="https://instagram.com/imsahalmeida" target="_blank" rel="noopener">@imsahalmeida</a> · São Paulo, SP</footer>
 
 <div class="barra" aria-hidden="true">
-  <div><small>Total estimado</small><b id="total-barra">R$ 0</b></div>
+  <div><small>total:</small><b id="total-barra">R$ 0</b></div>
   <a href="#pedido">Enviar pedido</a>
 </div>
 
@@ -255,8 +347,8 @@ footer a{text-decoration:none}
 const UGC = [
   { id:"lofi",      nome:"Vídeo Lo-Fi",     preco:200, detalhe:"Até 30 segundos." },
   { id:"ugc",       nome:"Vídeo UGC",       preco:300, detalhe:"Até 90 segundos, conforme a complexidade." },
-  { id:"elaborado", nome:"Vídeo elaborado", preco:400, detalhe:"Produção mais complexa.", aPartir:true },
-  { id:"foto",      nome:"Foto UGC",        preco:100, detalhe:"" }
+  { id:"elaborado", nome:"Vídeo elaborado", preco:400, detalhe:"Produção mais complexa. Valor a partir de.", aPartir:true },
+  { id:"foto",      nome:"Foto UGC",        preco:100, detalhe:"Produto em uso, estética natural." }
 ];
 // Pacotes UGC: entram sozinhos quando saem mais baratos (vídeo Lo-Fi ou UGC; o elaborado fica fora)
 const PACOTES_UGC = [
@@ -273,7 +365,7 @@ const INFLU = [
   { id:"feed",      nome:"01 foto no feed",             preco:200, detalhe:"Em collab com a marca.", licenca:true },
   { id:"carrossel", nome:"Carrossel criativo",          preco:400, detalhe:"Até 4 fotos, em collab.", licenca:true },
   { id:"reels",     nome:"01 Reels no Instagram",       preco:500, detalhe:"Em collab com a marca.", licenca:true },
-  { id:"reelstk",   nome:"01 Reels + repost no TikTok", preco:600, detalhe:"Em collab no Instagram e repost no TikTok.", licenca:true }
+  { id:"reelstk",   nome:"01 Reels + repost no TikTok", preco:600, detalhe:"Collab no Instagram e repost no TikTok.", licenca:true }
 ];
 // Pacotes de influenciadora (stories = sequências de 3)
 const PACOTES_INFLU = [
@@ -286,20 +378,20 @@ const LICENCA = [ { id:"0", nome:"Só orgânico", preco:0 }, { id:"30", nome:"30
 
 // Em casal com o Dudu
 const CASAL_UGC = [
-  { id:"cu-conexao", nome:"Pacote Conexão",   preco:490, detalhe:"01 vídeo UGC com os dois + 02 fotos do casal · 30 dias de anúncio.", videos:1 },
-  { id:"cu-impacto", nome:"Pacote Impacto",   preco:890, detalhe:"02 vídeos UGC com os dois + 04 fotos do casal · 60 dias de anúncio.", videos:2 },
-  { id:"cu-foto",    nome:"Foto adicional do casal", preco:70, detalhe:"" },
-  { id:"cu-gancho",  nome:"Variação de gancho (casal)", preco:60, detalhe:"" },
-  { id:"cu-ajuste",  nome:"Ajuste extra (casal)", preco:60, detalhe:"" }
+  { id:"cu-conexao", nome:"Pacote Conexão",   preco:490, detalhe:"01 vídeo UGC com os dois + 02 fotos do casal · 30 dias de anúncio.", videos:1, pacote:"UGC em casal" },
+  { id:"cu-impacto", nome:"Pacote Impacto",   preco:890, detalhe:"02 vídeos UGC com os dois + 04 fotos do casal · 60 dias de anúncio.", videos:2, pacote:"UGC em casal" },
+  { id:"cu-foto",    nome:"Foto adicional do casal", preco:70, detalhe:"Pra somar a um pacote UGC em casal." },
+  { id:"cu-gancho",  nome:"Variação de gancho (casal)", preco:60, detalhe:"Mesmo vídeo com outro começo." },
+  { id:"cu-ajuste",  nome:"Ajuste extra (casal)", preco:60, detalhe:"Além da rodada inclusa." }
 ];
 const CASAL_INFLU = [
-  { id:"ci-conexao", nome:"Pacote Conexão", preco:890,  detalhe:"01 Reels com os dois em collab + 03 stories no perfil de cada um.", reels:1 },
-  { id:"ci-impacto", nome:"Pacote Impacto", preco:1490, detalhe:"02 Reels com os dois em collab + 06 stories no perfil de cada um.", reels:2 },
-  { id:"ci-reels",   nome:"Reels conjunto adicional", preco:650, detalhe:"", reels:1 },
-  { id:"ci-stories", nome:"Sequência extra de 3 stories em um perfil", preco:150, detalhe:"" }
+  { id:"ci-conexao", nome:"Pacote Conexão", preco:890,  detalhe:"01 Reels com os dois em collab + 03 stories no perfil de cada um.", reels:1, pacote:"influ em casal" },
+  { id:"ci-impacto", nome:"Pacote Impacto", preco:1490, detalhe:"02 Reels com os dois em collab + 06 stories no perfil de cada um.", reels:2, pacote:"influ em casal" },
+  { id:"ci-reels",   nome:"Reels conjunto adicional", preco:650, detalhe:"Mais um Reels com os dois.", reels:1 },
+  { id:"ci-stories", nome:"3 stories extras em um perfil", preco:150, detalhe:"Sequência a mais no perfil da Sarah ou do Dudu." }
 ];
 const LICENCA_CASAL = [ { id:"0", nome:"Só orgânico", preco:0 }, { id:"30", nome:"30 dias", preco:150 }, { id:"60", nome:"60 dias", preco:300 }, { id:"90", nome:"90 dias", preco:450 } ]; // por Reels
-const TEXTO_CASAL = "Duas perspectivas, uma conexão real. Inclui planejamento, roteiro, gravação, edição e 1 rodada de ajustes por vídeo.";
+const TEXTO_CASAL = "Inclui planejamento, roteiro, gravação, edição e 1 rodada de ajustes por vídeo. Os stories são diferentes em cada perfil.";
 
 // Adicionais
 const EXTRAS_QTD = [
@@ -310,10 +402,11 @@ const BRUTO = 200, BRUTO_CASAL = 250;  // material bruto por projeto (é cobrado
 const EXPRESSA = 20;                   // % sobre o total
 
 const INCLUSOS = [
-  "Roteiro, gravação e edição feitos por mim (quando você escolhe assim)",
-  "Uma rodada de ajuste inclusa em cada vídeo",
+  "Roteiro, gravação e edição (quando você escolhe assim)",
+  "1 rodada de ajuste em cada vídeo",
   "Uso orgânico pela marca nos canais dela",
   "Vídeos verticais, prontos pra Reels, TikTok e anúncio",
+  "Licenciamento para anúncios incluso nos pacotes UGC",
   "Contrato com prazo e uso de imagem por escrito"
 ];
 const WHATSAPP = "5511978855896";
@@ -323,26 +416,36 @@ const fmt = v => "R$ " + Math.round(v).toLocaleString("pt-BR");
 const $ = id => document.getElementById(id);
 const qtd = {};
 
-function linhaQtd(item){
+function bloco(item){
   qtd[item.id] = 0;
-  return '<div class="linha"><div class="t"><b>' + item.nome + '</b><span><span class="preco">' + (item.aPartir ? "a partir de " : "") + fmt(item.preco) + "</span>" + (item.detalhe ? " · " + item.detalhe : "") + '</span></div>'
-    + '<div class="qtd" data-id="' + item.id + '"><button type="button" aria-label="Menos ' + item.nome + '">−</button><output aria-live="polite">0</output><button type="button" aria-label="Mais ' + item.nome + '">+</button></div></div>';
+  return '<div class="bloco" data-id="' + item.id + '"><span class="estrela"></span>'
+    + '<button type="button" class="topo-b" aria-pressed="false"><span class="bolinha"></span><span class="nome">' + item.nome + '</span></button>'
+    + '<span class="preco">' + (item.aPartir ? "<small>a partir de</small>" : "") + fmt(item.preco) + '</span>'
+    + (item.detalhe ? '<p>' + item.detalhe + '</p>' : '')
+    + '<div class="pe"><span class="qtd"><button type="button" aria-label="Menos ' + item.nome + '">−</button><output aria-live="polite">0</output><button type="button" aria-label="Mais ' + item.nome + '">+</button></span>'
+    + '<b class="sub">R$ 0</b></div></div>';
 }
-const radios = (lista, nome, unidade) => lista.map((l,i) => '<label class="op"><input type="radio" name="' + nome + '" value="' + l.id + '"' + (i===0?" checked":"") + '><span class="c"><b>' + l.nome + '</b><i>' + (l.preco ? fmt(l.preco) + " por " + unidade : "Incluso") + '</i></span></label>').join("");
-$("lista-ugc").innerHTML = UGC.map(linhaQtd).join("");
-$("lista-influ").innerHTML = INFLU.map(linhaQtd).join("");
-$("lista-casal-ugc").innerHTML = CASAL_UGC.map(linhaQtd).join("");
-$("lista-casal-influ").innerHTML = CASAL_INFLU.map(linhaQtd).join("");
-$("lista-extras-qtd").innerHTML = EXTRAS_QTD.map(linhaQtd).join("");
-$("lista-licenca").innerHTML = radios(LICENCA, "licenca", "post");
-$("lista-licenca-casal").innerHTML = radios(LICENCA_CASAL, "licencacasal", "Reels");
-$("pacs-ugc").innerHTML = "<b>Pacotes:</b> " + PACOTES_UGC.map(p => p.nome + " " + p.videos + " vídeo" + (p.videos>1?"s":"") + " + " + p.fotos + " fotos " + fmt(p.preco)).join(" · ") + ". Foto adicional no pacote: " + fmt(FOTO_EXTRA_PACOTE) + ".";
-$("pacs-influ").innerHTML = "<b>Pacotes:</b> " + PACOTES_INFLU.map(p => p.nome + " (" + p.texto + ") " + fmt(p.preco)).join(" · ") + ".";
+const segmento = (lista, nome, unidade) => lista.map((l,i) => '<label class="bloco"><input type="radio" name="' + nome + '" value="' + l.id + '"' + (i===0?" checked":"") + '><span class="topo-b"><span class="bolinha"></span><span class="nome">' + l.nome + '</span></span><span class="tag">' + (l.preco ? fmt(l.preco) + " por " + unidade : "Incluso") + '</span></label>').join("");
+function extraQtd(x){
+  qtd[x.id] = 0;
+  return '<div class="extra" data-id="' + x.id + '"><h3>' + x.nome + '</h3><span class="valor">+ ' + fmt(x.preco) + '</span><p>' + x.detalhe + '</p>'
+    + '<div class="pe"><span class="qtd"><button type="button" aria-label="Menos ' + x.nome + '">−</button><output aria-live="polite">0</output><button type="button" aria-label="Mais ' + x.nome + '">+</button></span></div></div>';
+}
+const extraCheck = (id, valor, nome, detalhe) => '<label class="extra"><input type="checkbox" id="' + id + '"><h3><span class="bolinha"></span>' + nome + '</h3><span class="valor">' + valor + '</span><p>' + detalhe + '</p></label>';
+
+$("lista-ugc").innerHTML = UGC.map(bloco).join("");
+$("lista-influ").innerHTML = INFLU.map(bloco).join("");
+$("lista-casal-ugc").innerHTML = CASAL_UGC.map(bloco).join("");
+$("lista-casal-influ").innerHTML = CASAL_INFLU.map(bloco).join("");
+$("lista-licenca").innerHTML = segmento(LICENCA, "licenca", "post");
+$("lista-licenca-casal").innerHTML = segmento(LICENCA_CASAL, "licencacasal", "Reels");
+$("lista-extras").innerHTML = EXTRAS_QTD.map(extraQtd).join("")
+  + extraCheck("x-bruto", "+ " + fmt(BRUTO), "Material bruto", "Todas as cenas gravadas, além do vídeo editado. Por projeto (R$ " + BRUTO_CASAL + " em casal).")
+  + extraCheck("x-expressa", "+ " + EXPRESSA + "%", "Entrega expressa", "Mediante disponibilidade de agenda.");
+$("pacs-ugc").innerHTML = "<b>Pacotes UGC:</b> " + PACOTES_UGC.map(p => p.nome + " · " + p.videos + " vídeo" + (p.videos>1?"s":"") + " + " + p.fotos + " fotos · " + fmt(p.preco)).join(" &nbsp;/&nbsp; ") + ". Foto a mais no pacote: " + fmt(FOTO_EXTRA_PACOTE) + ".";
+$("pacs-influ").innerHTML = "<b>Pacotes no perfil:</b> " + PACOTES_INFLU.map(p => p.nome + " · " + p.texto + " · " + fmt(p.preco)).join(" &nbsp;/&nbsp; ") + ".";
 $("d-casal").textContent = TEXTO_CASAL;
-$("i-edicao").textContent = "+ material bruto: " + fmt(BRUTO) + " por projeto (" + fmt(BRUTO_CASAL) + " em casal)";
-$("d-bruto").textContent = "Todas as cenas gravadas, além do vídeo editado. Por projeto.";
-$("i-bruto").textContent = "+ " + fmt(BRUTO) + " (" + fmt(BRUTO_CASAL) + " em casal)";
-$("i-expressa").textContent = "+ " + EXPRESSA + "%";
+$("i-edicao").textContent = "+ material bruto: " + fmt(BRUTO) + " por projeto";
 $("inclusos").innerHTML = INCLUSOS.map(t => "<li>" + t + "</li>").join("");
 
 // Testa todas as combinações de pacotes e fica com a mais barata pra marca
@@ -362,33 +465,52 @@ function combinar(pacotes, cabe, custoSobra){
   return melhor;
 }
 const soma = (usa, pacotes, f) => usa.reduce((s,n,k) => s + n*f(pacotes[k]), 0);
+const todos = [...UGC, ...INFLU, ...CASAL_UGC, ...CASAL_INFLU];
 
 let resumoTexto = "", totalAtual = 0;
 
 function calcular(){
-  const itens = []; // {nome, valor}
-  const add = (nome, valor) => { if (valor) itens.push({nome, valor}); };
+  const itens = []; // {nome, valor, extra}
+  const add = (nome, valor, extra) => { if (valor) itens.push({nome, valor, extra:!!extra}); };
   const temAPartir = qtd.elaborado > 0;
 
-  // UGC solo: pacotes cobrem primeiro os vídeos UGC, depois os Lo-Fi
+  // marca visual dos blocos + subtotal avulso de cada um
+  todos.forEach(i => {
+    const b = document.querySelector('.bloco[data-id="' + i.id + '"]');
+    b.classList.toggle("on", qtd[i.id] > 0);
+    b.querySelector(".topo-b").setAttribute("aria-pressed", qtd[i.id] > 0);
+    b.querySelector("output").textContent = qtd[i.id];
+    b.querySelector(".sub").textContent = fmt(qtd[i.id]*i.preco);
+  });
+  EXTRAS_QTD.forEach(x => {
+    const b = document.querySelector('.extra[data-id="' + x.id + '"]');
+    b.classList.toggle("on", qtd[x.id] > 0); b.querySelector("output").textContent = qtd[x.id];
+  });
+
+  // passo 01 · UGC solo: pacotes cobrem primeiro os vídeos UGC, depois os Lo-Fi
   const U = qtd.ugc, L = qtd.lofi, F = qtd.foto;
   const sobraUGC = usa => {
     const v = soma(usa, PACOTES_UGC, p => p.videos), f = soma(usa, PACOTES_UGC, p => p.fotos);
-    const cobreU = Math.min(v, U), cobreL = v - cobreU;
-    const fotosSobra = Math.max(0, F - f);
-    return (U-cobreU)*300 + (L-cobreL)*200 + fotosSobra*(v ? FOTO_EXTRA_PACOTE : UGC[3].preco);
+    const cU = Math.min(v, U), cL = v - cU;
+    return (U-cU)*UGC[1].preco + (L-cL)*UGC[0].preco + Math.max(0, F - f)*(v ? FOTO_EXTRA_PACOTE : UGC[3].preco);
   };
   const mUGC = combinar(PACOTES_UGC, usa => soma(usa, PACOTES_UGC, p => p.videos) <= U + L, sobraUGC);
   const vPac = soma(mUGC.usa, PACOTES_UGC, p => p.videos), fPac = soma(mUGC.usa, PACOTES_UGC, p => p.fotos);
+  const antes = itens.length;
   mUGC.usa.forEach((n,k) => { const p = PACOTES_UGC[k]; add(n + "× Pacote UGC " + p.nome + " (" + p.videos + " vídeo" + (p.videos>1?"s":"") + " + " + p.fotos + " fotos, " + p.licenca + " dias de anúncio)", n*p.preco); });
-  const cobreU = Math.min(vPac, U), cobreL = vPac - cobreU;
-  if (U - cobreU) add((U-cobreU) + "× Vídeo UGC", (U-cobreU)*UGC[1].preco);
-  if (L - cobreL) add((L-cobreL) + "× Vídeo Lo-Fi", (L-cobreL)*UGC[0].preco);
+  const cU = Math.min(vPac, U), cL = vPac - cU;
+  if (U - cU) add((U-cU) + "× Vídeo UGC", (U-cU)*UGC[1].preco);
+  if (L - cL) add((L-cL) + "× Vídeo Lo-Fi", (L-cL)*UGC[0].preco);
   if (qtd.elaborado) add(qtd.elaborado + "× Vídeo elaborado", qtd.elaborado*UGC[2].preco);
   const fSobra = Math.max(0, F - fPac);
   if (fSobra) add(fSobra + "× " + (vPac ? "Foto adicional no pacote" : "Foto UGC"), fSobra*(vPac ? FOTO_EXTRA_PACOTE : UGC[3].preco));
+  const totUGC = itens.slice(antes).reduce((s,i) => s + i.valor, 0);
+  const avulsoUGC = U*UGC[1].preco + L*UGC[0].preco + qtd.elaborado*UGC[2].preco + F*UGC[3].preco;
+  $("soma-ugc").textContent = (temAPartir ? "a partir de " : "") + fmt(totUGC);
+  const nomesUGC = mUGC.usa.map((n,k) => n ? PACOTES_UGC[k].nome : "").filter(Boolean);
+  $("eco-ugc").textContent = avulsoUGC > totUGC ? "Pacote " + nomesUGC.join(" + ") + " aplicado: você economiza " + fmt(avulsoUGC - totUGC) + (fPac > F ? " e leva " + (fPac - F) + " foto" + (fPac-F>1?"s":"") + " a mais" : "") : "";
 
-  // Posts no perfil: pacotes de influenciadora
+  // passo 02 · posts no perfil
   const preco = id => INFLU.find(i => i.id === id).preco;
   const principais = ["feed","reels","reelstk"];
   const sobraInflu = usa => {
@@ -397,47 +519,54 @@ function calcular(){
     return c + Math.max(0, qtd.stories - soma(usa, PACOTES_INFLU, p => p.itens.stories||0))*preco("stories");
   };
   const mInf = combinar(PACOTES_INFLU, usa => principais.every(id => soma(usa, PACOTES_INFLU, p => p.itens[id]||0) <= qtd[id]), sobraInflu);
+  const antes2 = itens.length;
   mInf.usa.forEach((n,k) => { const p = PACOTES_INFLU[k]; add(n + "× Pacote " + p.nome + " no meu perfil (" + p.texto + ")", n*p.preco); });
   INFLU.forEach(i => {
     const usado = soma(mInf.usa, PACOTES_INFLU, p => p.itens[i.id]||0), resta = Math.max(0, qtd[i.id] - usado);
     if (resta) add(resta + "× " + i.nome, resta*i.preco);
   });
+  const avulsoInflu = INFLU.reduce((s,i) => s + qtd[i.id]*i.preco, 0);
+  const totInfluSemLic = itens.slice(antes2).reduce((s,i) => s + i.valor, 0);
   const lic = LICENCA.find(l => l.id === document.querySelector("[name=licenca]:checked").value);
   const postsLic = INFLU.filter(i => i.licenca).reduce((s,i) => s + qtd[i.id], 0);
-  if (lic.preco && postsLic) add("Licenciamento " + lic.nome + " (" + postsLic + " post" + (postsLic>1?"s":"") + ")", postsLic*lic.preco);
+  if (lic.preco && postsLic) add("Licenciamento " + lic.nome + " (" + postsLic + " post" + (postsLic>1?"s":"") + ")", postsLic*lic.preco, true);
+  $("soma-influ").textContent = fmt(itens.slice(antes2).reduce((s,i) => s + i.valor, 0));
+  const extraStories = Math.max(0, soma(mInf.usa, PACOTES_INFLU, p => p.itens.stories||0) - qtd.stories);
+  $("eco-influ").textContent = avulsoInflu > totInfluSemLic ? "Pacote " + mInf.usa.map((n,k) => n ? PACOTES_INFLU[k].nome : "").filter(Boolean).join(" + ") + " aplicado: você economiza " + fmt(avulsoInflu - totInfluSemLic) + (extraStories ? " e leva " + (extraStories*3) + " stories a mais" : "") : "";
 
-  // Em casal
-  CASAL_UGC.concat(CASAL_INFLU).forEach(i => { if (qtd[i.id]) add(qtd[i.id] + "× " + (i.id.startsWith("cu-conexao")||i.id.startsWith("cu-impacto") ? i.nome.replace("Pacote","Pacote UGC em casal") : i.id.startsWith("ci-conexao")||i.id.startsWith("ci-impacto") ? i.nome.replace("Pacote","Pacote influ em casal") : i.nome), qtd[i.id]*i.preco); });
+  // passo 03 · em casal
+  const antes3 = itens.length;
+  CASAL_UGC.concat(CASAL_INFLU).forEach(i => { if (qtd[i.id]) add(qtd[i.id] + "× " + (i.pacote ? i.nome.replace("Pacote", "Pacote " + i.pacote) : i.nome), qtd[i.id]*i.preco); });
   const licC = LICENCA_CASAL.find(l => l.id === document.querySelector("[name=licencacasal]:checked").value);
   const reelsCasal = CASAL_INFLU.reduce((s,i) => s + qtd[i.id]*(i.reels||0), 0);
-  if (licC.preco && reelsCasal) add("Licenciamento em casal " + licC.nome + " (" + reelsCasal + " Reels)", reelsCasal*licC.preco);
+  if (licC.preco && reelsCasal) add("Licenciamento em casal " + licC.nome + " (" + reelsCasal + " Reels)", reelsCasal*licC.preco, true);
+  $("soma-casal").textContent = fmt(itens.slice(antes3).reduce((s,i) => s + i.valor, 0));
 
-  // Edição e material bruto
+  // edição e material bruto
   const videosSolo = U + L + qtd.elaborado;
   const videosCasal = CASAL_UGC.reduce((s,i) => s + qtd[i.id]*(i.videos||0), 0);
   const roteiro = document.querySelector("[name=roteiro]:checked").value;
   const edicao = document.querySelector("[name=edicao]:checked").value;
   const bx = $("x-bruto");
   if (edicao === "marca"){ bx.checked = true; bx.disabled = true; } else if (bx.disabled){ bx.checked = false; bx.disabled = false; }
-  if (bx.checked){
-    if (videosSolo) add("Material bruto" + (edicao === "marca" ? " (a marca edita)" : ""), BRUTO);
-    if (videosCasal) add("Material bruto em casal" + (edicao === "marca" ? " (a marca edita)" : ""), BRUTO_CASAL);
+    if (bx.checked){
+    if (videosSolo) add("Material bruto" + (edicao === "marca" ? " (a marca edita)" : ""), BRUTO, true);
+    if (videosCasal) add("Material bruto em casal" + (edicao === "marca" ? " (a marca edita)" : ""), BRUTO_CASAL, true);
   }
-
-  EXTRAS_QTD.forEach(i => { if (qtd[i.id]) add(qtd[i.id] + "× " + i.nome.toLowerCase(), qtd[i.id]*i.preco); });
+  EXTRAS_QTD.forEach(i => { if (qtd[i.id]) add(qtd[i.id] + "× " + i.nome.toLowerCase(), qtd[i.id]*i.preco, true); });
   const sub = itens.reduce((s,i) => s + i.valor, 0);
-  if ($("x-expressa").checked && sub) add("Entrega expressa (+" + EXPRESSA + "%)", sub*EXPRESSA/100);
-  const total = itens.reduce((s,i) => s + i.valor, 0);
-  totalAtual = total;
+  if ($("x-expressa").checked && sub) add("Entrega expressa (+" + EXPRESSA + "%)", sub*EXPRESSA/100, true);
 
+  const total = itens.reduce((s,i) => s + i.valor, 0);
+  const adicionais = itens.filter(i => i.extra).reduce((s,i) => s + i.valor, 0);
+  totalAtual = total;
   const pre = temAPartir ? "a partir de " : "";
-  $("itens").innerHTML = itens.length
-    ? itens.map(i => "<li><span>" + i.nome + "</span><span>" + fmt(i.valor) + "</span></li>").join("")
-    : '<li class="vazio">Escolha os conteúdos pra ver o valor.</li>';
-  $("total").textContent = pre + fmt(total);
-  $("total").style.fontSize = temAPartir ? "1.6rem" : "";
+  $("v-conteudos").textContent = fmt(total - adicionais);
+  $("v-adicionais").textContent = "+ " + fmt(adicionais);
+  $("total").innerHTML = (temAPartir ? "<small>a partir de</small>" : "") + fmt(total);
   $("total-barra").textContent = pre + fmt(total);
-  $("parcelas").textContent = total ? fmt(total/2) + " na assinatura do contrato + " + fmt(total/2) + " na entrega" : "";
+  $("itens").innerHTML = itens.length ? itens.map(i => "<li><span>" + i.nome + "</span><span>" + fmt(i.valor) + "</span></li>").join("") : "<li>Nada escolhido ainda.</li>";
+  $("parcelas").textContent = total ? fmt(total/2) + " na assinatura + " + fmt(total/2) + " na entrega" : "Escolha os conteúdos pra ver o valor.";
   $("obs").textContent = temAPartir ? "O vídeo elaborado tem valor a partir de " + fmt(UGC[2].preco) + " e é confirmado na proposta." : "";
 
   const temVideo = videosSolo + videosCasal > 0;
@@ -446,10 +575,12 @@ function calcular(){
     + "\nTOTAL ESTIMADO: " + pre + fmt(total);
 }
 
-document.querySelectorAll(".qtd").forEach(box => {
-  const id = box.dataset.id, out = box.querySelector("output"), [menos, mais] = box.querySelectorAll("button");
-  menos.onclick = () => { qtd[id] = Math.max(0, qtd[id]-1); out.textContent = qtd[id]; calcular(); };
-  mais.onclick  = () => { qtd[id] = Math.min(30, qtd[id]+1); out.textContent = qtd[id]; calcular(); };
+// cliques: + e −, e o título do bloco liga/desliga (0 ↔ 1)
+document.querySelectorAll(".bloco[data-id], .extra[data-id]").forEach(b => {
+  const id = b.dataset.id, [menos, mais] = b.querySelectorAll(".qtd button"), titulo = b.querySelector(".topo-b");
+  menos.onclick = () => { qtd[id] = Math.max(0, qtd[id]-1); calcular(); };
+  mais.onclick  = () => { qtd[id] = Math.min(30, qtd[id]+1); calcular(); };
+  if (titulo) titulo.onclick = () => { qtd[id] = qtd[id] ? 0 : 1; calcular(); };
 });
 document.querySelectorAll("input[type=radio],input[type=checkbox]").forEach(i => i.addEventListener("change", calcular));
 calcular();
@@ -489,7 +620,7 @@ form.addEventListener("submit", async e => {
   } else {
     mostrar("Não consegui enviar por aqui. <a href=\"" + linkWhats(d) + "\" target=\"_blank\" rel=\"noopener\">Clique pra me mandar o pedido no WhatsApp →</a>");
   }
-  btn.disabled = false; btn.textContent = "Enviar pedido";
+  btn.disabled = false; btn.textContent = "Enviar pedido →";
 });
 </script>
 </body>
