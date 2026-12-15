@@ -12,6 +12,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Michroma&family=Playfair+Display:ital,wght@0,500;0,700;1,400;1,500;1,700&family=Lexend:wght@300;400;600;700&display=swap" rel="stylesheet">
+<script>
+/* Aberta dentro da janelinha do mídia kit: ajusta o topo e os botões de voltar fecham a janelinha */
+try { if (window.self !== window.top) document.documentElement.classList.add("na-janela"); } catch (e) { document.documentElement.classList.add("na-janela"); }
+</script>
 <!-- Mesmo banco do mídia kit: o pedido entra na lista "marcas" como lead -->
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script defer src="../js/banco.js"></script>
@@ -147,6 +151,8 @@ form{display:grid;grid-template-columns:1fr 1fr;gap:18px 20px}
 .form-envio{grid-column:1/-1;display:flex;justify-content:center;margin-top:6px}
 .msg{grid-column:1/-1;font-size:.95rem;padding:14px 16px;border-radius:14px;background:rgba(246,162,74,.16);border:1px solid var(--borda);color:var(--pessego);display:none}
 .msg.on{display:block}
+/* Dentro da janelinha: espaço para o botão de fechar, que fica no canto */
+.na-janela .barra-topo{padding-right:58px}
 /* Pedido fora da tabela */
 .fora{grid-column:1/-1;display:flex;gap:12px;align-items:flex-start;cursor:pointer;padding:14px 16px;border-radius:14px;border:1px solid var(--borda);background:rgba(255,255,255,.04);transition:background-color .2s,border-color .2s}
 .fora:has(input:checked){background:rgba(246,162,74,.16);border-color:var(--laranja-claro)}
@@ -654,6 +660,13 @@ form.addEventListener("submit", async e => {
   }
   btn.disabled = false; btn.textContent = "Enviar pedido →";
 });
+
+// Dentro da janelinha do mídia kit: "Ver mídia kit", o nome no topo e o Esc fecham a janelinha
+if (document.documentElement.classList.contains("na-janela")) {
+  const fechar = () => { try { parent.postMessage({ orcamento: "fechar" }, location.origin); } catch (e) {} };
+  document.querySelectorAll('a[href="../"]').forEach(a => a.addEventListener("click", e => { e.preventDefault(); fechar(); }));
+  document.addEventListener("keydown", e => { if (e.key === "Escape") fechar(); });
+}
 
 // Contagem para o painel: a visita e "abriu a página de orçamento" (uma vez por visita)
 document.addEventListener("DOMContentLoaded", () => {
