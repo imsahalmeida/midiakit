@@ -6,6 +6,11 @@
   const STATUS = [["rascunho", "Rascunho"], ["enviado", "Enviado"], ["visto", "Visto"], ["aprovado", "Aprovado"]];
   const nomeStatus = (s) => (STATUS.find((x) => x[0] === s) || [s, s || ""])[1];
   const ehLink = (u) => /^https?:\/\/\S+$/i.test(u || "");
+  // Link do Google Drive vira a miniatura da imagem, igual na página da marca
+  const verImagem = (u) => {
+    const m = /^https?:\/\/(drive|docs)\.google\.com\//i.test(u) && (u.match(/\/d\/([\w-]{20,})/) || u.match(/[?&]id=([\w-]{20,})/));
+    return m ? `https://drive.google.com/thumbnail?id=${m[1]}&sz=w600` : u;
+  };
   const COR_PADRAO = "#750707";
 
   let el, roteiros = [], marcas = [], busca = "", filtro = "";
@@ -213,7 +218,7 @@
           <div><label for="rt-marca">Nome da marca *</label><input id="rt-marca" maxlength="200" list="rt-marcas" autocomplete="off" value="${esc(atual.marca)}">
             <datalist id="rt-marcas">${marcas.map((m) => `<option value="${esc(m.nome)}">`).join("")}</datalist></div>
           <div><label for="rt-titulo">Título do roteiro</label><input id="rt-titulo" maxlength="200" value="${esc(atual.titulo)}" placeholder="Ex.: Criativo 1"></div>
-          <div><label for="rt-logo">Logo (envie a imagem ou cole um link)</label><div class="rt-logo" id="rt-logo-caixa"></div></div>
+          <div><label for="rt-logo">Logo (envie a imagem ou cole o link dela)</label><div class="rt-logo" id="rt-logo-caixa"></div></div>
           <div><label for="rt-cor">Cor da marca</label><div class="rt-cor"><input type="color" id="rt-cor" value="${esc(atual.cor || COR_PADRAO)}"><input id="rt-cor-texto" maxlength="7" value="${esc(atual.cor || COR_PADRAO)}" aria-label="Código da cor"></div></div>
         </div>
       </div>
@@ -306,10 +311,16 @@
   /* ---------- Logo e fotos ---------- */
   function desenharLogo() {
     const c = el.querySelector("#rt-logo-caixa");
-    c.innerHTML = `${ehLink(atual.logo) ? `<img src="${esc(atual.logo)}" alt="Logo da marca">` : ""}
+    c.innerHTML = `${ehLink(atual.logo) ? `<img src="${esc(verImagem(atual.logo))}" alt="Logo da marca">` : ""}
       <input id="rt-logo" value="${esc(atual.logo)}" placeholder="https://">
       <label class="btn">Enviar<input type="file" class="sr-only" accept="image/png,image/jpeg,image/webp,image/gif"></label>`;
     const campo = c.querySelector("#rt-logo");
+    // Link de site no lugar do link da imagem: avisa aqui, porque na página da marca o logo só sumiria
+    const previa = c.querySelector("img");
+    if (previa) previa.onerror = () => {
+      previa.remove();
+      c.insertAdjacentHTML("beforeend", `<p class="rt-aviso" role="alert">Esse link não abre uma imagem, então o logo não vai aparecer para a marca. Salve a imagem do logo e clique em "Enviar".</p>`);
+    };
     campo.addEventListener("input", () => { atual.logo = campo.value.trim(); marcarMudou(); });
     campo.addEventListener("change", () => { atual.logo = arrumaLink(campo.value); desenharLogo(); });
     c.querySelector("input[type=file]").onchange = async (e) => {

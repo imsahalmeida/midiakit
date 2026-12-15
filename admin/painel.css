@@ -294,6 +294,7 @@ details.secao[open] > summary{border-bottom:1px solid #f3ece7}
 .campos .rt-logo label.btn{display:inline-flex;margin:0;font-size:12.5px;color:inherit;cursor:pointer;position:relative}
 .campos .rt-logo label.btn:focus-within{border-color:var(--principal-borda);box-shadow:0 0 0 3px var(--principal-suave)}
 .campos .rt-logo input[type=file]{width:1px;padding:0;border:0}
+.rt-aviso{flex-basis:100%;margin:0;color:var(--vermelho-vivo);font-size:12px}
 .rt-logo label.enviando{opacity:.5}
 .rt-coms{margin-top:10px;background:#fbf6f1;border-radius:var(--raio-p);padding:4px 12px;font-size:12.5px}
 .rt-coms p{margin:8px 0}
