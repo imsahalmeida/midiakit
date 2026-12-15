@@ -1,6 +1,6 @@
 /* Ligação do portfólio com o banco.
    1. carregarVideos: lê a tabela videos. Se o banco não responder, usa a lista fixa da página.
-   2. enviarContato: grava o formulário de contato na tabela marcas, como "lead".
+   2. enviarContato e guardarPedido: gravam os pedidos do site na tabela marcas, como "lead".
    3. registrarVisita: grava uma visita na tabela visitas. Sem cookie e sem serviço de fora.
    4. registrarEvento: anota vídeo clicado, chegada ao formulário, mensagem enviada e clique no WhatsApp. */
 (function () {
@@ -75,6 +75,25 @@
     }), 10000).then(function (r) {
       if (!r.error) registrarEvento("mensagem");
       return !r.error;
+    }).catch(function () { return false; });
+  };
+
+  // Janelinha de orçamento e cartão de nome e e-mail: além de abrir o WhatsApp, guardam o pedido como "lead".
+  // Não segura nada: o WhatsApp abre na hora, e o pedido é gravado assim que o banco responder.
+  window.guardarPedido = function (nome, email, linhas) {
+    var corta = function (t, n) { return String(t || "").trim().slice(0, n); };
+    if (!corta(nome, 200)) return Promise.resolve(false);
+    var hoje = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format(new Date());
+    return pronto.then(function () {
+      if (!db()) return false;
+      return comTempo(db().from("marcas").insert({
+        nome: corta(nome, 200),
+        email: corta(email, 200),
+        situacao: "lead",
+        origem: "site",
+        obs: linhas.join("\n").slice(0, 5000),
+        ultimo_contato: hoje
+      }), 10000).then(function (r) { return !r.error; });
     }).catch(function () { return false; });
   };
 
