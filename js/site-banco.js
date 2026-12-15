@@ -126,9 +126,10 @@
     } catch (e) {}
     return db().auth.getSession().then(function (s) {
       if (s && s.data && s.data.session) return false;
-      return db().from("visitas").insert({ pagina: location.pathname.slice(0, 200), origem: origemDaVisita() }).then(function (r) {
+      var origem = origemDaVisita();
+      return db().from("visitas").insert({ pagina: location.pathname.slice(0, 200), origem: origem }).then(function (r) {
         if (r.error) return false;
-        try { sessionStorage.setItem("visitaContada", "1"); } catch (e) {}
+        try { sessionStorage.setItem("visitaContada", "1"); sessionStorage.setItem("origemVisita", origem); } catch (e) {}
         return true;
       });
     }).catch(function () { return false; });
@@ -145,7 +146,10 @@
     jaAnotado[chave] = true;
     visita.then(function (contada) {
       if (!contada) return;
-      var linha = { pagina: location.pathname.slice(0, 200), origem: origemDaVisita(), tipo: tipo };
+      // Ao passar do mídia kit para a página de orçamento, continua valendo a origem do começo da visita
+      var origem = "";
+      try { origem = sessionStorage.getItem("origemVisita") || ""; } catch (e) {}
+      var linha = { pagina: location.pathname.slice(0, 200), origem: origem || origemDaVisita(), tipo: tipo };
       if (detalhe) linha.detalhe = detalhe.slice(0, 300);
       if (rotulo) linha.rotulo = rotulo.slice(0, 200);
       return db().from("visitas").insert(linha).then(function (r) {
@@ -163,6 +167,8 @@
   function nomeDoWhats(href) {
     var texto = "";
     try { texto = new URL(href).searchParams.get("text") || ""; } catch (e) {}
+    if (/fora da tabela/i.test(texto)) return "Pedido fora da tabela, na página de orçamento";
+    if (/montei um orçamento/i.test(texto)) return "Resumo da página de orçamento";
     var m = texto.match(/pacote (.+) de (.+?)\.?$/i);
     if (m) return "Pacote " + m[1] + " (" + m[2] + ")";
     m = texto.match(/interesse em (.+?)\.?$/i);
@@ -173,6 +179,10 @@
     if (/vim pelo seu portf/i.test(texto)) return "Número do WhatsApp, no contato";
     return texto ? "Outro botão" : "WhatsApp do rodapé";
   }
+
+  // Para outras páginas do site (a de orçamento): anota um acontecimento, uma vez por visita.
+  // Lá usa formulario/orcamento (abriu a página) e mensagem/orcamento ou orcamento-fora (mandou o pedido).
+  window.anotarEvento = function (tipo, detalhe) { registrarEvento(tipo, detalhe, ""); };
 
   // Anota duas coisas: que esta visita clicou no WhatsApp (uma vez só) e em qual botão
   window.anotarWhats = function (botao) {

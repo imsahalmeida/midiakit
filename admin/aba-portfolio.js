@@ -106,7 +106,9 @@
       : cliques.length ? listaBarras(cliques)
       : `<p class="vazio">Quando alguém der play num vídeo do seu portfólio, aqui aparecem os 10 mais clicados.</p>`;
 
-    const abriram = soma("visita"), rolaram = soma("formulario"), mandaram = soma("mensagem");
+    // Sem detalhe = mídia kit. Com detalhe "orcamento" = página de orçamento.
+    const conta = (tipo, detalhe) => linhas.filter((x) => x.tipo === tipo && (x.detalhe || "") === detalhe).reduce((s, x) => s + P.num(x.total), 0);
+    const abriram = soma("visita"), rolaram = conta("formulario", ""), mandaram = conta("mensagem", "");
     // A linha sem detalhe conta a visita uma vez; as com detalhe dizem qual botão
     const whats = linhas.filter((x) => x.tipo === "whatsapp");
     const clicaram = whats.filter((x) => !x.detalhe).reduce((s, x) => s + P.num(x.total), 0);
@@ -117,6 +119,11 @@
       <div><strong>${rolaram}</strong><span>Rolaram até o formulário</span><small>${pct(rolaram)}</small></div>
       <div><strong>${clicaram}</strong><span>Clicaram no WhatsApp</span><small>${pct(clicaram)}</small></div>
       <div><strong>${mandaram}</strong><span>Mandaram o formulário</span><small>${pct(mandaram)}</small></div></div>`;
+    const abriuOrc = conta("formulario", "orcamento"), fora = conta("mensagem", "orcamento-fora"), pediu = conta("mensagem", "orcamento") + fora;
+    el.querySelector("#pf-orcamento").innerHTML = resumo === null ? falta : `<div class="funil tres">
+      <div><strong>${abriuOrc}</strong><span>Abriram a página</span><small>visitas que chegaram nela</small></div>
+      <div><strong>${pediu}</strong><span>Mandaram o pedido</span><small>${abriuOrc > 0 ? Math.min(100, Math.round((pediu / abriuOrc) * 100)) : 0}% de quem abriu</small></div>
+      <div><strong>${fora}</strong><span>Pediram fora da tabela</span><small>${pediu > 0 ? Math.round((fora / pediu) * 100) : 0}% dos pedidos</small></div></div>`;
     el.querySelector("#pf-whats").innerHTML = resumo === null ? falta
       : botoes.length ? listaBarras(botoes)
       : `<p class="vazio">Quando alguém clicar num botão do WhatsApp no seu site, aqui aparece qual foi. Clicar não garante que a pessoa mandou a mensagem.</p>`;
@@ -268,6 +275,7 @@
         <div class="bloco"><h2>Por onde as pessoas chegaram <span class="nota">últimos 14 dias</span></h2><div id="pf-origens"></div></div>
         <div class="bloco"><h2>Vídeos mais clicados</h2><div id="pf-cliques"><p class="vazio">Carregando...</p></div></div>
         <div class="bloco"><h2>Do primeiro clique até a mensagem</h2><div id="pf-funil"><p class="vazio">Carregando...</p></div></div>
+        <div class="bloco"><h2>Página de orçamento <span class="nota">os pedidos ficam na aba Marcas</span></h2><div id="pf-orcamento"><p class="vazio">Carregando...</p></div></div>
         <div class="bloco"><h2>Botões do WhatsApp mais clicados</h2><div id="pf-whats"><p class="vazio">Carregando...</p></div></div>
         <div class="bloco">
           <div class="bloco-topo"><h2>Meus vídeos <span class="nota" id="pf-qtd"></span></h2>
