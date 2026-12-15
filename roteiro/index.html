@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roteiro UGC · Sarah Almeida</title>
+<meta name="description" content="Roteiro de vídeo para a sua marca: escolha o gancho, comente e aprove.">
+<!-- Página particular: não aparece no Google e não conta para outros sites de onde a pessoa veio -->
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta property="og:title" content="Roteiro UGC · Sarah Almeida">
+<meta property="og:description" content="Escolha o gancho, comente e aprove o roteiro.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://imsahalmeida.github.io/midiakit/imagens/capa.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+/* --cor: cor da marca. --sobre: texto em cima dela. --forte: a mesma cor, escura o bastante para ler no branco. --leve: fundo clarinho. */
+:root{--cor:#750707;--sobre:#fff;--forte:#750707;--leve:#f6eeee;
+--fundo:#f7f4f0;--tinta:#2b0a0c;--suave:#6f5a5c;--borda:#e9e0d9}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--fundo);color:var(--tinta);font-family:"Lexend",system-ui,sans-serif;font-weight:300;font-size:15px;line-height:1.55;overflow-wrap:anywhere;-webkit-font-smoothing:antialiased}
+button,input,textarea{font:inherit;color:inherit}
+b,h1,h2{font-weight:600}
+.dona{background:#2b0a0c;color:#f4f2ee;font-size:13px;text-align:center;padding:9px 16px}
+.topo{background:var(--cor);color:var(--sobre);padding:34px 20px 40px;text-align:center}
+.logo{display:block;margin:0 auto 16px;max-height:76px;max-width:210px;background:#fff;border-radius:16px;padding:10px;object-fit:contain}
+.topo p{margin:0;font-size:14px}
+.topo h1{margin:4px 0 0;font-size:25px;line-height:1.25}
+main{max-width:680px;margin:0 auto;padding:26px 16px 40px}
+section{margin-bottom:30px}
+h2{font-size:17px;margin:0}
+.dica{margin:2px 0 14px;color:var(--suave);font-size:14px}
+.card{background:#fff;border:1.5px solid var(--borda);border-radius:18px;padding:18px;margin-bottom:12px}
+.card.escolhido{border-color:var(--forte);box-shadow:0 0 0 1.5px var(--forte)}
+.card-topo{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:15px}
+.selo{background:var(--cor);color:var(--sobre);font-size:12.5px;font-weight:600;padding:3px 11px;border-radius:999px;white-space:nowrap}
+.campo{margin-top:12px}
+.rot{font-size:12.5px;color:var(--forte);font-weight:600}
+.val{white-space:pre-wrap}
+.foto{display:block;width:100%;max-height:480px;object-fit:contain;border-radius:12px;margin-top:14px;background:var(--leve)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;border:1.5px solid transparent;border-radius:999px;padding:9px 20px;font-size:15px;font-weight:600;text-decoration:none;cursor:pointer;background:none}
+.btn.cheio{background:var(--cor);color:var(--sobre);width:100%}
+.btn.leve{background:var(--leve);color:var(--forte)}
+.btn.linha{border-color:var(--borda);color:var(--forte)}
+.btn:disabled{opacity:.6;cursor:default}
+.btn:focus-visible{outline:3px solid var(--forte);outline-offset:2px}
+.botoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.botoes .btn{flex:1 1 auto}
+.coment{background:var(--leve);border-radius:12px;padding:10px 13px;margin-top:10px;font-size:14px}
+.coment small{color:var(--suave);font-size:12.5px}
+label{display:block;font-size:13px;color:var(--suave);margin:12px 0 4px}
+input,textarea{width:100%;font-size:16px;border:1.5px solid var(--borda);border-radius:12px;padding:11px 13px;background:#fff}
+textarea{min-height:96px;resize:vertical;display:block}
+input:focus,textarea:focus{outline:none;border-color:var(--forte);box-shadow:0 0 0 3px var(--leve)}
+form .btn{margin-top:12px}
+.aprovado{background:var(--cor);color:var(--sobre);border-radius:18px;padding:22px;text-align:center}
+.aprovado b{display:block;font-size:19px}
+footer{text-align:center;color:var(--suave);font-size:13px;padding:0 16px 32px}
+.centro{background:#fff;border:1.5px solid var(--borda);border-radius:18px;padding:30px 22px;text-align:center;margin-top:30px}
+.centro p{margin:6px 0 0}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);background:var(--tinta);color:#fff;padding:12px 18px;border-radius:14px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s}
+#toast.mostra{opacity:1}
+</style>
+</head>
+<body>
+<div class="dona" id="dona" hidden>Você está logada no painel: esta é só a visualização. Para testar como a marca, abra o link numa aba anônima.</div>
+<div id="app"><main><div class="centro"><p>Abrindo o roteiro...</p></div></main></div>
+<div id="toast" role="status"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="../js/banco.js"></script>
+<script>
+(function () {
+  "use strict";
+  var db = window.banco;
+  var app = document.getElementById("app");
+  // O código secreto vem depois do # no link
+  var codigo = location.hash.slice(1);
+  var D = null;             // o roteiro, como o banco devolveu
+  var textos = {};          // comentários escritos e ainda não enviados, para não sumirem ao atualizar a tela
+  var abertos = {};
+  var ocupado = false;
+  var nome = "";
+  try { nome = localStorage.getItem("nomeRoteiro") || ""; } catch (e) {}
+
+  function $(s) { return app.querySelector(s); }
+  // Tudo o que vem do banco passa por aqui: vira texto comum, nunca código
+  function esc(t) {
+    return String(t == null ? "" : t).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function ehLink(u) { return /^https?:\/\/\S+$/i.test(u || ""); }
+  function quando(t) {
+    var d = new Date(t), z = "America/Sao_Paulo";
+    return d.toLocaleDateString("pt-BR", { timeZone: z, day: "2-digit", month: "2-digit" }) + " às " +
+      d.toLocaleTimeString("pt-BR", { timeZone: z, hour: "2-digit", minute: "2-digit" });
+  }
+  function guardarNome(n) { nome = n; try { localStorage.setItem("nomeRoteiro", n); } catch (e) {} }
+  var relogio;
+  function toast(t) {
+    var el = document.getElementById("toast");
+    el.textContent = t; el.className = "mostra";
+    clearTimeout(relogio);
+    relogio = setTimeout(function () { el.className = ""; }, 4500);
+  }
+
+  /* ---------- Cor da marca, sempre com texto legível ---------- */
+  function rgb(h) { return [1, 3, 5].map(function (i) { return parseInt(h.substr(i, 2), 16); }); }
+  function luz(c) {
+    var l = c.map(function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+    return 0.2126 * l[0] + 0.7152 * l[1] + 0.0722 * l[2];
+  }
+  function css(c) { return "rgb(" + c.map(Math.round).join(",") + ")"; }
+  function pintar(hex) {
+    if (!/^#[0-9a-f]{6}$/i.test(hex || "")) return;
+    var c = rgb(hex), forte = c, s = document.documentElement.style;
+    while (luz(forte) > 0.15) forte = forte.map(function (v) { return v * 0.94; });
+    s.setProperty("--cor", hex);
+    s.setProperty("--sobre", luz(c) > 0.2 ? "#1d0c0d" : "#fff");
+    s.setProperty("--forte", css(forte));
+    s.setProperty("--leve", css(c.map(function (v) { return v * 0.08 + 255 * 0.92; })));
+  }
+
+  /* ---------- Imagens: link direto ou do Google Drive ---------- */
+  function idDrive(u) {
+    if (!/^https?:\/\/(drive|docs)\.google\.com\//i.test(u)) return "";
+    var m = u.match(/\/d\/([\w-]{20,})/) || u.match(/[?&]id=([\w-]{20,})/);
+    return m ? m[1] : "";
+  }
+  function imagem(u) { var id = idDrive(u); return id ? "https://drive.google.com/thumbnail?id=" + id + "&sz=w1200" : u; }
+  function ehImagem(u) { return /\.(jpe?g|png|gif|webp|avif)([?#]|$)/i.test(u); }
+  function foto(u, alt) { return '<img class="foto" data-some loading="lazy" alt="' + esc(alt) + '" src="' + esc(imagem(u)) + '">'; }
+
+  /* ---------- Tela ---------- */
+  function cartao(p) {
+    var escolhido = p.tipo === "gancho" && D.gancho_id === p.id;
+    var fid = "c-" + esc(p.id);
+    var h = '<div class="card' + (escolhido ? " escolhido" : "") + '" data-id="' + esc(p.id) + '">' +
+      '<div class="card-topo"><b>' + esc(p.nome) + "</b>" + (escolhido ? '<span class="selo">Escolhido</span>' : "") + "</div>";
+    if (p.fala) h += '<div class="campo"><div class="rot">Fala</div><div class="val">' + esc(p.fala) + "</div></div>";
+    if (p.aparece) h += '<div class="campo"><div class="rot">O que aparece</div><div class="val">' + esc(p.aparece) + "</div></div>";
+    if (ehLink(p.foto)) h += foto(p.foto, "Foto de referência: " + p.nome);
+    var ref = ehLink(p.referencia) ? p.referencia : "";
+    if (ref && (ehImagem(ref) || idDrive(ref))) h += foto(ref, "Referência: " + p.nome);
+    D.comentarios.filter(function (c) { return c.parte_id === p.id; }).forEach(function (c) {
+      h += '<div class="coment"><b>' + esc(c.nome || "Marca") + "</b> <small>" + quando(c.criado_em) + '</small><div class="val">' + esc(c.texto) + "</div></div>";
+    });
+    h += '<div class="botoes">';
+    if (p.tipo === "gancho" && !escolhido && !D.aprovado_em) h += '<button type="button" class="btn cheio" data-escolher>Escolher este gancho</button>';
+    if (ref) h += '<a class="btn leve" href="' + esc(ref) + '" target="_blank" rel="noopener noreferrer">Ver referência</a>';
+    h += '<button type="button" class="btn linha" data-abrir aria-expanded="' + !!abertos[p.id] + '" aria-controls="' + fid + '">Comentar</button></div>';
+    h += '<form id="' + fid + '" data-comentar ' + (abertos[p.id] ? "" : "hidden") + ">" +
+      '<label for="' + fid + '-t">Seu comentário</label><textarea id="' + fid + '-t" name="texto" maxlength="3000">' + esc(textos[p.id]) + "</textarea>" +
+      '<label for="' + fid + '-n">Seu nome (opcional)</label><input id="' + fid + '-n" name="nome" maxlength="100" autocomplete="name" value="' + esc(nome) + '">' +
+      '<button class="btn cheio">Enviar comentário</button></form>';
+    return h + "</div>";
+  }
+
+  function desenhar() {
+    var partes = Array.isArray(D.partes) ? D.partes : [];
+    var ganchos = partes.filter(function (p) { return p.tipo === "gancho"; });
+    var cenas = partes.filter(function (p) { return p.tipo !== "gancho"; });
+    var escolhido = ganchos.filter(function (p) { return p.id === D.gancho_id; })[0];
+    var h = '<header class="topo">' +
+      (ehLink(D.logo) ? '<img class="logo" data-some alt="' + esc(D.marca) + '" src="' + esc(imagem(D.logo)) + '">' : "") +
+      "<p>Roteiro para " + esc(D.marca) + "</p><h1>" + esc(D.titulo || "Roteiro") + "</h1></header><main>";
+
+    if (D.aprovado_em) {
+      h += '<section><div class="aprovado" id="aprovado" tabindex="-1"><b>Roteiro aprovado</b>por ' + esc(D.aprovado_por) + " em " + quando(D.aprovado_em) +
+        (escolhido ? "<br>com o " + esc(escolhido.nome) : "") + "</div></section>";
+    }
+    if (ganchos.length) {
+      h += "<section><h2>" + (D.aprovado_em ? "Ganchos" : "Escolha o gancho") + "</h2>" +
+        '<p class="dica">O gancho é a abertura do vídeo.' + (D.aprovado_em ? "" : " Escolha o que mais combina com a marca.") + "</p>" + ganchos.map(cartao).join("") + "</section>";
+    }
+    if (cenas.length) {
+      h += '<section><h2>Cenas</h2><p class="dica">Toque em "Comentar" para sugerir um ajuste em qualquer parte.</p>' + cenas.map(cartao).join("") + "</section>";
+    }
+    if (!D.aprovado_em) {
+      h += '<section><h2>Aprove o roteiro</h2><p class="dica">Está tudo certo? Com a sua aprovação, a gravação pode começar.</p>' +
+        '<form class="card" data-aprovar><label for="quem" style="margin-top:0">Nome de quem está aprovando</label>' +
+        '<input id="quem" name="nome" maxlength="100" autocomplete="name" value="' + esc(nome) + '">' +
+        '<button class="btn cheio">Aprovar roteiro</button></form></section>';
+    }
+    app.innerHTML = h + "</main><footer>Roteiro criado por Sarah Almeida, @imsahalmeida</footer>";
+    // Imagem que não abre some da tela, em vez de aparecer quebrada
+    app.querySelectorAll("img[data-some]").forEach(function (i) { i.onerror = function () { i.remove(); }; });
+  }
+
+  function aviso(titulo, texto, tentar) {
+    app.innerHTML = '<main><div class="centro"><h2>' + esc(titulo) + "</h2><p>" + esc(texto) + "</p>" +
+      (tentar ? '<button type="button" class="btn leve" id="de-novo" style="margin-top:14px">Tentar de novo</button>' : "") + "</div></main>";
+    if (tentar) $("#de-novo").onclick = abrir;
+  }
+
+  /* ---------- Conversa com o banco: só estas 4 funções ---------- */
+  function chamar(funcao, dados) {
+    dados.p_codigo = codigo;
+    return Promise.resolve(db.rpc(funcao, dados)).then(function (r) {
+      if (r.error || !r.data) return { ok: false, rede: true, erro: "Não foi possível enviar agora. Confira a internet e tente de novo." };
+      return r.data;
+    }, function () { return { ok: false, rede: true, erro: "Não foi possível enviar agora. Confira a internet e tente de novo." }; });
+  }
+
+  function enviar(funcao, dados, botao, pronto, antes) {
+    if (ocupado) return;
+    ocupado = true;
+    var rotulo = botao.textContent;
+    botao.disabled = true; botao.textContent = "Enviando...";
+    chamar(funcao, dados).then(function (r) {
+      ocupado = false;
+      if (!r.ok) { botao.disabled = false; botao.textContent = rotulo; toast(r.erro); return; }
+      D = r;
+      if (antes) antes();
+      var altura = window.scrollY;
+      desenhar();
+      window.scrollTo(0, altura);
+      toast(pronto);
+      if (D.aprovado_em && funcao === "roteiro_aprovar") { $("#aprovado").focus({ preventScroll: true }); window.scrollTo(0, 0); }
+    });
+  }
+
+  app.addEventListener("click", function (e) {
+    var card = e.target.closest("[data-id]");
+    if (!card) return;
+    var id = card.dataset.id;
+    if (e.target.closest("[data-escolher]")) {
+      enviar("roteiro_escolher_gancho", { p_parte_id: id }, e.target, "Gancho escolhido!");
+    } else if (e.target.closest("[data-abrir]")) {
+      var f = card.querySelector("form");
+      f.hidden = !f.hidden;
+      abertos[id] = !f.hidden;
+      e.target.setAttribute("aria-expanded", String(!f.hidden));
+      if (!f.hidden) f.elements.texto.focus();
+    }
+  });
+  app.addEventListener("input", function (e) {
+    var card = e.target.closest("[data-id]");
+    if (card && e.target.name === "texto") textos[card.dataset.id] = e.target.value;
+    if (e.target.name === "nome") guardarNome(e.target.value.trim());
+  });
+  app.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var f = e.target, botao = f.querySelector("button"), quem = f.elements.nome.value.trim();
+    if (f.hasAttribute("data-comentar")) {
+      var id = f.closest("[data-id]").dataset.id, texto = f.elements.texto.value.trim();
+      if (!texto) { toast("Escreva o comentário antes de enviar."); f.elements.texto.focus(); return; }
+      enviar("roteiro_comentar", { p_parte_id: id, p_nome: quem, p_texto: texto }, botao, "Comentário enviado. Obrigada!", function () { delete textos[id]; delete abertos[id]; });
+    } else {
+      var ganchos = D.partes.filter(function (p) { return p.tipo === "gancho"; });
+      if (ganchos.length && !ganchos.some(function (p) { return p.id === D.gancho_id; })) {
+        toast("Escolha um dos ganchos antes de aprovar.");
+        app.querySelector("section").scrollIntoView({ behavior: "smooth" });
+        return;
+      }
+      if (!quem) { toast("Escreva o nome de quem está aprovando."); f.elements.nome.focus(); return; }
+      enviar("roteiro_aprovar", { p_nome: quem }, botao, "Roteiro aprovado. Obrigada!");
+    }
+  });
+
+  function abrir() {
+    if (!codigo) return aviso("Link incompleto", "Confira se você copiou o link inteiro.");
+    if (!db) return aviso("Não abriu", "Não foi possível carregar o roteiro agora. Confira a internet.", true);
+    chamar("roteiro_abrir", {}).then(function (r) {
+      if (r.rede) return aviso("Não abriu", "Não foi possível carregar o roteiro agora. Confira a internet.", true);
+      if (!r.ok) return aviso("Roteiro não encontrado", "Confira se o link está completo ou peça um novo para a Sarah.");
+      D = r;
+      pintar(D.cor);
+      document.title = "Roteiro · " + D.marca;
+      desenhar();
+    });
+  }
+
+  window.addEventListener("hashchange", function () { location.reload(); });
+  if (db) db.auth.getSession().then(function (r) { document.getElementById("dona").hidden = !(r && r.data && r.data.session); }, function () {});
+  abrir();
+})();
+</script>
+</body>
+</html>

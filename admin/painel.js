@@ -224,20 +224,23 @@ window.P = (function () {
 
   /* ---------- Abas ---------- */
   P.registrar = (nome, aba) => { P.abas[nome] = aba; };
-  P.irPara = async (nome) => {
+  // O endereço pode ser só a aba (#roteiros) ou a aba e um item dela (#roteiros/id), como no link do e-mail
+  P.irPara = async (destino) => {
+    let [nome, item] = String(destino).split("/");
     if (!document.getElementById("aba-" + nome)) nome = "portfolio";
     P.$$(".aba").forEach((s) => { s.hidden = s.id !== "aba-" + nome; });
     P.$$(".menu nav a").forEach((a) => { if (a.dataset.aba === nome) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
     document.body.classList.remove("gaveta-aberta");
     const aba = P.abas[nome];
     const el = document.getElementById("aba-" + nome);
-    const titulos = { portfolio: "Portfólio", marcas: "Marcas", calendario: "Calendário", campanhas: "Campanhas", checklist: "Checklist do portfólio" };
+    const titulos = { portfolio: "Portfólio", marcas: "Marcas", calendario: "Calendário", campanhas: "Campanhas", roteiros: "Roteiros", checklist: "Checklist do portfólio" };
     P.$("#titulo-aba").textContent = (aba && aba.titulo) || titulos[nome];
     document.title = P.$("#titulo-aba").textContent + " | Painel";
     if (!aba) { el.innerHTML = `<div class="aviso erro">Esta parte do painel não carregou. Recarregue a página.</div>`; return; }
     try {
       if (!P.iniciadas[nome]) { P.iniciadas[nome] = true; await aba.iniciar(el); }
       else if (aba.mostrar) await aba.mostrar(el);
+      if (item && aba.abrirItem) await aba.abrirItem(item);
     } catch (e) {
       console.error(e);
       P.avisar("aba-" + nome, `Algo deu errado na aba ${titulos[nome]}: ${e.message}. As outras abas continuam funcionando.`, "erro");
@@ -256,7 +259,9 @@ window.P = (function () {
     if (r && r.semBanco) return mostrarSoAviso("Não consegui carregar a conexão com o banco. Confira a internet e recarregue a página.");
     if (r && r.falhou) return mostrarSoAviso("Não consegui conferir o seu login agora. Confira a internet e recarregue a página.");
     const sessao = r && r.data && r.data.session;
-    if (!sessao) { location.replace("../login/"); return; }
+    // Sem login: guarda o destino para voltar a ele depois de entrar
+    if (!sessao) { try { sessionStorage.setItem("irPara", location.hash); } catch (e) {} location.replace("../login/"); return; }
+    try { if (!location.hash && sessionStorage.getItem("irPara")) history.replaceState(null, "", sessionStorage.getItem("irPara")); sessionStorage.removeItem("irPara"); } catch (e) {}
 
     // Sessão ok: agora sim a página aparece
     document.documentElement.classList.remove("conferindo");
