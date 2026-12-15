@@ -255,11 +255,8 @@ footer a{text-decoration:none}
           <label class="bloco"><input type="radio" name="roteiro" value="eu" checked><span class="estrela"></span><span class="topo-b"><span class="bolinha"></span><span class="nome">Sarah cria</span></span><p>Roteiro pensado pra sua marca, aprovado por você antes de gravar.</p><span class="tag">Incluso</span></label>
           <label class="bloco"><input type="radio" name="roteiro" value="marca"><span class="estrela"></span><span class="topo-b"><span class="bolinha"></span><span class="nome">A marca envia</span></span><p>Vocês mandam o roteiro pronto e eu gravo.</p><span class="tag">Mesmo valor</span></label>
         </div>
-        <p class="rotulo">Edição</p>
-        <div class="blocos">
-          <label class="bloco"><input type="radio" name="edicao" value="eu" checked><span class="estrela"></span><span class="topo-b"><span class="bolinha"></span><span class="nome">Sarah edita</span></span><p>Vídeo pronto pra postar ou anunciar: cortes, legenda e trilha.</p><span class="tag">Incluso</span></label>
-          <label class="bloco"><input type="radio" name="edicao" value="marca"><span class="estrela"></span><span class="topo-b"><span class="bolinha"></span><span class="nome">A marca edita</span></span><p>Vocês recebem o material bruto, com todas as cenas gravadas.</p><span class="tag" id="i-edicao"></span></label>
-        </div>
+        <p class="rotulo">Gravação sem edição · pra marca que vai editar</p>
+        <div class="blocos" id="lista-bruto"></div>
         <div class="soma"><span>Vídeos e fotos UGC</span><b id="soma-ugc">R$ 0</b></div>
         <p class="economia" id="eco-ugc"></p>
         <p class="dica">quando a sua escolha bate com um pacote, o desconto entra sozinho</p>
@@ -378,7 +375,11 @@ const PACOTES_UGC = [
   { nome:"Destaque",  videos:3, fotos:4, preco:890,  licenca:60 },
   { nome:"Impacto",   videos:4, fotos:6, preco:1250, licenca:60 }
 ];
-const FOTO_EXTRA_PACOTE = 50;   // foto adicional quando já tem pacote
+const FOTO_EXTRA_PACOTE = 50;
+// Gravação sem edição: a marca recebe só o material bruto e edita (não entra nos pacotes, que incluem edição)
+const SEM_EDICAO = [
+  { id:"so-bruto", nome:"Vídeo gravado sem edição", preco:200, detalhe:"Eu gravo e você recebe todas as cenas brutas pra editar do seu jeito." }
+];   // foto adicional quando já tem pacote
 
 // Influenciadora solo, avulso (posts no perfil da Sarah)
 const INFLU = [
@@ -399,17 +400,15 @@ const LICENCA = [ { id:"0", nome:"Só orgânico", preco:0 }, { id:"30", nome:"30
 
 // Em casal com o Dudu
 const CASAL_UGC = [
-  { id:"cu-conexao", nome:"Pacote Conexão",   preco:490, detalhe:"01 vídeo UGC com os dois + 02 fotos do casal · 30 dias de anúncio.", videos:1, pacote:"UGC em casal" },
-  { id:"cu-impacto", nome:"Pacote Impacto",   preco:890, detalhe:"02 vídeos UGC com os dois + 04 fotos do casal · 60 dias de anúncio.", videos:2, pacote:"UGC em casal" },
-  { id:"cu-foto",    nome:"Foto adicional do casal", preco:70, detalhe:"Pra somar a um pacote UGC em casal." },
-  { id:"cu-gancho",  nome:"Variação de gancho (casal)", preco:60, detalhe:"Mesmo vídeo com outro começo." },
-  { id:"cu-ajuste",  nome:"Ajuste extra (casal)", preco:60, detalhe:"Além da rodada inclusa." }
+  { id:"cu-video",  nome:"Vídeo UGC em casal", preco:450, detalhe:"Vídeo com os dois, pra marca postar e anunciar.", videos:1 },
+  { id:"cu-bruto",  nome:"Vídeo em casal sem edição", preco:300, detalhe:"A gente grava e você recebe todas as cenas brutas pra editar." },
+  { id:"cu-foto",   nome:"Foto UGC em casal",  preco:100, detalhe:"Foto do casal com o produto." },
+  { id:"cu-gancho", nome:"Variação de gancho (casal)", preco:60, detalhe:"Mesmo vídeo com outro começo." },
+  { id:"cu-ajuste", nome:"Ajuste extra (casal)", preco:60, detalhe:"Além da rodada inclusa." }
 ];
 const CASAL_INFLU = [
-  { id:"ci-conexao", nome:"Pacote Conexão", preco:890,  detalhe:"01 Reels com os dois em collab + 03 stories no perfil de cada um.", reels:1, pacote:"influ em casal" },
-  { id:"ci-impacto", nome:"Pacote Impacto", preco:1490, detalhe:"02 Reels com os dois em collab + 06 stories no perfil de cada um.", reels:2, pacote:"influ em casal" },
-  { id:"ci-reels",   nome:"Reels conjunto adicional", preco:650, detalhe:"Mais um Reels com os dois.", reels:1 },
-  { id:"ci-stories", nome:"3 stories extras em um perfil", preco:150, detalhe:"Sequência a mais no perfil da Sarah ou do Dudu." }
+  { id:"ci-reels",   nome:"Reels com os dois", preco:650, detalhe:"Um Reels com a Sarah e o Dudu, em collab com a marca (quando possível).", reels:1 },
+  { id:"ci-stories", nome:"3 stories em um perfil", preco:150, detalhe:"Sequência no perfil da Sarah ou do Dudu. Os stories são diferentes em cada perfil." }
 ];
 const LICENCA_CASAL = [ { id:"0", nome:"Só orgânico", preco:0 }, { id:"30", nome:"30 dias", preco:150 }, { id:"60", nome:"60 dias", preco:300 }, { id:"90", nome:"90 dias", preco:450 } ]; // por Reels
 const TEXTO_CASAL = "Inclui planejamento, roteiro, gravação, edição e 1 rodada de ajustes por vídeo. Os stories são diferentes em cada perfil.";
@@ -419,11 +418,11 @@ const EXTRAS_QTD = [
   { id:"gancho", nome:"Variação de gancho", preco:50, detalhe:"Mesmo vídeo com outro começo, pra testar no anúncio." },
   { id:"ajuste", nome:"Ajuste extra",       preco:50, detalhe:"Além da rodada de ajuste inclusa em cada vídeo." }
 ];
-const BRUTO = 200, BRUTO_CASAL = 250;  // material bruto por projeto (é cobrado quando a marca edita)
+const BRUTO = 200, BRUTO_CASAL = 250;  // adicional: cenas brutas além do vídeo editado, por projeto
 const EXPRESSA = 20;                   // % sobre o total
 
 const INCLUSOS = [
-  "Roteiro, gravação e edição (quando você escolhe assim)",
+  "Roteiro, gravação e edição nos vídeos editados",
   "1 rodada de ajuste em cada vídeo",
   "Uso orgânico pela marca nos canais dela",
   "Vídeos verticais, prontos pra Reels, TikTok e anúncio",
@@ -455,18 +454,18 @@ function extraQtd(x){
 const extraCheck = (id, valor, nome, detalhe) => '<label class="extra"><input type="checkbox" id="' + id + '"><h3><span class="bolinha"></span>' + nome + '</h3><span class="valor">' + valor + '</span><p>' + detalhe + '</p></label>';
 
 $("lista-ugc").innerHTML = UGC.map(bloco).join("");
+$("lista-bruto").innerHTML = SEM_EDICAO.map(bloco).join("");
 $("lista-influ").innerHTML = INFLU.map(bloco).join("");
 $("lista-casal-ugc").innerHTML = CASAL_UGC.map(bloco).join("");
 $("lista-casal-influ").innerHTML = CASAL_INFLU.map(bloco).join("");
 $("lista-licenca").innerHTML = segmento(LICENCA, "licenca", "post");
 $("lista-licenca-casal").innerHTML = segmento(LICENCA_CASAL, "licencacasal", "Reels");
 $("lista-extras").innerHTML = EXTRAS_QTD.map(extraQtd).join("")
-  + extraCheck("x-bruto", "+ " + fmt(BRUTO), "Material bruto", "Todas as cenas gravadas, além do vídeo editado. Por projeto (R$ " + BRUTO_CASAL + " em casal).")
+  + extraCheck("x-bruto", "+ " + fmt(BRUTO), "Material bruto", "Pra quem pegou vídeo editado por mim e quer também todas as cenas gravadas. Por projeto (R$ " + BRUTO_CASAL + " em casal).")
   + extraCheck("x-expressa", "+ " + EXPRESSA + "%", "Entrega expressa", "Mediante disponibilidade de agenda.");
 $("pacs-ugc").innerHTML = "<b>Pacotes UGC:</b> " + PACOTES_UGC.map(p => p.nome + " · " + p.videos + " vídeo" + (p.videos>1?"s":"") + " + " + p.fotos + " fotos · " + fmt(p.preco)).join(" &nbsp;/&nbsp; ") + ". Foto a mais no pacote: " + fmt(FOTO_EXTRA_PACOTE) + ".";
 $("pacs-influ").innerHTML = "<b>Pacotes no perfil:</b> " + PACOTES_INFLU.map(p => p.nome + " · " + p.texto + " · " + fmt(p.preco)).join(" &nbsp;/&nbsp; ") + ".";
 $("d-casal").textContent = TEXTO_CASAL;
-$("i-edicao").textContent = "+ material bruto: " + fmt(BRUTO) + " por projeto";
 $("inclusos").innerHTML = INCLUSOS.map(t => "<li>" + t + "</li>").join("");
 
 // Testa todas as combinações de pacotes e fica com a mais barata pra marca
@@ -486,7 +485,7 @@ function combinar(pacotes, cabe, custoSobra){
   return melhor;
 }
 const soma = (usa, pacotes, f) => usa.reduce((s,n,k) => s + n*f(pacotes[k]), 0);
-const todos = [...UGC, ...INFLU, ...CASAL_UGC, ...CASAL_INFLU];
+const todos = [...UGC, ...SEM_EDICAO, ...INFLU, ...CASAL_UGC, ...CASAL_INFLU];
 
 let resumoTexto = "", totalAtual = 0;
 
@@ -523,10 +522,12 @@ function calcular(){
   if (U - cU) add((U-cU) + "× Vídeo UGC", (U-cU)*UGC[1].preco);
   if (L - cL) add((L-cL) + "× Vídeo Lo-Fi", (L-cL)*UGC[0].preco);
   if (qtd.elaborado) add(qtd.elaborado + "× Vídeo elaborado", qtd.elaborado*UGC[2].preco);
+  const B = qtd["so-bruto"];
+  if (B) add(B + "× Vídeo gravado sem edição (material bruto)", B*SEM_EDICAO[0].preco);
   const fSobra = Math.max(0, F - fPac);
   if (fSobra) add(fSobra + "× " + (vPac ? "Foto adicional no pacote" : "Foto UGC"), fSobra*(vPac ? FOTO_EXTRA_PACOTE : UGC[3].preco));
   const totUGC = itens.slice(antes).reduce((s,i) => s + i.valor, 0);
-  const avulsoUGC = U*UGC[1].preco + L*UGC[0].preco + qtd.elaborado*UGC[2].preco + F*UGC[3].preco;
+  const avulsoUGC = U*UGC[1].preco + L*UGC[0].preco + qtd.elaborado*UGC[2].preco + F*UGC[3].preco + B*SEM_EDICAO[0].preco;
   $("soma-ugc").textContent = (temAPartir ? "a partir de " : "") + fmt(totUGC);
   const nomesUGC = mUGC.usa.map((n,k) => n ? PACOTES_UGC[k].nome : "").filter(Boolean);
   $("eco-ugc").textContent = avulsoUGC > totUGC ? "Pacote " + nomesUGC.join(" + ") + " aplicado: você economiza " + fmt(avulsoUGC - totUGC) + (fPac > F ? " e leva " + (fPac - F) + " foto" + (fPac-F>1?"s":"") + " a mais" : "") : "";
@@ -557,22 +558,20 @@ function calcular(){
 
   // passo 03 · em casal
   const antes3 = itens.length;
-  CASAL_UGC.concat(CASAL_INFLU).forEach(i => { if (qtd[i.id]) add(qtd[i.id] + "× " + (i.pacote ? i.nome.replace("Pacote", "Pacote " + i.pacote) : i.nome), qtd[i.id]*i.preco); });
+  CASAL_UGC.concat(CASAL_INFLU).forEach(i => { if (qtd[i.id]) add(qtd[i.id] + "× " + (i.nome), qtd[i.id]*i.preco); });
   const licC = LICENCA_CASAL.find(l => l.id === document.querySelector("[name=licencacasal]:checked").value);
   const reelsCasal = CASAL_INFLU.reduce((s,i) => s + qtd[i.id]*(i.reels||0), 0);
   if (licC.preco && reelsCasal) add("Licenciamento em casal " + licC.nome + " (" + reelsCasal + " Reels)", reelsCasal*licC.preco, true);
   $("soma-casal").textContent = fmt(itens.slice(antes3).reduce((s,i) => s + i.valor, 0));
 
-  // edição e material bruto
+  // material bruto como adicional: só faz sentido com vídeo editado por mim
   const videosSolo = U + L + qtd.elaborado;
   const videosCasal = CASAL_UGC.reduce((s,i) => s + qtd[i.id]*(i.videos||0), 0);
+  const brutos = B + qtd["cu-bruto"];
   const roteiro = document.querySelector("[name=roteiro]:checked").value;
-  const edicao = document.querySelector("[name=edicao]:checked").value;
-  const bx = $("x-bruto");
-  if (edicao === "marca"){ bx.checked = true; bx.disabled = true; } else if (bx.disabled){ bx.checked = false; bx.disabled = false; }
-    if (bx.checked){
-    if (videosSolo) add("Material bruto" + (edicao === "marca" ? " (a marca edita)" : ""), BRUTO, true);
-    if (videosCasal) add("Material bruto em casal" + (edicao === "marca" ? " (a marca edita)" : ""), BRUTO_CASAL, true);
+  if ($("x-bruto").checked){
+    if (videosSolo) add("Material bruto dos vídeos editados", BRUTO, true);
+    if (videosCasal) add("Material bruto dos vídeos editados em casal", BRUTO_CASAL, true);
   }
   EXTRAS_QTD.forEach(i => { if (qtd[i.id]) add(qtd[i.id] + "× " + i.nome.toLowerCase(), qtd[i.id]*i.preco, true); });
   const sub = itens.reduce((s,i) => s + i.valor, 0);
@@ -590,9 +589,9 @@ function calcular(){
   $("parcelas").textContent = total ? fmt(total/2) + " na assinatura + " + fmt(total/2) + " na entrega" : "Escolha os conteúdos pra ver o valor.";
   $("obs").textContent = temAPartir ? "O vídeo elaborado tem valor a partir de " + fmt(UGC[2].preco) + " e é confirmado na proposta." : "";
 
-  const temVideo = videosSolo + videosCasal > 0;
+  const temVideo = videosSolo + videosCasal + brutos > 0;
   resumoTexto = itens.map(i => "• " + i.nome + ": " + fmt(i.valor)).join("\n")
-    + (temVideo ? "\nRoteiro: " + (roteiro === "eu" ? "Sarah cria" : "marca envia") + "\nEdição: " + (edicao === "eu" ? "Sarah edita" : "marca edita (recebe material bruto)") : "")
+    + (temVideo ? "\nRoteiro: " + (roteiro === "eu" ? "Sarah cria" : "marca envia") : "")
     + "\nTOTAL ESTIMADO: " + pre + fmt(total);
 }
 
