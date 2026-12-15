@@ -14,7 +14,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Michroma&family=Playfair+Display:ital,wght@0,500;0,700;1,400;1,500;1,700&family=Lexend:wght@300;400;600;700&display=swap" rel="stylesheet">
 <script>
 /* Aberta dentro da janelinha do mídia kit: ajusta o topo e os botões de voltar fecham a janelinha */
-try { if (window.self !== window.top) document.documentElement.classList.add("na-janela"); } catch (e) { document.documentElement.classList.add("na-janela"); }
+try { if (window.self !== window.top || /[?&]janela=/.test(location.search)) document.documentElement.classList.add("na-janela"); } catch (e) { document.documentElement.classList.add("na-janela"); }
 </script>
 <!-- Mesmo banco do mídia kit: o pedido entra na lista "marcas" como lead -->
 <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>

@@ -3144,7 +3144,8 @@ window.ligarExtras = function () {
   let focoOrc = null;
   function abrirOrc(href) {
     focoOrc = document.activeElement;
-    if (!quadro.getAttribute("src")) quadro.src = href;
+    // O endereço muda a cada abertura do site, para o navegador não mostrar uma cópia velha guardada
+    if (!quadro.getAttribute("src")) quadro.src = href + "?janela=" + Date.now();
     janela.classList.add("aberto"); janela.setAttribute("aria-hidden", "false");
     document.documentElement.classList.add("janela-aberta");
     document.querySelectorAll("video").forEach((v) => v.pause());
