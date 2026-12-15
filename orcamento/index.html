@@ -461,7 +461,7 @@ $("lista-casal-influ").innerHTML = CASAL_INFLU.map(bloco).join("");
 $("lista-licenca").innerHTML = segmento(LICENCA, "licenca", "post");
 $("lista-licenca-casal").innerHTML = segmento(LICENCA_CASAL, "licencacasal", "Reels");
 $("lista-extras").innerHTML = EXTRAS_QTD.map(extraQtd).join("")
-  + extraCheck("x-bruto", "+ " + fmt(BRUTO), "Material bruto", "Pra quem pegou vídeo editado por mim e quer também todas as cenas gravadas. Por projeto (R$ " + BRUTO_CASAL + " em casal).")
+  + extraCheck("x-bruto", "+ " + fmt(BRUTO), "Material bruto", "Pra quem pegou vídeo editado e quer também todas as cenas gravadas. Por projeto: " + fmt(BRUTO) + " solo, " + fmt(BRUTO_CASAL) + " em casal.")
   + extraCheck("x-expressa", "+ " + EXPRESSA + "%", "Entrega expressa", "Mediante disponibilidade de agenda.");
 $("pacs-ugc").innerHTML = "<b>Pacotes UGC:</b> " + PACOTES_UGC.map(p => p.nome + " · " + p.videos + " vídeo" + (p.videos>1?"s":"") + " + " + p.fotos + " fotos · " + fmt(p.preco)).join(" &nbsp;/&nbsp; ") + ". Foto a mais no pacote: " + fmt(FOTO_EXTRA_PACOTE) + ".";
 $("pacs-influ").innerHTML = "<b>Pacotes no perfil:</b> " + PACOTES_INFLU.map(p => p.nome + " · " + p.texto + " · " + fmt(p.preco)).join(" &nbsp;/&nbsp; ") + ".";
@@ -569,6 +569,10 @@ function calcular(){
   const videosCasal = CASAL_UGC.reduce((s,i) => s + qtd[i.id]*(i.videos||0), 0);
   const brutos = B + qtd["cu-bruto"];
   const roteiro = document.querySelector("[name=roteiro]:checked").value;
+  // valor do card muda conforme os vídeos editados escolhidos (solo, casal ou os dois)
+  const vb = $("x-bruto").closest(".extra").querySelector(".valor");
+  vb.textContent = videosSolo && videosCasal ? "+ " + fmt(BRUTO) + " + " + fmt(BRUTO_CASAL)
+    : videosCasal ? "+ " + fmt(BRUTO_CASAL) : "+ " + fmt(BRUTO);
   if ($("x-bruto").checked){
     if (videosSolo) add("Material bruto dos vídeos editados", BRUTO, true);
     if (videosCasal) add("Material bruto dos vídeos editados em casal", BRUTO_CASAL, true);
