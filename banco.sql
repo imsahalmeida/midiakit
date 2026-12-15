@@ -210,8 +210,8 @@ create policy "formulario do site" on public.marcas
     and length(nome) between 1 and 200
     and coalesce(length(email), 0) <= 200
     and coalesce(length(obs), 0) <= 5000
-    and instagram is null
-    and telefone is null
+    and coalesce(length(instagram), 0) <= 100
+    and coalesce(length(telefone), 0) <= 30
   );
 
 -- Exceção 2: qualquer pessoa pode INSERIR uma visita, com a hora certa

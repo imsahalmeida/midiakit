@@ -597,14 +597,19 @@ function comTempo(p, ms){ return Promise.race([p, new Promise((_, r) => setTimeo
 async function gravar(d){
   if (!window.banco) return false;
   const hoje = new Intl.DateTimeFormat("en-CA", {timeZone:"America/Sao_Paulo"}).format(new Date());
-  const obs = ["Contato: " + d.nome, "WhatsApp: " + d.whatsapp, "Instagram: " + d.instagram, "", "PEDIDO:", resumoTexto,
-    d.mensagem ? "\nSobre o produto: " + d.mensagem : "", "\nVeio pela página de orçamento"].join("\n");
-  try {
-    const r = await comTempo(window.banco.from("marcas").insert({
-      nome: d.empresa.slice(0,200), email: d.email.slice(0,200), situacao:"lead", origem:"site",
-      obs: obs.slice(0,5000), ultimo_contato: hoje }), 10000);
-    return !r.error;
-  } catch { return false; }
+  // @ no mesmo formato do painel: "@marca"
+  const arroba = String(d.instagram || "").trim().replace(/^https?:\/\/(www\.)?instagram\.com\//i, "").replace(/^@/, "").replace(/[\/?].*$/, "");
+  const obs = comCampos => [
+    "Contato: " + d.nome,
+    ...(comCampos ? [] : ["WhatsApp: " + d.whatsapp, "Instagram: " + d.instagram]),
+    "", "PEDIDO:", resumoTexto,
+    d.mensagem ? "\nSobre o produto: " + d.mensagem : "", "\nVeio pela página de orçamento"].join("\n").slice(0,5000);
+  const base = { nome: d.empresa.slice(0,200), email: d.email.slice(0,200), situacao:"lead", origem:"site", ultimo_contato: hoje };
+  const inserir = linha => comTempo(window.banco.from("marcas").insert(linha), 10000).then(r => !r.error).catch(() => false);
+  // 1º: Instagram e WhatsApp nos campos certos da lista de marcas
+  if (await inserir({ ...base, instagram: arroba ? ("@" + arroba).slice(0,100) : null, telefone: d.whatsapp.slice(0,30), obs: obs(true) })) return true;
+  // 2º: se o banco ainda estiver com a regra antiga, grava tudo na observação
+  return inserir({ ...base, obs: obs(false) });
 }
 form.addEventListener("submit", async e => {
   e.preventDefault();
