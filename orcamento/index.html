@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orçamento · Sarah Almeida UGC</title>
+<meta name="description" content="Monte o orçamento do seu conteúdo com a Sarah Almeida: vídeos UGC, stories, carrossel e Reels em collab. O valor aparece na hora.">
+<meta property="og:title" content="Orçamento · Sarah Almeida UGC">
+<meta property="og:description" content="Monte o seu pedido de conteúdo e veja o valor na hora.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://imsahalmeida.github.io/midiakit/imagens/capa.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Michroma&family=Playfair+Display:ital,wght@0,500;0,700;1,400;1,500;1,700&family=Lexend:wght@300;400;600&display=swap" rel="stylesheet">
+<!-- Mesmo banco do mídia kit: o pedido entra na lista "marcas" como lead -->
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script defer src="../js/banco.js"></script>
+<style>
+:root{--vermelho:#8c1a1e;--vermelho-vivo:#a3161b;--vinho:#4f0a10;--escuro:#140b0c;--tinta:#2b0a0c;--creme:#f4f2ee;--pessego:#f8d2a8;--laranja:#b24b0c;--laranja-vivo:#e2722a;--laranja-claro:#f6a24a;
+--display:"Michroma","Arial Black",sans-serif;--script:"Playfair Display",Georgia,serif;--texto:"Lexend",system-ui,sans-serif}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{background:var(--vermelho);color:var(--creme);font-family:var(--texto);font-weight:300;font-size:1rem;line-height:1.6;padding-bottom:100px}
+a{color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 22px}
+header{padding:22px 0}
+header .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px}
+.logo{font-family:var(--script);font-style:italic;font-weight:500;font-size:1.7rem;text-decoration:none}
+.voltar{font-size:.74rem;letter-spacing:.14em;text-transform:uppercase;font-weight:600;text-decoration:none;border:2px solid var(--creme);border-radius:999px;padding:.6em 1.1em}
+.voltar:hover{background:var(--creme);color:var(--vermelho)}
+.hero{padding:clamp(40px,7vw,80px) 0 clamp(30px,5vw,50px)}
+.kicker{font-size:.74rem;letter-spacing:.2em;text-transform:uppercase;font-weight:600;color:var(--laranja-claro)}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(1.9rem,5.6vw,4rem);line-height:1.02;text-transform:uppercase;letter-spacing:-.02em;margin:14px 0 18px;max-width:16ch}
+h1 em{font-family:var(--script);font-style:italic;text-transform:none;color:var(--laranja-claro);letter-spacing:0}
+.lead{max-width:54ch;font-size:1.08rem;opacity:.92}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:32px;align-items:start}
+.passo{background:var(--creme);color:var(--tinta);border-radius:26px;padding:clamp(22px,3vw,34px);margin-bottom:18px}
+.passo .n{font-family:var(--display);font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;color:var(--laranja)}
+.passo h2{font-family:var(--script);font-style:italic;font-weight:500;font-size:clamp(1.8rem,3.6vw,2.4rem);line-height:1.05;color:var(--vinho);margin:6px 0 6px}
+.passo p.d{font-size:.92rem;opacity:.78;margin-bottom:16px;max-width:62ch}
+.linha{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0;border-top:1px solid rgba(43,10,12,.14)}
+.linha:first-of-type{border-top:0}
+.linha .t b{display:block;font-weight:600;font-size:1rem;line-height:1.25}
+.linha .t span{font-size:.86rem;opacity:.75}
+.linha .t .preco{opacity:1;font-weight:600;color:var(--laranja)}
+.qtd{display:flex;align-items:center;background:#fff;border:2px solid var(--vinho);border-radius:999px;flex-shrink:0}
+.qtd button{width:40px;height:40px;border:0;background:none;color:var(--vinho);font-size:1.3rem;cursor:pointer;border-radius:999px;font-family:var(--texto)}
+.qtd button:hover{background:var(--vinho);color:var(--creme)}
+.qtd output{min-width:28px;text-align:center;font-weight:600;font-variant-numeric:tabular-nums}
+.opcoes{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.opcoes.quatro{grid-template-columns:repeat(4,1fr)}
+.op{position:relative;display:block;cursor:pointer}
+.op input{position:absolute;opacity:0;pointer-events:none}
+.op .c{display:block;height:100%;border:2px solid rgba(43,10,12,.18);border-radius:18px;background:#fff;padding:14px 16px;transition:border-color .15s,background .15s,color .15s}
+.op .c b{display:block;font-weight:600;line-height:1.25;margin-bottom:3px}
+.op .c span{display:block;font-size:.84rem;opacity:.75;line-height:1.4}
+.op .c i{display:inline-block;margin-top:8px;font-style:normal;font-size:.8rem;font-weight:600;letter-spacing:.04em;color:var(--laranja)}
+.op:hover .c{border-color:var(--vinho)}
+.op input:checked+.c{border-color:var(--laranja-claro);background:var(--escuro);color:var(--creme)}
+.op input:checked+.c i{color:var(--laranja-claro)}
+.op input:focus-visible+.c,.qtd button:focus-visible,.btn:focus-visible{outline:3px solid var(--laranja-vivo);outline-offset:2px}
+.check .c{padding-left:48px}
+.check .c::before{content:"";position:absolute;left:16px;top:16px;width:20px;height:20px;border:2px solid currentColor;border-radius:6px}
+.check input:checked+.c::before{content:"✓";display:grid;place-items:center;font-weight:600;font-size:.8rem;background:var(--laranja-claro);color:var(--escuro);border-color:var(--laranja-claro)}
+.pacs{font-size:.84rem;opacity:.8;margin-top:12px;padding-top:12px;border-top:1px dashed rgba(43,10,12,.25)}
+.pacs b{font-weight:600}
+.op input:disabled+.c{cursor:default}
+.sub-t{font-family:var(--display);font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;margin:22px 0 10px;color:var(--vinho)}
+.resumo{position:sticky;top:20px;background:var(--escuro);border-radius:26px;padding:28px 24px;box-shadow:inset 0 0 0 2px var(--laranja-claro)}
+.resumo h2{font-family:var(--script);font-style:italic;font-weight:500;font-size:1.9rem;color:var(--laranja-claro);margin-bottom:14px;line-height:1}
+.resumo ul{list-style:none;padding:0;display:grid;gap:8px;font-size:.88rem;margin-bottom:18px}
+.resumo li{display:flex;justify-content:space-between;gap:12px}
+.resumo li span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:400}
+.resumo li.consulta span:last-child{color:var(--pessego);font-size:.8rem}
+.resumo .vazio{opacity:.7}
+.total{border-top:1px solid rgba(246,162,74,.35);padding-top:16px}
+.total small{font-family:var(--display);font-size:.64rem;letter-spacing:.16em;text-transform:uppercase;color:var(--laranja-claro)}
+.total b{display:block;font-family:var(--display);font-weight:400;font-size:2.1rem;line-height:1.2;font-variant-numeric:tabular-nums;margin-top:4px}
+.total .parc{font-size:.84rem;opacity:.8;margin-top:6px}
+.total .obs{font-size:.78rem;color:var(--pessego);margin-top:8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.6em;font-family:var(--texto);font-weight:600;font-size:.9rem;letter-spacing:.04em;text-transform:uppercase;text-decoration:none;padding:1em 1.5em;border-radius:14px;border:2px solid transparent;cursor:pointer;background:var(--laranja-claro);color:var(--vinho);transition:transform .25s,background-color .25s;width:100%;margin-top:18px}
+.btn:hover{transform:translateY(-2px);background:var(--pessego)}
+.btn:disabled{opacity:.6;cursor:wait;transform:none}
+.inclui{list-style:none;padding:0;display:grid;gap:8px;font-size:.95rem}
+.inclui li{padding-left:26px;position:relative}
+.inclui li::before{content:"✦";position:absolute;left:0;color:var(--laranja)}
+.cond{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.cond div{border:2px solid rgba(43,10,12,.14);border-radius:18px;padding:16px 18px;background:#fff}
+.cond b{display:block;font-family:var(--display);font-weight:400;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;margin-bottom:6px;color:var(--vinho)}
+.cond p{font-size:.92rem}
+form{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+label.campo{display:grid;gap:6px;font-size:.74rem;letter-spacing:.12em;text-transform:uppercase;font-weight:600;color:var(--vinho)}
+label.campo.full{grid-column:1/-1}
+input[type=text],input[type=email],input[type=tel],textarea{width:100%;background:#fff;border:2px solid rgba(43,10,12,.18);border-radius:12px;color:var(--tinta);font-family:var(--texto);font-size:1rem;font-weight:300;padding:12px 14px;letter-spacing:0;text-transform:none}
+textarea{min-height:96px;resize:vertical}
+input:focus,textarea:focus{outline:none;border-color:var(--laranja-vivo)}
+form .btn{grid-column:1/-1;margin-top:4px;background:var(--vermelho-vivo);color:var(--creme)}
+form .btn:hover{background:var(--vinho)}
+.msg{grid-column:1/-1;font-size:.95rem;padding:14px 16px;border-radius:14px;background:var(--pessego);color:var(--vinho);display:none}
+.msg.on{display:block}
+.msg a{font-weight:600}
+footer{margin-top:40px;padding:30px 0;text-align:center;font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;opacity:.85}
+footer a{text-decoration:none}
+.barra{display:none}
+@media (max-width:900px){
+ .grid{grid-template-columns:minmax(0,1fr)}
+ .resumo{position:static}
+ .opcoes,.cond,form{grid-template-columns:1fr}
+ .opcoes.quatro{grid-template-columns:1fr 1fr}
+ .barra{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--escuro);border-top:2px solid var(--laranja-claro);padding:12px 18px;justify-content:space-between;align-items:center;gap:12px}
+ .barra small{display:block;font-size:.66rem;letter-spacing:.14em;text-transform:uppercase;color:var(--laranja-claro)}
+ .barra b{font-family:var(--display);font-weight:400;font-size:1.3rem;font-variant-numeric:tabular-nums}
+ .barra a{background:var(--laranja-claro);color:var(--vinho);border-radius:12px;padding:10px 16px;font-weight:600;text-decoration:none;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}}
+</style>
+</head>
+<body>
+
+<header><div class="wrap">
+  <a class="logo" href="../">Sarah Almeida</a>
+  <a class="voltar" href="../">Ver mídia kit</a>
+</div></header>
+
+<main class="wrap">
+  <section class="hero">
+    <span class="kicker">Orçamento na hora</span>
+    <h1>Monte o seu <em>pedido</em> de conteúdo</h1>
+    <p class="lead">Escolha os vídeos, quem cuida do roteiro e da edição, e o que mais a sua marca precisa. O valor aparece na hora. No final, é só me mandar o pedido que eu respondo com a proposta.</p>
+  </section>
+
+  <div class="grid">
+    <div>
+      <section class="passo">
+        <span class="n">01</span>
+        <h2>Vídeos e fotos UGC</h2>
+        <p class="d">Conteúdo pra sua marca postar e anunciar nos canais dela. Quando a sua escolha bater com um pacote, o desconto entra sozinho.</p>
+        <div id="lista-ugc"></div>
+        <p class="pacs" id="pacs-ugc"></p>
+      </section>
+
+      <section class="passo">
+        <span class="n">02</span>
+        <h2>Quem faz o roteiro?</h2>
+        <p class="d">Vale para os vídeos UGC do pedido.</p>
+        <div class="opcoes">
+          <label class="op"><input type="radio" name="roteiro" value="eu" checked><span class="c"><b>Eu crio</b><span>Roteiro pensado pra sua marca, aprovado por você antes de gravar.</span><i>Incluso</i></span></label>
+          <label class="op"><input type="radio" name="roteiro" value="marca"><span class="c"><b>A marca envia</b><span>Vocês mandam o roteiro pronto e eu gravo.</span><i>Mesmo valor</i></span></label>
+        </div>
+      </section>
+
+      <section class="passo">
+        <span class="n">03</span>
+        <h2>Quem edita?</h2>
+        <p class="d">Vale para os vídeos UGC do pedido.</p>
+        <div class="opcoes">
+          <label class="op"><input type="radio" name="edicao" value="eu" checked><span class="c"><b>Eu edito</b><span>Vídeo pronto pra postar: cortes, legenda e trilha.</span><i>Incluso</i></span></label>
+          <label class="op"><input type="radio" name="edicao" value="marca"><span class="c"><b>A marca edita</b><span>Vocês recebem o material bruto, com todas as cenas gravadas.</span><i id="i-edicao"></i></span></label>
+        </div>
+      </section>
+
+      <section class="passo">
+        <span class="n">04</span>
+        <h2>Posts no meu perfil</h2>
+        <p class="d">Publicados no meu perfil, falando com a minha comunidade. Reels e feed saem em collab com a marca. Pacotes com desconto entram sozinhos.</p>
+        <div id="lista-influ"></div>
+        <p class="pacs" id="pacs-influ"></p>
+        <p class="sub-t">Licenciamento para anúncios destes posts</p>
+        <div class="opcoes quatro" id="lista-licenca"></div>
+      </section>
+
+      <section class="passo">
+        <span class="n">05</span>
+        <h2>Em casal com o Dudu</h2>
+        <p class="d" id="d-casal"></p>
+        <p class="sub-t">UGC em casal · pra marca postar</p>
+        <div id="lista-casal-ugc"></div>
+        <p class="sub-t">Influenciadores em casal · nos nossos perfis</p>
+        <div id="lista-casal-influ"></div>
+        <p class="sub-t">Licenciamento para anúncios dos Reels em casal</p>
+        <div class="opcoes quatro" id="lista-licenca-casal"></div>
+      </section>
+
+      <section class="passo">
+        <span class="n">06</span>
+        <h2>Adicionais</h2>
+        <p class="d">O que mais o seu projeto precisa.</p>
+        <div id="lista-extras-qtd"></div>
+        <div class="opcoes" style="margin-top:14px">
+          <label class="op check"><input type="checkbox" id="x-bruto"><span class="c"><b>Material bruto</b><span id="d-bruto"></span><i id="i-bruto"></i></span></label>
+          <label class="op check"><input type="checkbox" id="x-expressa"><span class="c"><b>Entrega expressa</b><span>Mediante disponibilidade de agenda.</span><i id="i-expressa"></i></span></label>
+        </div>
+      </section>
+
+      <section class="passo">
+        <span class="n">sempre</span>
+        <h2>O que já está incluso</h2>
+        <ul class="inclui" id="inclusos"></ul>
+      </section>
+
+      <section class="passo">
+        <span class="n">condições</span>
+        <h2>Pagamento e prazo</h2>
+        <div class="cond">
+          <div><b>Pagamento</b><p>50% na assinatura do contrato e o restante na entrega do material.</p></div>
+          <div><b>Prazo</b><p>Depende dos conteúdos escolhidos. Eu confirmo a data de entrega junto com a proposta.</p></div>
+        </div>
+      </section>
+
+      <section class="passo" id="pedido">
+        <span class="n">último passo</span>
+        <h2>Me envie o pedido</h2>
+        <p class="d">O pedido chega pra mim com tudo o que você escolheu. Eu respondo com a proposta e o contrato.</p>
+        <form id="form" novalidate>
+          <label class="campo">Empresa<input type="text" name="empresa" required autocomplete="organization"></label>
+          <label class="campo">Seu nome<input type="text" name="nome" required autocomplete="name"></label>
+          <label class="campo">WhatsApp<input type="tel" name="whatsapp" required autocomplete="tel" placeholder="(11) 90000-0000"></label>
+          <label class="campo">E-mail<input type="email" name="email" required autocomplete="email"></label>
+          <label class="campo full">Instagram da marca<input type="text" name="instagram" required placeholder="@suamarca"></label>
+          <label class="campo full">Conte sobre o produto (opcional)<textarea name="mensagem" placeholder="Qual produto, objetivo da campanha, data que precisa..."></textarea></label>
+          <div class="msg" id="msg" role="status" aria-live="polite"></div>
+          <button class="btn" type="submit" id="enviar">Enviar pedido</button>
+        </form>
+      </section>
+    </div>
+
+    <aside class="resumo" aria-label="Resumo do orçamento">
+      <h2>Seu orçamento</h2>
+      <ul id="itens"></ul>
+      <div class="total">
+        <small>Total estimado</small>
+        <b id="total">R$ 0</b>
+        <p class="parc" id="parcelas"></p>
+        <p class="obs" id="obs"></p>
+      </div>
+      <a class="btn" href="#pedido">Enviar pedido</a>
+    </aside>
+  </div>
+</main>
+
+<footer><div class="wrap">
+  <a href="https://instagram.com/imsahalmeida" target="_blank" rel="noopener">@imsahalmeida</a> · São Paulo, SP
+</div></footer>
+
+<div class="barra" aria-hidden="true">
+  <div><small>Total estimado</small><b id="total-barra">R$ 0</b></div>
+  <a href="#pedido">Enviar pedido</a>
+</div>
+
+<script>
+/* =========================================================
+   TABELA DE VALORES (a mesma do mídia kit). Troque só aqui.
+   ========================================================= */
+// UGC solo, avulso (por unidade)
+const UGC = [
+  { id:"lofi",      nome:"Vídeo Lo-Fi",     preco:200, detalhe:"Até 30 segundos." },
+  { id:"ugc",       nome:"Vídeo UGC",       preco:300, detalhe:"Até 90 segundos, conforme a complexidade." },
+  { id:"elaborado", nome:"Vídeo elaborado", preco:400, detalhe:"Produção mais complexa.", aPartir:true },
+  { id:"foto",      nome:"Foto UGC",        preco:100, detalhe:"" }
+];
+// Pacotes UGC: entram sozinhos quando saem mais baratos (vídeo Lo-Fi ou UGC; o elaborado fica fora)
+const PACOTES_UGC = [
+  { nome:"Essencial", videos:1, fotos:2, preco:390,  licenca:30 },
+  { nome:"Conexão",   videos:2, fotos:3, preco:590,  licenca:30 },
+  { nome:"Destaque",  videos:3, fotos:4, preco:890,  licenca:60 },
+  { nome:"Impacto",   videos:4, fotos:6, preco:1250, licenca:60 }
+];
+const FOTO_EXTRA_PACOTE = 50;   // foto adicional quando já tem pacote
+
+// Influenciadora solo, avulso (posts no perfil da Sarah)
+const INFLU = [
+  { id:"stories",   nome:"03 stories",                  preco:150, detalhe:"Sequência no meu perfil." },
+  { id:"feed",      nome:"01 foto no feed",             preco:200, detalhe:"Em collab com a marca.", licenca:true },
+  { id:"carrossel", nome:"Carrossel criativo",          preco:400, detalhe:"Até 4 fotos, em collab.", licenca:true },
+  { id:"reels",     nome:"01 Reels no Instagram",       preco:500, detalhe:"Em collab com a marca.", licenca:true },
+  { id:"reelstk",   nome:"01 Reels + repost no TikTok", preco:600, detalhe:"Em collab no Instagram e repost no TikTok.", licenca:true }
+];
+// Pacotes de influenciadora (stories = sequências de 3)
+const PACOTES_INFLU = [
+  { nome:"Essencial", itens:{feed:1, stories:1},    preco:320,  texto:"01 foto no feed + 03 stories" },
+  { nome:"Conexão",   itens:{reels:1, stories:1},   preco:560,  texto:"01 Reels + 03 stories" },
+  { nome:"Destaque",  itens:{reelstk:1, stories:2}, preco:760,  texto:"01 Reels + repost no TikTok + 06 stories" },
+  { nome:"Impacto",   itens:{reelstk:2, stories:2}, preco:1160, texto:"02 Reels + repost dos dois no TikTok + 06 stories" }
+];
+const LICENCA = [ { id:"0", nome:"Só orgânico", preco:0 }, { id:"30", nome:"30 dias", preco:100 }, { id:"60", nome:"60 dias", preco:200 }, { id:"90", nome:"90 dias", preco:300 } ]; // por post
+
+// Em casal com o Dudu
+const CASAL_UGC = [
+  { id:"cu-conexao", nome:"Pacote Conexão",   preco:490, detalhe:"01 vídeo UGC com os dois + 02 fotos do casal · 30 dias de anúncio.", videos:1 },
+  { id:"cu-impacto", nome:"Pacote Impacto",   preco:890, detalhe:"02 vídeos UGC com os dois + 04 fotos do casal · 60 dias de anúncio.", videos:2 },
+  { id:"cu-foto",    nome:"Foto adicional do casal", preco:70, detalhe:"" },
+  { id:"cu-gancho",  nome:"Variação de gancho (casal)", preco:60, detalhe:"" },
+  { id:"cu-ajuste",  nome:"Ajuste extra (casal)", preco:60, detalhe:"" }
+];
+const CASAL_INFLU = [
+  { id:"ci-conexao", nome:"Pacote Conexão", preco:890,  detalhe:"01 Reels com os dois em collab + 03 stories no perfil de cada um.", reels:1 },
+  { id:"ci-impacto", nome:"Pacote Impacto", preco:1490, detalhe:"02 Reels com os dois em collab + 06 stories no perfil de cada um.", reels:2 },
+  { id:"ci-reels",   nome:"Reels conjunto adicional", preco:650, detalhe:"", reels:1 },
+  { id:"ci-stories", nome:"Sequência extra de 3 stories em um perfil", preco:150, detalhe:"" }
+];
+const LICENCA_CASAL = [ { id:"0", nome:"Só orgânico", preco:0 }, { id:"30", nome:"30 dias", preco:150 }, { id:"60", nome:"60 dias", preco:300 }, { id:"90", nome:"90 dias", preco:450 } ]; // por Reels
+const TEXTO_CASAL = "Duas perspectivas, uma conexão real. Inclui planejamento, roteiro, gravação, edição e 1 rodada de ajustes por vídeo.";
+
+// Adicionais
+const EXTRAS_QTD = [
+  { id:"gancho", nome:"Variação de gancho", preco:50, detalhe:"Mesmo vídeo com outro começo, pra testar no anúncio." },
+  { id:"ajuste", nome:"Ajuste extra",       preco:50, detalhe:"Além da rodada de ajuste inclusa em cada vídeo." }
+];
+const BRUTO = 200, BRUTO_CASAL = 250;  // material bruto por projeto (é cobrado quando a marca edita)
+const EXPRESSA = 20;                   // % sobre o total
+
+const INCLUSOS = [
+  "Roteiro, gravação e edição feitos por mim (quando você escolhe assim)",
+  "Uma rodada de ajuste inclusa em cada vídeo",
+  "Uso orgânico pela marca nos canais dela",
+  "Vídeos verticais, prontos pra Reels, TikTok e anúncio",
+  "Contrato com prazo e uso de imagem por escrito"
+];
+const WHATSAPP = "5511978855896";
+/* ========================================================= */
+
+const fmt = v => "R$ " + Math.round(v).toLocaleString("pt-BR");
+const $ = id => document.getElementById(id);
+const qtd = {};
+
+function linhaQtd(item){
+  qtd[item.id] = 0;
+  return '<div class="linha"><div class="t"><b>' + item.nome + '</b><span><span class="preco">' + (item.aPartir ? "a partir de " : "") + fmt(item.preco) + "</span>" + (item.detalhe ? " · " + item.detalhe : "") + '</span></div>'
+    + '<div class="qtd" data-id="' + item.id + '"><button type="button" aria-label="Menos ' + item.nome + '">−</button><output aria-live="polite">0</output><button type="button" aria-label="Mais ' + item.nome + '">+</button></div></div>';
+}
+const radios = (lista, nome, unidade) => lista.map((l,i) => '<label class="op"><input type="radio" name="' + nome + '" value="' + l.id + '"' + (i===0?" checked":"") + '><span class="c"><b>' + l.nome + '</b><i>' + (l.preco ? fmt(l.preco) + " por " + unidade : "Incluso") + '</i></span></label>').join("");
+$("lista-ugc").innerHTML = UGC.map(linhaQtd).join("");
+$("lista-influ").innerHTML = INFLU.map(linhaQtd).join("");
+$("lista-casal-ugc").innerHTML = CASAL_UGC.map(linhaQtd).join("");
+$("lista-casal-influ").innerHTML = CASAL_INFLU.map(linhaQtd).join("");
+$("lista-extras-qtd").innerHTML = EXTRAS_QTD.map(linhaQtd).join("");
+$("lista-licenca").innerHTML = radios(LICENCA, "licenca", "post");
+$("lista-licenca-casal").innerHTML = radios(LICENCA_CASAL, "licencacasal", "Reels");
+$("pacs-ugc").innerHTML = "<b>Pacotes:</b> " + PACOTES_UGC.map(p => p.nome + " " + p.videos + " vídeo" + (p.videos>1?"s":"") + " + " + p.fotos + " fotos " + fmt(p.preco)).join(" · ") + ". Foto adicional no pacote: " + fmt(FOTO_EXTRA_PACOTE) + ".";
+$("pacs-influ").innerHTML = "<b>Pacotes:</b> " + PACOTES_INFLU.map(p => p.nome + " (" + p.texto + ") " + fmt(p.preco)).join(" · ") + ".";
+$("d-casal").textContent = TEXTO_CASAL;
+$("i-edicao").textContent = "+ material bruto: " + fmt(BRUTO) + " por projeto (" + fmt(BRUTO_CASAL) + " em casal)";
+$("d-bruto").textContent = "Todas as cenas gravadas, além do vídeo editado. Por projeto.";
+$("i-bruto").textContent = "+ " + fmt(BRUTO) + " (" + fmt(BRUTO_CASAL) + " em casal)";
+$("i-expressa").textContent = "+ " + EXPRESSA + "%";
+$("inclusos").innerHTML = INCLUSOS.map(t => "<li>" + t + "</li>").join("");
+
+// Testa todas as combinações de pacotes e fica com a mais barata pra marca
+function combinar(pacotes, cabe, custoSobra){
+  let melhor = {custo: custoSobra(new Array(pacotes.length).fill(0)), usa: new Array(pacotes.length).fill(0)};
+  const usa = new Array(pacotes.length).fill(0);
+  (function vai(i){
+    if (i === pacotes.length){
+      if (usa.every(n => !n)) return;
+      const c = usa.reduce((s,n,k) => s + n*pacotes[k].preco, 0) + custoSobra(usa);
+      if (c < melhor.custo) melhor = {custo:c, usa:[...usa]};
+      return;
+    }
+    for (usa[i] = 0; cabe(usa); usa[i]++) vai(i+1);
+    usa[i] = 0;
+  })(0);
+  return melhor;
+}
+const soma = (usa, pacotes, f) => usa.reduce((s,n,k) => s + n*f(pacotes[k]), 0);
+
+let resumoTexto = "", totalAtual = 0;
+
+function calcular(){
+  const itens = []; // {nome, valor}
+  const add = (nome, valor) => { if (valor) itens.push({nome, valor}); };
+  const temAPartir = qtd.elaborado > 0;
+
+  // UGC solo: pacotes cobrem primeiro os vídeos UGC, depois os Lo-Fi
+  const U = qtd.ugc, L = qtd.lofi, F = qtd.foto;
+  const sobraUGC = usa => {
+    const v = soma(usa, PACOTES_UGC, p => p.videos), f = soma(usa, PACOTES_UGC, p => p.fotos);
+    const cobreU = Math.min(v, U), cobreL = v - cobreU;
+    const fotosSobra = Math.max(0, F - f);
+    return (U-cobreU)*300 + (L-cobreL)*200 + fotosSobra*(v ? FOTO_EXTRA_PACOTE : UGC[3].preco);
+  };
+  const mUGC = combinar(PACOTES_UGC, usa => soma(usa, PACOTES_UGC, p => p.videos) <= U + L, sobraUGC);
+  const vPac = soma(mUGC.usa, PACOTES_UGC, p => p.videos), fPac = soma(mUGC.usa, PACOTES_UGC, p => p.fotos);
+  mUGC.usa.forEach((n,k) => { const p = PACOTES_UGC[k]; add(n + "× Pacote UGC " + p.nome + " (" + p.videos + " vídeo" + (p.videos>1?"s":"") + " + " + p.fotos + " fotos, " + p.licenca + " dias de anúncio)", n*p.preco); });
+  const cobreU = Math.min(vPac, U), cobreL = vPac - cobreU;
+  if (U - cobreU) add((U-cobreU) + "× Vídeo UGC", (U-cobreU)*UGC[1].preco);
+  if (L - cobreL) add((L-cobreL) + "× Vídeo Lo-Fi", (L-cobreL)*UGC[0].preco);
+  if (qtd.elaborado) add(qtd.elaborado + "× Vídeo elaborado", qtd.elaborado*UGC[2].preco);
+  const fSobra = Math.max(0, F - fPac);
+  if (fSobra) add(fSobra + "× " + (vPac ? "Foto adicional no pacote" : "Foto UGC"), fSobra*(vPac ? FOTO_EXTRA_PACOTE : UGC[3].preco));
+
+  // Posts no perfil: pacotes de influenciadora
+  const preco = id => INFLU.find(i => i.id === id).preco;
+  const principais = ["feed","reels","reelstk"];
+  const sobraInflu = usa => {
+    let c = qtd.carrossel*preco("carrossel");
+    principais.forEach(id => c += (qtd[id] - soma(usa, PACOTES_INFLU, p => p.itens[id]||0))*preco(id));
+    return c + Math.max(0, qtd.stories - soma(usa, PACOTES_INFLU, p => p.itens.stories||0))*preco("stories");
+  };
+  const mInf = combinar(PACOTES_INFLU, usa => principais.every(id => soma(usa, PACOTES_INFLU, p => p.itens[id]||0) <= qtd[id]), sobraInflu);
+  mInf.usa.forEach((n,k) => { const p = PACOTES_INFLU[k]; add(n + "× Pacote " + p.nome + " no meu perfil (" + p.texto + ")", n*p.preco); });
+  INFLU.forEach(i => {
+    const usado = soma(mInf.usa, PACOTES_INFLU, p => p.itens[i.id]||0), resta = Math.max(0, qtd[i.id] - usado);
+    if (resta) add(resta + "× " + i.nome, resta*i.preco);
+  });
+  const lic = LICENCA.find(l => l.id === document.querySelector("[name=licenca]:checked").value);
+  const postsLic = INFLU.filter(i => i.licenca).reduce((s,i) => s + qtd[i.id], 0);
+  if (lic.preco && postsLic) add("Licenciamento " + lic.nome + " (" + postsLic + " post" + (postsLic>1?"s":"") + ")", postsLic*lic.preco);
+
+  // Em casal
+  CASAL_UGC.concat(CASAL_INFLU).forEach(i => { if (qtd[i.id]) add(qtd[i.id] + "× " + (i.id.startsWith("cu-conexao")||i.id.startsWith("cu-impacto") ? i.nome.replace("Pacote","Pacote UGC em casal") : i.id.startsWith("ci-conexao")||i.id.startsWith("ci-impacto") ? i.nome.replace("Pacote","Pacote influ em casal") : i.nome), qtd[i.id]*i.preco); });
+  const licC = LICENCA_CASAL.find(l => l.id === document.querySelector("[name=licencacasal]:checked").value);
+  const reelsCasal = CASAL_INFLU.reduce((s,i) => s + qtd[i.id]*(i.reels||0), 0);
+  if (licC.preco && reelsCasal) add("Licenciamento em casal " + licC.nome + " (" + reelsCasal + " Reels)", reelsCasal*licC.preco);
+
+  // Edição e material bruto
+  const videosSolo = U + L + qtd.elaborado;
+  const videosCasal = CASAL_UGC.reduce((s,i) => s + qtd[i.id]*(i.videos||0), 0);
+  const roteiro = document.querySelector("[name=roteiro]:checked").value;
+  const edicao = document.querySelector("[name=edicao]:checked").value;
+  const bx = $("x-bruto");
+  if (edicao === "marca"){ bx.checked = true; bx.disabled = true; } else if (bx.disabled){ bx.checked = false; bx.disabled = false; }
+  if (bx.checked){
+    if (videosSolo) add("Material bruto" + (edicao === "marca" ? " (a marca edita)" : ""), BRUTO);
+    if (videosCasal) add("Material bruto em casal" + (edicao === "marca" ? " (a marca edita)" : ""), BRUTO_CASAL);
+  }
+
+  EXTRAS_QTD.forEach(i => { if (qtd[i.id]) add(qtd[i.id] + "× " + i.nome.toLowerCase(), qtd[i.id]*i.preco); });
+  const sub = itens.reduce((s,i) => s + i.valor, 0);
+  if ($("x-expressa").checked && sub) add("Entrega expressa (+" + EXPRESSA + "%)", sub*EXPRESSA/100);
+  const total = itens.reduce((s,i) => s + i.valor, 0);
+  totalAtual = total;
+
+  const pre = temAPartir ? "a partir de " : "";
+  $("itens").innerHTML = itens.length
+    ? itens.map(i => "<li><span>" + i.nome + "</span><span>" + fmt(i.valor) + "</span></li>").join("")
+    : '<li class="vazio">Escolha os conteúdos pra ver o valor.</li>';
+  $("total").textContent = pre + fmt(total);
+  $("total").style.fontSize = temAPartir ? "1.6rem" : "";
+  $("total-barra").textContent = pre + fmt(total);
+  $("parcelas").textContent = total ? fmt(total/2) + " na assinatura do contrato + " + fmt(total/2) + " na entrega" : "";
+  $("obs").textContent = temAPartir ? "O vídeo elaborado tem valor a partir de " + fmt(UGC[2].preco) + " e é confirmado na proposta." : "";
+
+  const temVideo = videosSolo + videosCasal > 0;
+  resumoTexto = itens.map(i => "• " + i.nome + ": " + fmt(i.valor)).join("\n")
+    + (temVideo ? "\nRoteiro: " + (roteiro === "eu" ? "Sarah cria" : "marca envia") + "\nEdição: " + (edicao === "eu" ? "Sarah edita" : "marca edita (recebe material bruto)") : "")
+    + "\nTOTAL ESTIMADO: " + pre + fmt(total);
+}
+
+document.querySelectorAll(".qtd").forEach(box => {
+  const id = box.dataset.id, out = box.querySelector("output"), [menos, mais] = box.querySelectorAll("button");
+  menos.onclick = () => { qtd[id] = Math.max(0, qtd[id]-1); out.textContent = qtd[id]; calcular(); };
+  mais.onclick  = () => { qtd[id] = Math.min(30, qtd[id]+1); out.textContent = qtd[id]; calcular(); };
+});
+document.querySelectorAll("input[type=radio],input[type=checkbox]").forEach(i => i.addEventListener("change", calcular));
+calcular();
+
+/* Envio: grava na lista "marcas" do mesmo banco do mídia kit (como lead).
+   Se o banco não responder, oferece mandar o pedido pelo WhatsApp. */
+const form = $("form"), msg = $("msg"), btn = $("enviar");
+function mostrar(html){ msg.innerHTML = html; msg.classList.add("on"); msg.scrollIntoView({block:"nearest", behavior:"smooth"}); }
+function linkWhats(d){
+  const t = "Oi, Sarah! Montei um orçamento na sua página.\n\nEmpresa: " + d.empresa + "\nNome: " + d.nome + "\nInstagram: " + d.instagram + "\n\n" + resumoTexto + (d.mensagem ? "\n\nSobre o produto: " + d.mensagem : "");
+  return "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(t);
+}
+function comTempo(p, ms){ return Promise.race([p, new Promise((_, r) => setTimeout(() => r(new Error("tempo")), ms))]); }
+async function gravar(d){
+  if (!window.banco) return false;
+  const hoje = new Intl.DateTimeFormat("en-CA", {timeZone:"America/Sao_Paulo"}).format(new Date());
+  const obs = ["Contato: " + d.nome, "WhatsApp: " + d.whatsapp, "Instagram: " + d.instagram, "", "PEDIDO:", resumoTexto,
+    d.mensagem ? "\nSobre o produto: " + d.mensagem : "", "\nVeio pela página de orçamento"].join("\n");
+  try {
+    const r = await comTempo(window.banco.from("marcas").insert({
+      nome: d.empresa.slice(0,200), email: d.email.slice(0,200), situacao:"lead", origem:"site",
+      obs: obs.slice(0,5000), ultimo_contato: hoje }), 10000);
+    return !r.error;
+  } catch { return false; }
+}
+form.addEventListener("submit", async e => {
+  e.preventDefault();
+  const d = Object.fromEntries([...new FormData(form)].map(([k,v]) => [k, String(v).trim().slice(0,2000)]));
+  const faltando = [...form.querySelectorAll("[required]")].filter(i => !i.value.trim() || (i.type === "email" && !i.checkValidity()));
+  if (faltando.length){ faltando[0].focus(); mostrar("Preencha empresa, nome, WhatsApp, e-mail válido e Instagram pra enviar."); return; }
+  if (!totalAtual){ mostrar("Escolha pelo menos um conteúdo antes de enviar."); return; }
+  btn.disabled = true; btn.textContent = "Enviando...";
+  const ok = await gravar(d);
+  if (ok){
+    form.reset();
+    mostrar("Pedido enviado! Eu te respondo em breve. Se quiser agilizar, <a href=\"" + linkWhats(d) + "\" target=\"_blank\" rel=\"noopener\">me chama no WhatsApp com o resumo →</a>");
+  } else {
+    mostrar("Não consegui enviar por aqui. <a href=\"" + linkWhats(d) + "\" target=\"_blank\" rel=\"noopener\">Clique pra me mandar o pedido no WhatsApp →</a>");
+  }
+  btn.disabled = false; btn.textContent = "Enviar pedido";
+});
+</script>
+</body>
+</html>
