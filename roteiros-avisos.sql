@@ -3,6 +3,7 @@
 -- aprova, o Supabase avisa o seu Google Apps Script, que manda o e-mail.
 --
 -- Antes: o roteiros.sql já precisa ter sido rodado.
+-- Se rodar este arquivo de novo, rode depois o roteiros-grupos.sql.
 -- Onde colar: no Supabase, "SQL Editor", "New query".
 --
 -- SÓ UMA COISA PARA TROCAR: na linha logo abaixo, no lugar de

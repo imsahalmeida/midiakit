@@ -5,6 +5,7 @@
 -- em "Run". Precisa do banco.sql já rodado antes (ele cria a eh_dona).
 --
 -- Pode rodar mais de uma vez: nenhum roteiro é apagado.
+-- Se rodar este arquivo de novo, rode depois o roteiros-grupos.sql.
 -- No final aparece uma tabela de conferência: tudo tem que dizer "OK".
 -- =====================================================================
 

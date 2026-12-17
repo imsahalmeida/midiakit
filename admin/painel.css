@@ -269,6 +269,13 @@ details.secao[open] > summary{border-bottom:1px solid #f3ece7}
 .r-enviado{background:#fdecd6;color:#8a4a0a}
 .r-visto{background:#f8eab8;color:#6d5300}
 .r-aprovado{background:#dcefdc;color:#2c6331}
+.rt-videos{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:14px}
+.campos .rt-duas{align-self:end;padding-bottom:7px}
+.campos .rt-duas .marcar{margin:0}
+.rt-versoes{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:12px}
+.btn.rt-base{margin-top:12px}
+.rt-liberar p{margin:0 0 4px}
+.rt-liberar ul{margin:0 0 12px;padding-left:20px}
 .rt-cabeca{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:16px}
 .rt-resumo{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 16px}
 .rt-resumo small{display:block;font-size:11px;color:var(--suave)}

@@ -1,5 +1,6 @@
 /* Aba ROTEIROS: escrever roteiros de UGC, mandar o link para a marca e ver o que ela respondeu.
-   Tabelas: roteiros e roteiros_eventos (arquivo roteiros.sql). Imagens: espaço "roteiros" do Supabase. */
+   Tabelas: roteiros e roteiros_eventos (roteiros.sql) e roteiros_grupos (roteiros-grupos.sql).
+   Imagens: espaço "roteiros" do Supabase. */
 (function () {
   "use strict";
   const { esc, ic } = P;
@@ -13,9 +14,11 @@
   };
   const COR_PADRAO = "#750707";
 
-  let el, roteiros = [], marcas = [], busca = "", filtro = "";
-  let atual = null;      // roteiro aberto no editor (cópia de trabalho)
-  let eventos = [];      // o que a marca fez no roteiro aberto
+  let el, roteiros = [], grupos = [], marcas = [], busca = "", filtro = "", tipo = "";
+  let pac = null;        // pedido aberto no editor: marca, logo, cor e os vídeos (cópia de trabalho)
+  let atual = null;      // a versão do vídeo que está na tela (faz parte do pac)
+  let iV = 0, iB = 0;    // qual vídeo e qual versão (0 = A, 1 = B)
+  let eventos = [];      // o que a marca fez no pedido aberto
   let mudou = false;     // tem alteração sem salvar
 
   /* ---------- Ajudantes ---------- */
@@ -32,11 +35,12 @@
     while (partes.some((p) => p.nome === `${rotulo} ${n}`)) n++;
     return { id: sorteia().slice(0, 12), tipo, nome: `${rotulo} ${n}`, fala: "", aparece: "", referencia: "", foto: "" };
   };
-  const roteiroNovo = () => {
+  const roteiroNovo = (titulo) => {
     const partes = [];
     ["gancho", "gancho", "cena", "cena"].forEach((t) => partes.push(parteNova(t, partes)));
-    return { marca: "", titulo: "", logo: "", cor: COR_PADRAO, partes, status: "rascunho" };
+    return { titulo: titulo || "", partes, status: "rascunho" };
   };
+  const vazio = (r) => !r.partes.some((p) => p.fala || p.aparece || p.referencia || p.foto);
   // "www.site.com" vira "https://www.site.com"
   const arrumaLink = (t) => {
     t = String(t || "").trim();
@@ -44,31 +48,81 @@
   };
   const pilula = (s) => `<span class="pilula r-${esc(s)}">${esc(nomeStatus(s))}</span>`;
 
+  /* ---------- Pedidos: tudo o que vai para a marca no mesmo link ----------
+     Um pedido tem um ou mais vídeos, e cada vídeo é uma lista com a versão A e, se tiver, a B.
+     Vídeo avulso com uma versão só não precisa de grupo no banco. */
+  const grupoDe = (id) => grupos.find((g) => g.id === id);
+  const porData = (a, b) => a.criado_em < b.criado_em ? -1 : 1;
+
+  function pedidos() {
+    const mapa = new Map();
+    roteiros.slice().sort(porData).forEach((r) => {
+      const g = grupoDe(r.grupo_id), chave = g ? g.id : r.id;
+      if (!mapa.has(chave)) mapa.set(chave, { grupo: g || null, todos: [] });
+      mapa.get(chave).todos.push(r);
+    });
+    return [...mapa.values()].map((p) => {
+      const ehB = (r) => r.versao_de && p.todos.some((x) => x.id === r.versao_de);
+      p.videos = p.todos.filter((r) => !ehB(r)).map((a) => [a, ...p.todos.filter((b) => b.versao_de === a.id)]);
+      p.marca = p.todos[0].marca;
+      p.criado_em = p.todos[0].criado_em;
+      return p;
+    }).reverse();
+  }
+  const pedidoDe = (id) => pedidos().find((p) => p.todos.some((r) => r.id === id));
+  const aprovado = (video) => video.some((r) => r.status === "aprovado");
+  const enviado = (video) => video.some((r) => r.status !== "rascunho");
+  const linkDe = (p) => p.grupo ? new URL("../roteiro/#grupo=" + p.grupo.codigo, location.href).href : linkDaMarca(p.todos[0]);
+
+  function estado(p) {
+    if (!p.videos.some(enviado)) return "rascunho";
+    if (p.videos.every(aprovado)) return "aprovado";
+    return p.todos.some((r) => r.status === "visto" || r.status === "aprovado") ? "visto" : "enviado";
+  }
+  function pilulaDoPedido(p) {
+    const e = estado(p), env = p.videos.filter(enviado), n = env.filter(aprovado).length;
+    const faltam = env.length ? p.videos.length - env.length : 0;
+    return (p.videos.length > 1 && n ? `<span class="pilula r-${e}">${n} de ${env.length} ${env.length === 1 ? "aprovado" : "aprovados"}</span>` : pilula(e)) +
+      (faltam ? ` <span class="nota">+ ${faltam} em rascunho</span>` : "");
+  }
+  // A marca já aprovou a outra versão deste vídeo
+  const naoEscolhido = (video, r) => r.status !== "aprovado" && r.status !== "rascunho" && aprovado(video);
+  const nomeNoPedido = (p, r) => {
+    const v = p.videos.findIndex((x) => x.includes(r));
+    return [p.videos.length > 1 ? `Vídeo ${v + 1}` : "", r.titulo, p.videos[v].length > 1 ? "versão " + "AB"[p.videos[v].indexOf(r)] : ""].filter(Boolean).join(", ") || "Roteiro";
+  };
+
   /* ---------- Banco ---------- */
   async function carregar() {
-    const [r, m] = await Promise.all([P.ler("roteiros", [["criado_em", false]]), P.ler("marcas", [["nome", true]])]);
+    const [r, m, g] = await Promise.all([P.ler("roteiros", [["criado_em", false]]), P.ler("marcas", [["nome", true]]), P.ler("roteiros_grupos", [["criado_em", true]])]);
     roteiros = r.dados;
+    grupos = g.dados;
     marcas = m.dados.filter((x) => !x.exemplo && x.nome);
-    if (!atual) desenharLista();
+    if (!pac) desenharLista();
   }
 
-  async function carregarEventos(id) {
+  async function carregarEventos(ids) {
+    if (!ids.length) return [];
     try {
-      const r = await window.banco.from("roteiros_eventos").select("*").eq("roteiro_id", id).order("criado_em", { ascending: true });
+      const r = await window.banco.from("roteiros_eventos").select("*").in("roteiro_id", ids).order("criado_em", { ascending: true });
       if (r.error) { P.toast(P.explicarErro(r.error, "roteiros_eventos"), true); return []; }
       return r.data || [];
     } catch (e) { P.toast(P.explicarErro(e, "roteiros_eventos"), true); return []; }
   }
 
   /* ---------- Lista ---------- */
+  const TIPOS = [["", "Todos"], ["um", "Avulsos"], ["varios", "Mais de um vídeo"]];
+
   function desenharLista() {
+    const todos = pedidos();
     el.innerHTML = `
       <div class="faixa">${[["", "Total"], ...STATUS].map(([k, rot]) =>
-        `<div><small>${rot}</small><strong>${k ? roteiros.filter((r) => r.status === k).length : roteiros.length}</strong></div>`).join("")}</div>
+        `<div><small>${rot}</small><strong>${k ? todos.filter((p) => estado(p) === k).length : todos.length}</strong></div>`).join("")}</div>
       <div class="bloco">
         <div class="bloco-topo">
-          <input type="search" class="busca" id="rt-busca" placeholder="Buscar por marca ou título" aria-label="Buscar roteiro" value="${esc(busca)}">
+          <div class="segmento" id="rt-tipo" role="group" aria-label="Filtrar por quantidade de vídeos">${TIPOS.map(([v, r]) => `<button type="button" data-tipo="${v}" aria-pressed="${tipo === v}">${r}</button>`).join("")}</div>
           <select class="campo-sel" id="rt-filtro" aria-label="Filtrar por status"><option value="">Todos os status</option>${STATUS.map(([v, r]) => `<option value="${v}" ${filtro === v ? "selected" : ""}>${r}</option>`).join("")}</select>
+          <input type="search" class="busca" id="rt-busca" placeholder="Buscar por marca ou título" aria-label="Buscar roteiro" value="${esc(busca)}">
           <span style="flex:1"></span>
           <button type="button" class="btn principal" id="rt-novo">${ic("mais")}Novo roteiro</button>
         </div>
@@ -76,77 +130,118 @@
       </div>`;
     el.querySelector("#rt-busca").addEventListener("input", (e) => { busca = e.target.value.trim(); desenharTabela(); });
     el.querySelector("#rt-filtro").addEventListener("change", (e) => { filtro = e.target.value; desenharTabela(); });
-    el.querySelector("#rt-novo").onclick = () => abrir(roteiroNovo());
+    el.querySelector("#rt-tipo").onclick = (e) => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      tipo = b.dataset.tipo;
+      el.querySelectorAll("#rt-tipo button").forEach((x) => x.setAttribute("aria-pressed", x === b));
+      desenharTabela();
+    };
+    el.querySelector("#rt-novo").onclick = () => abrir({ grupo: null, videos: [[roteiroNovo()]] });
     el.querySelector("#rt-tabela").addEventListener("click", (e) => {
       const tr = e.target.closest("tr[data-id]");
       if (!tr) return;
-      const r = roteiros.find((x) => x.id === tr.dataset.id);
-      if (e.target.closest("[data-copiar]")) return copiarLink(r);
-      if (e.target.closest("[data-duplicar]")) return duplicar(r);
-      abrir(r);
+      const p = pedidoDe(tr.dataset.id);
+      if (e.target.closest("[data-copiar]")) return copiarLink(p);
+      if (e.target.closest("[data-duplicar]")) return duplicar(p);
+      abrir(p);
     });
     desenharTabela();
   }
 
   function desenharTabela() {
     const b = busca.toLowerCase();
-    const lista = roteiros.filter((r) => (!filtro || r.status === filtro) &&
-      (!b || [r.marca, r.titulo].some((x) => String(x || "").toLowerCase().includes(b))));
+    const lista = pedidos().filter((p) => (!filtro || estado(p) === filtro) &&
+      (!tipo || (p.videos.length > 1) === (tipo === "varios")) &&
+      (!b || [p.marca, ...p.todos.map((r) => r.titulo)].some((x) => String(x || "").toLowerCase().includes(b))));
     const corpo = el.querySelector("#rt-tabela");
     if (!lista.length) {
       corpo.innerHTML = `<p class="vazio">${roteiros.length ? "Nenhum roteiro com essa busca ou filtro." : "Nenhum roteiro ainda. Clique em \"Novo roteiro\" para escrever o primeiro."}</p>`;
       return;
     }
     corpo.innerHTML = `<div class="tabela-caixa"><table class="planilha">
-      <thead><tr><th>Marca</th><th>Título</th><th>Status</th><th>Criado em</th><th></th></tr></thead>
-      <tbody>${lista.map((r) => `
-        <tr data-id="${esc(r.id)}">
-          <td><b>${esc(r.marca) || "<span class='nota'>sem marca</span>"}</b></td>
-          <td class="curto" title="${esc(r.titulo)}">${esc(r.titulo) || "<span class='nota'>sem título</span>"}</td>
-          <td>${pilula(r.status)}</td>
-          <td>${dia(r.criado_em)}</td>
+      <thead><tr><th>Marca</th><th>Vídeos</th><th>Status</th><th>Criado em</th><th></th></tr></thead>
+      <tbody>${lista.map((p) => {
+        const titulos = p.videos.map((v) => v[0].titulo).filter(Boolean).join(", ");
+        const duas = p.videos.filter((v) => v.length > 1).length;
+        const resumo = (p.videos.length > 1 ? `${p.videos.length} vídeos` : "Avulso") + (duas ? (p.videos.length > 1 ? `, ${duas} com 2 versões` : ", 2 versões") : "");
+        return `<tr data-id="${esc(p.todos[0].id)}">
+          <td><b>${esc(p.marca) || "<span class='nota'>sem marca</span>"}</b></td>
+          <td class="curto" title="${esc(titulos)}">${resumo}${titulos ? `<br><span class="nota">${esc(titulos)}</span>` : ""}</td>
+          <td>${pilulaDoPedido(p)}</td>
+          <td>${dia(p.criado_em)}</td>
           <td class="acoes">
-            <button type="button" class="btn" data-copiar>${ic("link")}Copiar link da marca</button>
+            <button type="button" class="btn" data-copiar>${ic("link")}Copiar link</button>
             <button type="button" class="btn" data-duplicar>${ic("copiar")}Duplicar</button>
           </td>
-        </tr>`).join("")}</tbody></table></div>`;
+        </tr>`;
+      }).join("")}</tbody></table></div>`;
   }
 
   /* ---------- Ações ---------- */
-  function podeEnviar(r) {
-    if (!r.marca) return "Escreva o nome da marca antes de mandar o link.";
-    if (!r.partes.some((p) => p.fala || p.aparece)) return "Este roteiro ainda está vazio. Escreva pelo menos uma parte antes de mandar o link.";
-    return "";
+  const temTexto = (r) => r.partes.some((p) => p.fala || p.aparece);
+
+  async function entregarLink(url, aviso) {
+    let copiou = true;
+    try { await navigator.clipboard.writeText(url); } catch (e) { copiou = false; }
+    return () => {
+      if (copiou) P.toast(aviso || "Link copiado. Agora é só mandar para a marca.");
+      else P.janela({ titulo: "Link da marca", corpo: `<p class="nota">Não consegui copiar sozinho. Copie daqui:</p><div class="campos"><div class="inteiro"><input readonly value="${esc(url)}" onfocus="this.select()" aria-label="Link da marca"></div></div>` });
+    };
+  }
+
+  // Tira do rascunho: a partir daqui a marca consegue abrir
+  async function liberar(lista) {
+    let erro = "";
+    for (const r of lista) {
+      const s = await P.atualizar("roteiros", r.id, { status: "enviado", enviado_em: new Date().toISOString() });
+      if (s.erro) { erro = s.erro; break; }
+      guardar(s.dados);
+    }
+    if (pac) { copiarSituacao(); redesenhar(); } else desenharLista();
+    return erro;
   }
 
   // O link é copiado primeiro, ainda no clique, porque o Safari não deixa copiar depois de esperar o banco
-  async function copiarLink(r) {
-    const falta = podeEnviar(r);
-    if (falta) return P.toast(falta, true);
-    const url = linkDaMarca(r);
-    let copiou = true;
-    try { await navigator.clipboard.writeText(url); } catch (e) { copiou = false; }
-    if (r.status === "rascunho") {
-      const s = await P.atualizar("roteiros", r.id, { status: "enviado", enviado_em: new Date().toISOString() });
-      if (s.erro) return P.toast("O link ainda não abre para a marca. " + s.erro, true);
-      guardar(s.dados);
-      if (atual && atual.id === r.id) { atual.status = s.dados.status; atual.enviado_em = s.dados.enviado_em; desenharCabeca(); desenharRespostas(); }
-      else if (!atual) desenharLista();
+  async function copiarLink(p) {
+    const url = linkDe(p);
+    const rascunhos = p.todos.filter((r) => r.status === "rascunho");
+    const prontos = rascunhos.filter(temTexto), vazios = rascunhos.filter((r) => !temTexto(r));
+    const jaFoi = rascunhos.length < p.todos.length;
+    if (!p.marca) return P.toast("Escreva o nome da marca antes de mandar o link.", true);
+    if (!jaFoi && !prontos.length) return P.toast("O roteiro ainda está vazio. Escreva pelo menos uma parte antes de mandar o link.", true);
+    // Primeiro envio com tudo escrito: copia direto
+    if (!rascunhos.length || !jaFoi && !vazios.length) {
+      const avisar = await entregarLink(url);
+      const erro = await (prontos.length ? liberar(prontos) : "");
+      return erro ? P.toast("O link ainda não abre inteiro para a marca. " + erro, true) : avisar();
     }
-    if (copiou) P.toast("Link copiado. Agora é só mandar para a marca.");
-    else P.janela({ titulo: "Link da marca", corpo: `<p class="nota">Não consegui copiar sozinho. Copie daqui:</p><div class="campos"><div class="inteiro"><input readonly value="${esc(url)}" onfocus="this.select()" aria-label="Link da marca"></div></div>` });
+    const nomes = (l) => `<ul>${l.map((r) => `<li>${esc(nomeNoPedido(p, r))}</li>`).join("")}</ul>`;
+    const j = P.janela({
+      titulo: "Copiar link",
+      corpo: `<div class="rt-liberar">${prontos.length ? `<p>Ainda em rascunho. A marca vai ver quando você liberar:</p>${nomes(prontos)}` : ""}
+        ${vazios.length ? `<p>Ainda sem texto, continua escondido da marca:</p>${nomes(vazios)}` : ""}</div>`,
+      pe: `<span style="flex:1"></span>${jaFoi ? `<button type="button" class="btn" data-so-copiar>${prontos.length ? "Copiar sem liberar" : "Copiar link"}</button>` : ""}${prontos.length ? '<button type="button" class="btn principal" data-liberar>Liberar e copiar</button>' : ""}`
+    });
+    const so = j.el.querySelector("[data-so-copiar]"), lib = j.el.querySelector("[data-liberar]");
+    if (so) so.onclick = async () => { const avisar = await entregarLink(url); j.fechar(); avisar(); };
+    if (lib) lib.onclick = async () => {
+      lib.disabled = true;
+      const avisar = await entregarLink(url);
+      const erro = await liberar(prontos);
+      j.fechar();
+      if (erro) P.toast("Nem tudo foi liberado. " + erro, true); else avisar();
+    };
   }
 
-  async function duplicar(r) {
+  // A cópia abre no editor e só vai para o banco quando você salvar
+  async function duplicar(p) {
     if (!podeSair()) return;
-    const s = await P.inserir("roteiros", {
-      marca: r.marca, titulo: ((r.titulo || "Roteiro") + " (cópia)").slice(0, 200),
-      logo: r.logo || null, cor: r.cor, partes: copia(r.partes)
-    });
-    if (s.erro) return P.toast(s.erro, true);
-    roteiros.unshift(s.dados);
-    abrir(s.dados);
-    P.toast("Cópia criada como rascunho");
+    soltarEndereco();
+    await abrir({ grupo: null, marca: p.marca, logo: p.todos[0].logo, cor: p.todos[0].cor,
+      videos: p.videos.map((v) => v.map((r) => ({ titulo: r.titulo, partes: copia(r.partes), status: "rascunho" }))) });
+    marcarMudou();
+    P.toast("Cópia pronta. Ajuste o que quiser e clique em Salvar.");
   }
 
   function guardar(linha) {
@@ -158,48 +253,133 @@
   window.addEventListener("beforeunload", (e) => { if (mudou) { e.preventDefault(); e.returnValue = ""; } });
 
   /* ---------- Editor ---------- */
-  async function abrir(r) {
-    atual = copia(r);
-    atual.partes = (Array.isArray(atual.partes) ? atual.partes : []).map((p) => ({ fala: "", aparece: "", referencia: "", foto: "", ...p }));
+  async function abrir(p, id) {
+    const base = p.todos ? p.todos[0] : p;
+    pac = {
+      grupo_id: p.grupo ? p.grupo.id : null, marca: p.marca || "", logo: base.logo || "", cor: base.cor || COR_PADRAO, apagar: [],
+      videos: p.videos.map((v) => v.map((r) => ({ ...copia(r), partes: (Array.isArray(r.partes) ? r.partes : []).map((x) => ({ fala: "", aparece: "", referencia: "", foto: "", ...copia(x) })) })))
+    };
+    iV = Math.max(0, pac.videos.findIndex((v) => v.some((r) => id && r.id === id)));
+    iB = Math.max(0, pac.videos[iV].findIndex((r) => id && r.id === id));
+    atual = pac.videos[iV][iB];
     eventos = [];
     mudou = false;
     desenharEditor();
     window.scrollTo(0, 0);
-    if (r.id) await atualizarRespostas();
+    if (idsAbertos().length) await atualizarRespostas();
+  }
+  const abertos = () => pac.videos.flat();
+  const idsAbertos = () => abertos().map((r) => r.id).filter(Boolean);
+  const pedidoSalvo = () => pedidoDe(idsAbertos()[0]);
+
+  // Troca o vídeo ou a versão que está na tela. O que você escreveu nos outros continua guardado.
+  function ir(v, b) {
+    iV = v; iB = b || 0;
+    atual = pac.videos[iV][iB];
+    redesenhar();
+  }
+  function redesenhar() { desenharCabeca(); desenharVideo(); desenharRespostas(); desenharPartes(); }
+
+  function maisVideo() {
+    pac.videos.push([roteiroNovo()]);
+    marcarMudou();
+    ir(pac.videos.length - 1);
+  }
+
+  const marcarApagar = (r) => { if (r.id) pac.apagar.push(r.id); };
+
+  function tirarVideo(v) {
+    const video = pac.videos[v], oque = `o Vídeo ${v + 1}`;
+    if (video.some((r) => r.id || !vazio(r)) && !confirm(`Tirar ${oque}? Quando você salvar, ele e o que a marca respondeu nele são apagados.`)) return;
+    video.slice().reverse().forEach(marcarApagar);
+    pac.videos.splice(v, 1);
+    marcarMudou();
+    ir(Math.min(v, pac.videos.length - 1));
+  }
+
+  function desenharVideo() {
+    const c = el.querySelector("#rt-video");
+    const varios = pac.videos.length > 1, video = pac.videos[iV], duas = video.length > 1;
+    // Para começar um roteiro vazio a partir de outro já escrito
+    const base = !vazio(atual) ? null : iB ? [video[0], "da versão A"] : iV ? [pac.videos[iV - 1][0], `do Vídeo ${iV}`] : null;
+    el.querySelectorAll("#rt-quantos button").forEach((b) => b.setAttribute("aria-pressed", (b.dataset.q === "varios") === varios));
+    c.innerHTML = `
+      ${varios ? `<div class="rt-videos">${pac.videos.map((v, i) => `<button type="button" class="chip" data-v="${i}" aria-pressed="${i === iV}">Vídeo ${i + 1}${aprovado(v) ? " ✓" : ""}</button>`).join("")}
+        <button type="button" class="btn" data-mais>${ic("mais")}Vídeo</button><span style="flex:1"></span>
+        <button type="button" class="btn" data-tirar>${ic("lixo")}Tirar o Vídeo ${iV + 1}</button></div>` : ""}
+      <div class="campos">
+        <div><label for="rt-titulo">Título ${varios ? `do Vídeo ${iV + 1}` : "do vídeo"}</label><input id="rt-titulo" maxlength="200" value="${esc(atual.titulo)}" placeholder="Ex.: Criativo ${iV + 1}"></div>
+        <div class="rt-duas"><label class="marcar"><input type="checkbox" id="rt-duas" ${duas ? "checked" : ""}>Mandar duas versões deste vídeo</label></div>
+      </div>
+      ${duas ? `<div class="rt-versoes"><div class="segmento" role="group" aria-label="Versão">${video.map((r, i) => `<button type="button" data-b="${i}" aria-pressed="${i === iB}">Versão ${"AB"[i]}${r.status === "aprovado" ? " ✓" : ""}</button>`).join("")}</div>
+        <span class="nota">${naoEscolhido(video, atual) ? "Não escolhida: a marca aprovou a outra." : "A marca aprova só uma."}</span></div>` : ""}
+      ${base && !vazio(base[0]) ? `<button type="button" class="btn rt-base" data-base>${ic("copiar")}Começar com uma cópia ${base[1]}</button>` : ""}`;
+    c.querySelector("#rt-titulo").oninput = (e) => { video.forEach((r) => { r.titulo = e.target.value; }); marcarMudou(); };
+    c.querySelectorAll("[data-v]").forEach((b) => { b.onclick = () => ir(Number(b.dataset.v)); });
+    c.querySelectorAll("[data-b]").forEach((b) => { b.onclick = () => ir(iV, Number(b.dataset.b)); });
+    if (varios) {
+      c.querySelector("[data-mais]").onclick = maisVideo;
+      c.querySelector("[data-tirar]").onclick = () => tirarVideo(iV);
+    }
+    const copiar = c.querySelector("[data-base]");
+    if (copiar) copiar.onclick = () => { atual.partes = copia(base[0].partes); marcarMudou(); ir(iV, iB); };
+    c.querySelector("#rt-duas").onchange = (e) => {
+      if (e.target.checked) {
+        if (aprovado(video)) { e.target.checked = false; return P.toast("A marca já aprovou este vídeo, então ele fica com uma versão só.", true); }
+        video.push(roteiroNovo(video[0].titulo));
+        marcarMudou();
+        return ir(iV, 1);
+      }
+      const b = video[1];
+      if (b.status === "aprovado") { e.target.checked = true; return P.toast("A marca aprovou a versão B, então ela não pode ser tirada.", true); }
+      if ((b.id || !vazio(b)) && !confirm("Tirar a versão B deste vídeo? Quando você salvar, ela é apagada.")) { e.target.checked = true; return; }
+      marcarApagar(b);
+      video.pop();
+      marcarMudou();
+      ir(iV, 0);
+    };
   }
 
   // Tira o roteiro do endereço, para o link do e-mail funcionar de novo
   const soltarEndereco = () => history.replaceState(null, "", "#roteiros");
 
   async function abrirItem(id) {
-    if (atual && atual.id === id) return;
-    const r = roteiros.find((x) => x.id === id);
-    if (!r) return P.toast("Esse roteiro não existe mais.", true);
-    if (podeSair()) await abrir(r);
+    if (pac && idsAbertos().includes(id)) {
+      const v = pac.videos.findIndex((x) => x.some((r) => r.id === id));
+      return ir(v, pac.videos[v].findIndex((r) => r.id === id));
+    }
+    const p = pedidoDe(id);
+    if (!p) return P.toast("Esse roteiro não existe mais.", true);
+    if (podeSair()) await abrir(p, id);
   }
 
   function fechar() {
     if (!podeSair()) return;
-    atual = null; mudou = false;
+    pac = atual = null; mudou = false;
     soltarEndereco();
     desenharLista();
     carregar();
   }
 
-  // Busca de novo só o que a marca fez, sem mexer no que você está escrevendo
+  // Traz para o editor o que mudou por causa da marca, sem mexer no que você está escrevendo
+  function copiarSituacao() {
+    abertos().forEach((r) => {
+      const novo = roteiros.find((x) => x.id === r.id);
+      if (novo) ["status", "enviado_em", "aberto_em", "gancho_id", "gancho_em", "aprovado_por", "aprovado_em"].forEach((c) => { r[c] = novo[c]; });
+    });
+  }
+
   async function atualizarRespostas() {
-    const id = atual.id;
-    const [ev, r] = await Promise.all([carregarEventos(id), P.ler("roteiros", [["criado_em", false]])]);
-    if (!atual || atual.id !== id) return;
+    const era = pac;
+    const [ev, r] = await Promise.all([carregarEventos(idsAbertos()), P.ler("roteiros", [["criado_em", false]])]);
+    if (pac !== era) return;
     eventos = ev;
-    if (!r.erro) {
-      roteiros = r.dados;
-      const novo = roteiros.find((x) => x.id === id);
-      if (novo) ["status", "enviado_em", "aberto_em", "gancho_id", "gancho_em", "aprovado_por", "aprovado_em"].forEach((c) => { atual[c] = novo[c]; });
-    }
-    desenharCabeca();
-    desenharRespostas();
-    desenharPartes();
+    if (!r.erro) { roteiros = r.dados; copiarSituacao(); }
+    // Quem está digitando não perde o lugar do cursor
+    const campo = document.activeElement && el.contains(document.activeElement) && document.activeElement.matches("input, textarea") ? document.activeElement.id : "";
+    redesenhar();
+    const volta = campo && document.getElementById(campo);
+    if (volta) volta.focus({ preventScroll: true });
   }
 
   function marcarMudou() {
@@ -211,17 +391,19 @@
   function desenharEditor() {
     el.innerHTML = `
       <div class="rt-cabeca" id="rt-cabeca"></div>
-      <div id="rt-respostas"></div>
       <div class="bloco">
         <h2>Marca</h2>
         <div class="campos">
-          <div><label for="rt-marca">Nome da marca *</label><input id="rt-marca" maxlength="200" list="rt-marcas" autocomplete="off" value="${esc(atual.marca)}">
+          <div><label for="rt-marca">Nome da marca *</label><input id="rt-marca" maxlength="200" list="rt-marcas" autocomplete="off" value="${esc(pac.marca)}">
             <datalist id="rt-marcas">${marcas.map((m) => `<option value="${esc(m.nome)}">`).join("")}</datalist></div>
-          <div><label for="rt-titulo">Título do roteiro</label><input id="rt-titulo" maxlength="200" value="${esc(atual.titulo)}" placeholder="Ex.: Criativo 1"></div>
+          <div><label>O que a marca contratou?</label><div class="segmento" id="rt-quantos" role="group" aria-label="O que a marca contratou?">
+            <button type="button" data-q="um">Vídeo avulso</button><button type="button" data-q="varios">Mais de um vídeo</button></div></div>
           <div><label for="rt-logo">Logo (envie a imagem ou cole o link dela)</label><div class="rt-logo" id="rt-logo-caixa"></div></div>
-          <div><label for="rt-cor">Cor da marca</label><div class="rt-cor"><input type="color" id="rt-cor" value="${esc(atual.cor || COR_PADRAO)}"><input id="rt-cor-texto" maxlength="7" value="${esc(atual.cor || COR_PADRAO)}" aria-label="Código da cor"></div></div>
+          <div><label for="rt-cor">Cor da marca</label><div class="rt-cor"><input type="color" id="rt-cor" value="${esc(pac.cor)}"><input id="rt-cor-texto" maxlength="7" value="${esc(pac.cor)}" aria-label="Código da cor"></div></div>
         </div>
       </div>
+      <div class="bloco" id="rt-video"></div>
+      <div id="rt-respostas"></div>
       <div id="rt-partes"></div>
       <div class="rt-rodape">
         <button type="button" class="btn" data-add="gancho">${ic("mais")}Gancho</button>
@@ -230,64 +412,90 @@
         <button type="button" class="btn principal" id="rt-salvar">Salvar</button>
       </div>`;
 
-    el.querySelector("#rt-marca").addEventListener("input", (e) => { atual.marca = e.target.value; marcarMudou(); });
-    el.querySelector("#rt-titulo").addEventListener("input", (e) => { atual.titulo = e.target.value; marcarMudou(); });
+    el.querySelector("#rt-marca").addEventListener("input", (e) => { pac.marca = e.target.value; marcarMudou(); });
+    el.querySelector("#rt-quantos").onclick = (e) => {
+      const b = e.target.closest("button");
+      if (!b || (b.dataset.q === "varios") === pac.videos.length > 1) return;
+      if (b.dataset.q === "varios") return maisVideo();
+      // Voltar para avulso: os vídeos a mais que ainda estão vazios somem sozinhos
+      if (pac.videos.slice(1).flat().some((r) => r.id || !vazio(r))) return P.toast("Para virar avulso, tire os outros vídeos primeiro.", true);
+      pac.videos.length = 1;
+      marcarMudou();
+      ir(0);
+    };
     const cor = el.querySelector("#rt-cor"), corTexto = el.querySelector("#rt-cor-texto");
-    cor.addEventListener("input", () => { atual.cor = corTexto.value = cor.value; marcarMudou(); });
+    cor.addEventListener("input", () => { pac.cor = corTexto.value = cor.value; marcarMudou(); });
     corTexto.addEventListener("input", () => {
       const v = corTexto.value.trim().replace(/^#?/, "#");
-      atual.cor = v;
+      pac.cor = v;
       if (/^#[0-9a-f]{6}$/i.test(v)) cor.value = v;
       marcarMudou();
     });
     el.querySelectorAll("[data-add]").forEach((b) => { b.onclick = () => adicionar(b.dataset.add); });
     el.querySelector("#rt-salvar").onclick = () => salvar();
-    desenharCabeca();
-    desenharRespostas();
     desenharLogo();
-    desenharPartes();
+    redesenhar();
   }
 
   function desenharCabeca() {
     const c = el.querySelector("#rt-cabeca");
     if (!c) return;
+    const p = pedidoSalvo();
     c.innerHTML = `
       <button type="button" class="btn" id="rt-voltar">${ic("esq")}Todos os roteiros</button>
-      ${pilula(atual.status)}
+      ${p ? pilulaDoPedido(p) : pilula("rascunho")}
       <span style="flex:1"></span>
-      ${atual.id ? `
+      ${p ? `
         <button type="button" class="btn" id="rt-ver">${ic("olho")}Ver como a marca</button>
-        <button type="button" class="btn" id="rt-copiar">${ic("link")}Copiar link da marca</button>
+        <button type="button" class="btn" id="rt-copiar">${ic("link")}Copiar link</button>
         <button type="button" class="btn" id="rt-duplicar">${ic("copiar")}Duplicar</button>
         <button type="button" class="btn perigo" id="rt-apagar">${ic("lixo")}Apagar</button>` : ""}`;
     c.querySelector("#rt-voltar").onclick = fechar;
-    if (!atual.id) return;
+    if (!p) return;
     const salvo = (fazer) => () => {
       if (mudou) return P.toast("Salve as alterações primeiro.", true);
-      fazer(roteiros.find((x) => x.id === atual.id) || atual);
+      fazer(pedidoSalvo());
     };
-    c.querySelector("#rt-ver").onclick = salvo((r) => window.open(linkDaMarca(r), "_blank", "noopener"));
+    c.querySelector("#rt-ver").onclick = salvo((x) => window.open(linkDe(x), "_blank", "noopener"));
     c.querySelector("#rt-copiar").onclick = salvo(copiarLink);
     c.querySelector("#rt-duplicar").onclick = salvo(duplicar);
     c.querySelector("#rt-apagar").onclick = async () => {
-      if (!confirm("Apagar este roteiro e tudo o que a marca respondeu? Isso não tem como desfazer, e o link para de funcionar.")) return;
-      const s = await P.apagar("roteiros", atual.id);
-      if (s.erro) return P.toast(s.erro, true);
-      roteiros = roteiros.filter((x) => x.id !== atual.id);
-      atual = null; mudou = false;
+      const x = pedidoSalvo();
+      if (!confirm(`Apagar ${x.videos.length > 1 ? `os ${x.videos.length} vídeos deste pedido` : "este roteiro"} e tudo o que a marca respondeu? Isso não tem como desfazer, e o link para de funcionar.`)) return;
+      const erro = await apagarRoteiros(x.todos.map((r) => r.id).reverse());
+      if (erro) { P.toast(erro, true); return; }
+      if (x.grupo) { await P.apagar("roteiros_grupos", x.grupo.id); grupos = grupos.filter((g) => g !== x.grupo); }
+      pac = atual = null; mudou = false;
       soltarEndereco();
       desenharLista();
       P.toast("Apagado");
     };
   }
 
+  async function apagarRoteiros(ids) {
+    for (const id of ids) {
+      const s = await P.apagar("roteiros", id);
+      if (s.erro) return s.erro;
+      roteiros = roteiros.filter((x) => x.id !== id);
+    }
+    return "";
+  }
+
   /* ---------- O que a marca fez ---------- */
   function desenharRespostas() {
     const c = el.querySelector("#rt-respostas");
     if (!c) return;
-    if (!atual.id || atual.status === "rascunho" && !eventos.length) { c.innerHTML = ""; return; }
+    const feitos = eventos.filter((e) => e.roteiro_id === atual.id);
+    if (!atual.id || atual.status === "rascunho" && !feitos.length) {
+      // O resto do pedido já foi para a marca, mas esta parte ainda não
+      const oque = iB ? "Esta versão" : "Este vídeo";
+      c.innerHTML = abertos().some((r) => r.id && r.status !== "rascunho")
+        ? `<div class="bloco"><h2>O que a marca fez</h2><p class="nota">${oque} ainda é rascunho, então a marca não vê. Salve e clique em "Copiar link" para liberar. Depois, o que ela fizer aparece aqui.</p></div>` : "";
+      return;
+    }
     const gancho = atual.partes.find((p) => p.id === atual.gancho_id);
-    const n = eventos.filter((e) => e.tipo === "comentario").length;
+    const n = feitos.filter((e) => e.tipo === "comentario").length;
+    const onde = [pac.videos.length > 1 ? `no Vídeo ${iV + 1}` : "", pac.videos[iV].length > 1 ? `${pac.videos.length > 1 ? "" : "na "}versão ${"AB"[iB]}` : ""].filter(Boolean).join(", ");
     const frase = (e) => ({
       abriu: "Abriu o roteiro pela primeira vez",
       gancho: `Escolheu o gancho <b>${esc(e.parte_nome)}</b>`,
@@ -295,14 +503,14 @@
       aprovou: `<b>${esc(e.nome)}</b> aprovou o roteiro`
     }[e.tipo] || esc(e.tipo));
     c.innerHTML = `<div class="bloco">
-      <div class="bloco-topo"><h2>O que a marca fez</h2><button type="button" class="btn" id="rt-atualizar">Atualizar</button></div>
+      <div class="bloco-topo"><h2>O que a marca fez ${onde}</h2><button type="button" class="btn" id="rt-atualizar">Atualizar</button></div>
       <div class="rt-resumo">
         <div><small>Abriu</small><b>${atual.aberto_em ? quando(atual.aberto_em) : "Ainda não"}</b></div>
         <div><small>Gancho escolhido</small><b>${gancho ? esc(gancho.nome) : "Nenhum"}</b></div>
         <div><small>Comentários</small><b>${n}</b></div>
         <div><small>Aprovação</small><b>${atual.aprovado_em ? `${esc(atual.aprovado_por)}, ${quando(atual.aprovado_em)}` : "Ainda não"}</b></div>
       </div>
-      ${eventos.length ? `<ul class="rt-historico">${eventos.slice().reverse().map((e) => `
+      ${feitos.length ? `<ul class="rt-historico">${feitos.slice().reverse().map((e) => `
         <li><small>${quando(e.criado_em)}</small><div>${frase(e)}${e.texto ? `<p>${esc(e.texto)}</p>` : ""}</div></li>`).join("")}</ul>` : ""}
     </div>`;
     c.querySelector("#rt-atualizar").onclick = async (e) => { e.target.disabled = true; await atualizarRespostas(); P.toast("Atualizado"); };
@@ -311,8 +519,8 @@
   /* ---------- Logo e fotos ---------- */
   function desenharLogo() {
     const c = el.querySelector("#rt-logo-caixa");
-    c.innerHTML = `${ehLink(atual.logo) ? `<img src="${esc(verImagem(atual.logo))}" alt="Logo da marca">` : ""}
-      <input id="rt-logo" value="${esc(atual.logo)}" placeholder="https://">
+    c.innerHTML = `${ehLink(pac.logo) ? `<img src="${esc(verImagem(pac.logo))}" alt="Logo da marca">` : ""}
+      <input id="rt-logo" value="${esc(pac.logo)}" placeholder="https://">
       <label class="btn">Enviar<input type="file" class="sr-only" accept="image/png,image/jpeg,image/webp,image/gif"></label>`;
     const campo = c.querySelector("#rt-logo");
     // Link de site no lugar do link da imagem: avisa aqui, porque na página da marca o logo só sumiria
@@ -321,12 +529,12 @@
       previa.remove();
       c.insertAdjacentHTML("beforeend", `<p class="rt-aviso" role="alert">Esse link não abre uma imagem, então o logo não vai aparecer para a marca. Salve a imagem do logo e clique em "Enviar".</p>`);
     };
-    campo.addEventListener("input", () => { atual.logo = campo.value.trim(); marcarMudou(); });
-    campo.addEventListener("change", () => { atual.logo = arrumaLink(campo.value); desenharLogo(); });
+    campo.addEventListener("input", () => { pac.logo = campo.value.trim(); marcarMudou(); });
+    campo.addEventListener("change", () => { pac.logo = arrumaLink(campo.value); desenharLogo(); });
     c.querySelector("input[type=file]").onchange = async (e) => {
-      const alvo = atual;
+      const alvo = pac;
       const url = await enviarImagem(e.target, 600, true);
-      if (url && atual === alvo) { atual.logo = url; marcarMudou(); desenharLogo(); }
+      if (url && pac === alvo) { pac.logo = url; marcarMudou(); desenharLogo(); }
     };
   }
 
@@ -397,7 +605,7 @@
     const doTipo = (t) => atual.partes.filter((p) => p.tipo === t);
     const cartao = (p, k, lista) => {
       const id = "p-" + p.id;
-      const coms = eventos.filter((e) => e.tipo === "comentario" && e.parte_id === p.id);
+      const coms = eventos.filter((e) => e.roteiro_id === atual.id && e.tipo === "comentario" && e.parte_id === p.id);
       return `<div class="rt-parte ${p.id === atual.gancho_id ? "escolhida" : ""}" data-parte="${esc(p.id)}">
         <div class="rt-parte-topo">
           <input class="rt-nome" data-campo="nome" maxlength="100" value="${esc(p.nome)}" aria-label="Nome da parte">
@@ -447,57 +655,89 @@
       const tiraFoto = caixa.querySelector("[data-tira-foto]");
       if (tiraFoto) tiraFoto.onclick = () => { p.foto = ""; marcarMudou(); desenharPartes(); };
       caixa.querySelector("input[type=file]").onchange = async (e) => {
-        const alvo = atual;
+        const era = pac;
         const url = await enviarImagem(e.target, 1400, false);
-        if (url && atual === alvo) { p.foto = url; marcarMudou(); desenharPartes(); }
+        if (url && pac === era) { p.foto = url; marcarMudou(); desenharPartes(); }
       };
     });
   }
 
   /* ---------- Salvar ---------- */
+  const CAMPOS = ["id", "tipo", "nome", "fala", "aparece", "referencia", "foto"];
+  // O banco devolve os campos em outra ordem: aqui eles voltam para a mesma, para comparar
+  const texto = (partes) => JSON.stringify((partes || []).map((p) => CAMPOS.map((c) => p[c] || "")));
+  const limpas = (partes) => partes.map((p) => ({
+    id: p.id, tipo: p.tipo, nome: p.nome.trim() || (p.tipo === "gancho" ? "Gancho" : "Cena"),
+    fala: p.fala.trim(), aparece: p.aparece.trim(), referencia: arrumaLink(p.referencia), foto: p.foto || ""
+  }));
+
   async function salvar() {
-    const dados = {
-      marca: atual.marca.trim(), titulo: atual.titulo.trim(),
-      logo: arrumaLink(atual.logo) || null, cor: atual.cor,
-      partes: atual.partes.map((p) => ({
-        id: p.id, tipo: p.tipo, nome: p.nome.trim() || (p.tipo === "gancho" ? "Gancho" : "Cena"),
-        fala: p.fala.trim(), aparece: p.aparece.trim(), referencia: arrumaLink(p.referencia), foto: p.foto || ""
-      }))
-    };
-    if (!dados.marca) { P.toast("Escreva o nome da marca.", true); el.querySelector("#rt-marca").focus(); return; }
-    if (!/^#[0-9a-f]{6}$/i.test(dados.cor)) { P.toast("A cor precisa ser um código como #750707.", true); el.querySelector("#rt-cor-texto").focus(); return; }
-    if (dados.logo && !ehLink(dados.logo)) { P.toast("O link do logo precisa começar com http:// ou https://", true); el.querySelector("#rt-logo").focus(); return; }
-    const ruim = dados.partes.find((p) => p.referencia && !ehLink(p.referencia));
-    if (ruim) { P.toast(`A referência de "${ruim.nome}" precisa ser um link que comece com http:// ou https://`, true); el.querySelector(`#p-${ruim.id}-r`).focus(); return; }
+    const geral = { marca: pac.marca.trim(), logo: arrumaLink(pac.logo) || null, cor: pac.cor };
+    const parar = (msg, campo) => { P.toast(msg, true); const c = campo && el.querySelector(campo); if (c) c.focus(); };
+    if (!geral.marca) return parar("Escreva o nome da marca.", "#rt-marca");
+    if (!/^#[0-9a-f]{6}$/i.test(geral.cor)) return parar("A cor precisa ser um código como #750707.", "#rt-cor-texto");
+    if (geral.logo && !ehLink(geral.logo)) return parar("O link do logo precisa começar com http:// ou https://", "#rt-logo");
 
-    // Mudar o texto depois da aprovação faz a aprovação perder o valor
-    const antes = roteiros.find((x) => x.id === atual.id);
-    if (antes && antes.status === "aprovado" && JSON.stringify(antes.partes.map(ordenada)) !== JSON.stringify(dados.partes.map(ordenada))) {
-      if (!confirm(`${antes.aprovado_por} já aprovou este roteiro. Se você salvar a mudança, a aprovação é cancelada e a marca precisa aprovar de novo. Salvar?`)) return;
-      Object.assign(dados, { status: "visto", aprovado_por: null, aprovado_em: null });
+    const cancelam = [];
+    for (let v = 0; v < pac.videos.length; v++) for (let b = 0; b < pac.videos[v].length; b++) {
+      const r = pac.videos[v][b], partes = limpas(r.partes);
+      const ruim = partes.find((p) => p.referencia && !ehLink(p.referencia));
+      if (ruim) { if (r !== atual) ir(v, b); return parar(`A referência de "${ruim.nome}" precisa ser um link que comece com http:// ou https://`, `#p-${ruim.id}-r`); }
+      // Mudar o texto depois da aprovação faz a aprovação perder o valor
+      const antes = roteiros.find((x) => x.id === r.id);
+      if (antes && antes.status === "aprovado" && texto(antes.partes) !== texto(partes)) cancelam.push(r);
     }
-    dados.atualizado_em = new Date().toISOString();
+    if (cancelam.length) {
+      const quais = cancelam.length > 1 ? "estes vídeos" : pac.videos.length > 1 ? `o Vídeo ${pac.videos.findIndex((v) => v.includes(cancelam[0])) + 1}` : "este roteiro";
+      if (!confirm(`A marca já aprovou ${quais}. Se você salvar a mudança no texto, a aprovação é cancelada e ela precisa aprovar de novo. Salvar?`)) return;
+    }
 
-    const btn = el.querySelector("#rt-salvar");
+    const btn = el.querySelector("#rt-salvar"), era = pac;
     btn.disabled = true;
-    const s = atual.id ? await P.atualizar("roteiros", atual.id, dados) : await P.inserir("roteiros", dados);
+    const erro = await gravar(geral, cancelam);
+    if (pac !== era) return;
     btn.disabled = false;
-    if (s.erro) return P.toast(s.erro, true);
-    guardar(s.dados);
-    const rolagem = window.scrollY;
-    atual = copia(s.dados);
+    if (erro) return P.toast(erro, true);
     mudou = false;
+    const rolagem = window.scrollY;
     desenharEditor();
     window.scrollTo(0, rolagem);
     P.toast("Salvo");
   }
-  // O banco devolve os campos em outra ordem: aqui eles voltam para a mesma, para comparar
-  const ordenada = (p) => ["id", "tipo", "nome", "fala", "aparece", "referencia", "foto"].map((c) => p[c] || "");
+
+  // Grava um por um e guarda o número de cada um na hora: se a internet cair no meio, salvar de novo não repete nada
+  async function gravar(geral, cancelam) {
+    const eu = pac;
+    if (!eu.grupo_id && eu.videos.flat().length > 1) {
+      const g = await P.inserir("roteiros_grupos", { nome: "" });
+      if (g.erro) return g.erro;
+      grupos.push(g.dados);
+      eu.grupo_id = g.dados.id;
+    }
+    while (eu.apagar.length) {
+      const erro = await apagarRoteiros([eu.apagar[0]]);
+      if (erro) return erro;
+      eu.apagar.shift();
+    }
+    for (const video of eu.videos) for (const r of video) {
+      const dados = { ...geral, titulo: (r.titulo || "").trim(), partes: limpas(r.partes), grupo_id: eu.grupo_id, versao_de: r === video[0] ? null : video[0].id };
+      if (cancelam.includes(r)) Object.assign(dados, { status: "visto", aprovado_por: null, aprovado_em: null });
+      const antes = roteiros.find((x) => x.id === r.id);
+      if (antes && Object.keys(dados).every((c) => c === "partes" ? texto(antes.partes) === texto(dados.partes) : (antes[c] || null) === (dados[c] || null))) continue;
+      dados.atualizado_em = new Date().toISOString();
+      const s = r.id ? await P.atualizar("roteiros", r.id, dados) : await P.inserir("roteiros", dados);
+      if (s.erro) return s.erro;
+      guardar(s.dados);
+      Object.assign(r, copia(s.dados));
+    }
+    Object.assign(eu, { marca: geral.marca, logo: geral.logo || "" });
+    return "";
+  }
 
   P.registrar("roteiros", {
     titulo: "Roteiros",
     iniciar: async (aba) => { el = aba; el.innerHTML = '<p class="vazio">Carregando...</p>'; await carregar(); },
-    mostrar: async () => { if (!atual) await carregar(); else if (atual.id && !mudou) await atualizarRespostas(); },
+    mostrar: async () => { if (!pac) await carregar(); else if (idsAbertos().length && !mudou) await atualizarRespostas(); },
     abrirItem
   });
 })();

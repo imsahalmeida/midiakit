@@ -23,15 +23,31 @@
 [hidden]{display:none!important}
 body{margin:0;background:var(--fundo);color:var(--tinta);font-family:"Lexend",system-ui,sans-serif;font-weight:300;font-size:15px;line-height:1.55;overflow-wrap:anywhere;-webkit-font-smoothing:antialiased}
 button,input,textarea{font:inherit;color:inherit}
-b,h1,h2{font-weight:600}
+b,h1,h2,h3,h4{font-weight:600}
 .dona{background:#2b0a0c;color:#f4f2ee;font-size:13px;text-align:center;padding:9px 16px}
 .topo{background:var(--cor);color:var(--sobre);padding:34px 20px 40px;text-align:center}
 .logo{display:block;margin:0 auto 16px;max-height:76px;max-width:210px;background:#fff;border-radius:16px;padding:10px;object-fit:contain}
 .topo p{margin:0;font-size:14px}
 .topo h1{margin:4px 0 0;font-size:25px;line-height:1.25}
+.topo .conta{margin-top:8px;font-size:15px;font-weight:600}
+.pular{position:sticky;top:0;z-index:5;background:var(--fundo);border-bottom:1px solid var(--borda)}
+.pular div{display:flex;gap:8px;max-width:680px;margin:0 auto;padding:10px 16px;overflow-x:auto}
+.pula{flex:none;min-height:40px;border:1.5px solid var(--borda);background:#fff;color:var(--forte);border-radius:999px;padding:6px 16px;font-size:14px;font-weight:600;cursor:pointer}
+.pula.feito{background:var(--cor);color:var(--sobre);border-color:var(--cor)}
+article,.rot-um{scroll-margin-top:72px}
+article:focus,.rot-um:focus{outline:none}
+article + article{border-top:1.5px solid var(--borda);padding-top:30px;margin-top:36px}
+section{scroll-margin-top:72px}
+.video{margin-bottom:22px}
+.video span{color:var(--forte);font-size:14px;font-weight:600}
+.video h2{font-size:22px;line-height:1.3}
+.video .dica{margin-bottom:0}
+.versao{border-left:3px solid var(--borda);padding-left:14px}
+.versao + .versao{margin-top:34px}
+.nome-versao{font-size:19px;color:var(--forte);margin-bottom:14px}
 main{max-width:680px;margin:0 auto;padding:26px 16px 40px}
 section{margin-bottom:30px}
-h2{font-size:17px;margin:0}
+h2,h3,h4{font-size:17px;margin:0}
 .dica{margin:2px 0 14px;color:var(--suave);font-size:14px}
 .card{background:#fff;border:1.5px solid var(--borda);border-radius:18px;padding:18px;margin-bottom:12px}
 .card.escolhido{border-color:var(--forte);box-shadow:0 0 0 1.5px var(--forte)}
@@ -77,9 +93,12 @@ footer{text-align:center;color:var(--suave);font-size:13px;padding:0 16px 32px}
   "use strict";
   var db = window.banco;
   var app = document.getElementById("app");
-  // O código secreto vem depois do # no link
+  // O código secreto vem depois do # no link. Link de vários vídeos: #grupo=código
   var codigo = location.hash.slice(1);
-  var D = null;             // o roteiro, como o banco devolveu
+  var grupo = codigo.indexOf("grupo=") === 0;
+  if (grupo) codigo = codigo.slice(6);
+  var L = [];               // todos os roteiros, como o banco devolveu
+  var V = [];               // os vídeos: cada um é a lista das posições em L (versão A e, se tiver, a B)
   var textos = {};          // comentários escritos e ainda não enviados, para não sumirem ao atualizar a tela
   var abertos = {};
   var ocupado = false;
@@ -136,9 +155,16 @@ footer{text-align:center;color:var(--suave);font-size:13px;padding:0 16px 32px}
   function foto(u, alt) { return '<img class="foto" data-some loading="lazy" alt="' + esc(alt) + '" src="' + esc(imagem(u)) + '">'; }
 
   /* ---------- Tela ---------- */
-  function cartao(p) {
+  // Cada parte é guardada pelo roteiro e pela parte: roteiro duplicado repete os números das partes
+  function chave(i, id) { return i + "/" + id; }
+  function videoDe(i) { return V.filter(function (v) { return v.indexOf(i) >= 0; })[0]; }
+  function pronto(v) { return v.some(function (i) { return L[i].aprovado_em; }); }
+  function nomeVersao(i) { return "Versão " + "AB".charAt(videoDe(i).indexOf(i)); }
+  function ganchosDe(D) { return D.partes.filter(function (p) { return p.tipo === "gancho"; }); }
+
+  function cartao(D, i, p) {
     var escolhido = p.tipo === "gancho" && D.gancho_id === p.id;
-    var fid = "c-" + esc(p.id);
+    var k = chave(i, p.id), fid = "c-" + i + "-" + esc(p.id);
     var h = '<div class="card' + (escolhido ? " escolhido" : "") + '" data-id="' + esc(p.id) + '">' +
       '<div class="card-topo"><b>' + esc(p.nome) + "</b>" + (escolhido ? '<span class="selo">Escolhido</span>' : "") + "</div>";
     if (p.fala) h += '<div class="campo"><div class="rot">Fala</div><div class="val">' + esc(p.fala) + "</div></div>";
@@ -150,43 +176,91 @@ footer{text-align:center;color:var(--suave);font-size:13px;padding:0 16px 32px}
       h += '<div class="coment"><b>' + esc(c.nome || "Marca") + "</b> <small>" + quando(c.criado_em) + '</small><div class="val">' + esc(c.texto) + "</div></div>";
     });
     h += '<div class="botoes">';
-    if (p.tipo === "gancho" && !escolhido && !D.aprovado_em) h += '<button type="button" class="btn cheio" data-escolher>Escolher este gancho</button>';
+    if (p.tipo === "gancho" && !escolhido && !D.aprovado_em && !D.nao_escolhido) h += '<button type="button" class="btn cheio" data-escolher>Escolher este gancho</button>';
     if (ref) h += '<a class="btn leve" href="' + esc(ref) + '" target="_blank" rel="noopener noreferrer">Ver referência</a>';
-    h += '<button type="button" class="btn linha" data-abrir aria-expanded="' + !!abertos[p.id] + '" aria-controls="' + fid + '">Comentar</button></div>';
-    h += '<form id="' + fid + '" data-comentar ' + (abertos[p.id] ? "" : "hidden") + ">" +
-      '<label for="' + fid + '-t">Seu comentário</label><textarea id="' + fid + '-t" name="texto" maxlength="3000">' + esc(textos[p.id]) + "</textarea>" +
+    if (D.nao_escolhido) return h + "</div></div>";
+    h += '<button type="button" class="btn linha" data-abrir aria-expanded="' + !!abertos[k] + '" aria-controls="' + fid + '">Comentar</button></div>';
+    h += '<form id="' + fid + '" data-comentar ' + (abertos[k] ? "" : "hidden") + ">" +
+      '<label for="' + fid + '-t">Seu comentário</label><textarea id="' + fid + '-t" name="texto" maxlength="3000">' + esc(textos[k]) + "</textarea>" +
       '<label for="' + fid + '-n">Seu nome (opcional)</label><input id="' + fid + '-n" name="nome" maxlength="100" autocomplete="name" value="' + esc(nome) + '">' +
       '<button class="btn cheio">Enviar comentário</button></form>';
     return h + "</div>";
   }
 
-  function desenhar() {
-    var partes = Array.isArray(D.partes) ? D.partes : [];
-    var ganchos = partes.filter(function (p) { return p.tipo === "gancho"; });
-    var cenas = partes.filter(function (p) { return p.tipo !== "gancho"; });
+  // Um roteiro inteiro: situação, ganchos, cenas e aprovação
+  function roteiro(i) {
+    var D = L[i], duas = videoDe(i).length > 1, varios = V.length > 1;
+    var ganchos = ganchosDe(D);
+    var cenas = D.partes.filter(function (p) { return p.tipo !== "gancho"; });
     var escolhido = ganchos.filter(function (p) { return p.id === D.gancho_id; })[0];
-    var h = '<header class="topo">' +
-      (ehLink(D.logo) ? '<img class="logo" data-some alt="' + esc(D.marca) + '" src="' + esc(imagem(D.logo)) + '">' : "") +
-      "<p>Roteiro para " + esc(D.marca) + "</p><h1>" + esc(D.titulo || "Roteiro") + "</h1></header><main>";
+    var fechado = D.aprovado_em || D.nao_escolhido;
+    var t = "h" + (2 + varios + duas);
+    function titulo(x) { return "<" + t + ">" + x + "</" + t + ">"; }
+    function cartoes(l) { return l.map(function (p) { return cartao(D, i, p); }).join(""); }
+    var h = '<div class="rot-um' + (duas ? " versao" : "") + '" data-rot="' + i + '" tabindex="-1">';
+    if (duas) h += "<h" + (2 + varios) + ' class="nome-versao">' + nomeVersao(i) + "</h" + (2 + varios) + ">";
+    if (D.rascunho) h += '<section><div class="centro" style="margin:0">Rascunho: só você vê. A marca vê depois que você liberar.</div></section>';
 
     if (D.aprovado_em) {
-      h += '<section><div class="aprovado" id="aprovado" tabindex="-1"><b>Roteiro aprovado</b>por ' + esc(D.aprovado_por) + " em " + quando(D.aprovado_em) +
+      h += '<section><div class="aprovado"><b>' + (duas ? nomeVersao(i) + " aprovada" : "Roteiro aprovado") + "</b>por " + esc(D.aprovado_por) + " em " + quando(D.aprovado_em) +
         (escolhido ? "<br>com o " + esc(escolhido.nome) : "") + "</div></section>";
+    } else if (D.nao_escolhido) {
+      h += '<section><div class="centro" style="margin:0"><b>Não escolhida</b><p>A outra versão foi aprovada.</p></div></section>';
     }
     if (ganchos.length) {
-      h += "<section><h2>" + (D.aprovado_em ? "Ganchos" : "Escolha o gancho") + "</h2>" +
-        '<p class="dica">O gancho é a abertura do vídeo.' + (D.aprovado_em ? "" : " Escolha o que mais combina com a marca.") + "</p>" + ganchos.map(cartao).join("") + "</section>";
+      h += "<section data-ganchos>" + titulo(fechado ? "Ganchos" : "Escolha o gancho") +
+        '<p class="dica">O gancho é a abertura do vídeo.' + (fechado ? "" : " Escolha o que mais combina com a marca.") + "</p>" + cartoes(ganchos) + "</section>";
     }
     if (cenas.length) {
-      h += '<section><h2>Cenas</h2><p class="dica">Toque em "Comentar" para sugerir um ajuste em qualquer parte.</p>' + cenas.map(cartao).join("") + "</section>";
+      h += "<section>" + titulo("Cenas") + '<p class="dica">' + (D.nao_escolhido ? "" : 'Toque em "Comentar" para sugerir um ajuste em qualquer parte.') + "</p>" + cartoes(cenas) + "</section>";
     }
-    if (!D.aprovado_em) {
-      h += '<section><h2>Aprove o roteiro</h2><p class="dica">Está tudo certo? Com a sua aprovação, a gravação pode começar.</p>' +
-        '<form class="card" data-aprovar><label for="quem" style="margin-top:0">Nome de quem está aprovando</label>' +
-        '<input id="quem" name="nome" maxlength="100" autocomplete="name" value="' + esc(nome) + '">' +
-        '<button class="btn cheio">Aprovar roteiro</button></form></section>';
+    if (!fechado) {
+      h += "<section>" + titulo(duas ? "Prefere a " + nomeVersao(i).replace("V", "v") + "?" : varios ? "Aprove este roteiro" : "Aprove o roteiro") +
+        '<p class="dica">' + (duas ? "Você aprova só uma das duas versões. " : "Está tudo certo? ") + "Com a sua aprovação, a gravação pode começar.</p>" +
+        '<form class="card" data-aprovar><label for="quem-' + i + '" style="margin-top:0">Nome de quem está aprovando</label>' +
+        '<input id="quem-' + i + '" name="nome" maxlength="100" autocomplete="name" value="' + esc(nome) + '">' +
+        '<button class="btn cheio">' + (duas ? "Aprovar a " + nomeVersao(i).replace("V", "v") : varios ? "Aprovar este roteiro" : "Aprovar roteiro") + "</button></form></section>";
     }
-    app.innerHTML = h + "</main><footer>Roteiro criado por Sarah Almeida, @imsahalmeida</footer>";
+    return h + "</div>";
+  }
+
+  // Um vídeo: o nome dele e uma ou duas versões do roteiro
+  function video(v, n) {
+    var h = '<article data-video="' + n + '" tabindex="-1">', duas = v.length > 1;
+    if (V.length > 1) {
+      h += '<div class="video"><span>Vídeo ' + (n + 1) + "</span><h2>" + esc(L[v[0]].titulo || "Roteiro") + "</h2>" +
+        (duas ? '<p class="dica">' + (pronto(v) ? "Este vídeo tinha duas versões." : "Este vídeo tem duas versões. Aprove só a que preferir.") + '</p><div class="botoes">' + versoes(v) + "</div>" : "") + "</div>";
+    }
+    return h + v.map(roteiro).join("") + "</article>";
+  }
+  function versoes(v) {
+    return v.map(function (i) {
+      var feito = L[i].aprovado_em;
+      return '<button type="button" class="pula' + (feito ? " feito" : "") + '" data-ir-rot="' + i + '"' + (feito ? ' aria-label="' + nomeVersao(i) + ', aprovada"' : "") + ">" + nomeVersao(i) + (feito ? " ✓" : "") + "</button>";
+    }).join("");
+  }
+
+  function desenhar() {
+    var n = V.length, ok = V.filter(pronto).length, D = L[0], duas = n === 1 && L.length > 1;
+    var comLogo = L.filter(function (x) { return ehLink(x.logo); })[0];
+    var aprovada = L.filter(function (x) { return x.aprovado_em; })[0];
+    var h = '<header class="topo">' +
+      (comLogo ? '<img class="logo" data-some alt="' + esc(comLogo.marca) + '" src="' + esc(imagem(comLogo.logo)) + '">' : "");
+    if (n > 1) {
+      h += "<p>" + esc(D.marca) + "</p><h1>" + n + ' roteiros pra aprovar</h1><p class="conta">' + ok + " de " + n + " aprovados</p></header>";
+    } else {
+      h += "<p>Roteiro para " + esc(D.marca) + "</p><h1>" + esc(D.titulo || "Roteiro") + "</h1>" +
+        (duas ? '<p class="conta">' + (aprovada ? nomeVersao(L.indexOf(aprovada)) + " aprovada" : "2 versões, aprove a que preferir") + "</p>" : "") + "</header>";
+    }
+    if (n > 1) {
+      h += '<nav class="pular" aria-label="Ir para cada vídeo"><div>' + V.map(function (v, k) {
+        var feito = pronto(v);
+        return '<button type="button" class="pula' + (feito ? " feito" : "") + '" data-ir="' + k + '"' + (feito ? ' aria-label="Vídeo ' + (k + 1) + ', aprovado"' : "") + ">Vídeo " + (k + 1) + (feito ? " ✓" : "") + "</button>";
+      }).join("") + "</div></nav>";
+    } else if (duas) {
+      h += '<nav class="pular" aria-label="Ir para cada versão"><div>' + versoes(V[0]) + "</div></nav>";
+    }
+    app.innerHTML = h + "<main>" + V.map(video).join("") + "</main><footer>" + (n > 1 ? "Roteiros criados" : "Roteiro criado") + " por Sarah Almeida, @imsahalmeida</footer>";
     // Imagem que não abre some da tela, em vez de aparecer quebrada
     app.querySelectorAll("img[data-some]").forEach(function (i) { i.onerror = function () { i.remove(); }; });
   }
@@ -197,80 +271,95 @@ footer{text-align:center;color:var(--suave);font-size:13px;padding:0 16px 32px}
     if (tentar) $("#de-novo").onclick = abrir;
   }
 
-  /* ---------- Conversa com o banco: só estas 4 funções ---------- */
+  /* ---------- Conversa com o banco: só abrir, escolher gancho, comentar e aprovar ---------- */
   function chamar(funcao, dados) {
-    dados.p_codigo = codigo;
     return Promise.resolve(db.rpc(funcao, dados)).then(function (r) {
       if (r.error || !r.data) return { ok: false, rede: true, erro: "Não foi possível enviar agora. Confira a internet e tente de novo." };
       return r.data;
     }, function () { return { ok: false, rede: true, erro: "Não foi possível enviar agora. Confira a internet e tente de novo." }; });
   }
 
-  function enviar(funcao, dados, botao, pronto, antes) {
+  function enviar(i, funcao, dados, botao, recado, antes) {
     if (ocupado) return;
     ocupado = true;
-    var rotulo = botao.textContent;
+    dados.p_codigo = L[i].codigo || codigo;
+    var texto = botao.textContent;
     botao.disabled = true; botao.textContent = "Enviando...";
     chamar(funcao, dados).then(function (r) {
       ocupado = false;
-      if (!r.ok) { botao.disabled = false; botao.textContent = rotulo; toast(r.erro); return; }
-      D = r;
+      if (!r.ok) { botao.disabled = false; botao.textContent = texto; toast(r.erro); return; }
+      L[i] = r;
+      if (r.aprovado_em) videoDe(i).forEach(function (k) { if (!L[k].aprovado_em) L[k].nao_escolhido = true; });
       if (antes) antes();
       var altura = window.scrollY;
       desenhar();
       window.scrollTo(0, altura);
-      toast(pronto);
-      if (D.aprovado_em && funcao === "roteiro_aprovar") { $("#aprovado").focus({ preventScroll: true }); window.scrollTo(0, 0); }
+      var faltam = V.length - V.filter(pronto).length;
+      var aprovou = funcao === "roteiro_aprovar";
+      toast(aprovou && V.length > 1 && faltam ? "Roteiro aprovado. " + (faltam === 1 ? "Falta 1." : "Faltam " + faltam + ".") : recado);
+      if (aprovou) irPara('[data-rot="' + i + '"]');
     });
   }
 
+  // Leva até um vídeo ou versão. Com um roteiro só, volta ao topo da página
+  function irPara(onde, suave) {
+    var a = $(onde);
+    a.focus({ preventScroll: true });
+    if (L.length > 1) a.scrollIntoView({ behavior: suave ? "smooth" : "auto" }); else window.scrollTo(0, 0);
+  }
+  function qual(alvo) { return Number(alvo.closest("[data-rot]").dataset.rot); }
+
   app.addEventListener("click", function (e) {
+    var ir = e.target.closest("[data-ir],[data-ir-rot]");
+    if (ir) return irPara(ir.hasAttribute("data-ir") ? '[data-video="' + ir.dataset.ir + '"]' : '[data-rot="' + ir.dataset.irRot + '"]', true);
     var card = e.target.closest("[data-id]");
     if (!card) return;
-    var id = card.dataset.id;
+    var id = card.dataset.id, i = qual(card);
     if (e.target.closest("[data-escolher]")) {
-      enviar("roteiro_escolher_gancho", { p_parte_id: id }, e.target, "Gancho escolhido!");
+      enviar(i, "roteiro_escolher_gancho", { p_parte_id: id }, e.target, "Gancho escolhido!");
     } else if (e.target.closest("[data-abrir]")) {
       var f = card.querySelector("form");
       f.hidden = !f.hidden;
-      abertos[id] = !f.hidden;
+      abertos[chave(i, id)] = !f.hidden;
       e.target.setAttribute("aria-expanded", String(!f.hidden));
       if (!f.hidden) f.elements.texto.focus();
     }
   });
   app.addEventListener("input", function (e) {
     var card = e.target.closest("[data-id]");
-    if (card && e.target.name === "texto") textos[card.dataset.id] = e.target.value;
+    if (card && e.target.name === "texto") textos[chave(qual(card), card.dataset.id)] = e.target.value;
     if (e.target.name === "nome") guardarNome(e.target.value.trim());
   });
   app.addEventListener("submit", function (e) {
     e.preventDefault();
-    var f = e.target, botao = f.querySelector("button"), quem = f.elements.nome.value.trim();
+    var f = e.target, botao = f.querySelector("button"), quem = f.elements.nome.value.trim(), i = qual(f), D = L[i];
     if (f.hasAttribute("data-comentar")) {
       var id = f.closest("[data-id]").dataset.id, texto = f.elements.texto.value.trim();
       if (!texto) { toast("Escreva o comentário antes de enviar."); f.elements.texto.focus(); return; }
-      enviar("roteiro_comentar", { p_parte_id: id, p_nome: quem, p_texto: texto }, botao, "Comentário enviado. Obrigada!", function () { delete textos[id]; delete abertos[id]; });
+      enviar(i, "roteiro_comentar", { p_parte_id: id, p_nome: quem, p_texto: texto }, botao, "Comentário enviado. Obrigada!", function () { delete textos[chave(i, id)]; delete abertos[chave(i, id)]; });
     } else {
-      var ganchos = D.partes.filter(function (p) { return p.tipo === "gancho"; });
+      var ganchos = ganchosDe(D);
       if (ganchos.length && !ganchos.some(function (p) { return p.id === D.gancho_id; })) {
         toast("Escolha um dos ganchos antes de aprovar.");
-        app.querySelector("section").scrollIntoView({ behavior: "smooth" });
+        f.closest("[data-rot]").querySelector("[data-ganchos]").scrollIntoView({ behavior: "smooth" });
         return;
       }
       if (!quem) { toast("Escreva o nome de quem está aprovando."); f.elements.nome.focus(); return; }
-      enviar("roteiro_aprovar", { p_nome: quem }, botao, "Roteiro aprovado. Obrigada!");
+      enviar(i, "roteiro_aprovar", { p_nome: quem }, botao, "Roteiro aprovado. Obrigada!");
     }
   });
 
   function abrir() {
     if (!codigo) return aviso("Link incompleto", "Confira se você copiou o link inteiro.");
     if (!db) return aviso("Não abriu", "Não foi possível carregar o roteiro agora. Confira a internet.", true);
-    chamar("roteiro_abrir", {}).then(function (r) {
+    chamar(grupo ? "roteiros_grupo_abrir" : "roteiro_abrir", { p_codigo: codigo }).then(function (r) {
       if (r.rede) return aviso("Não abriu", "Não foi possível carregar o roteiro agora. Confira a internet.", true);
       if (!r.ok) return aviso("Roteiro não encontrado", "Confira se o link está completo ou peça um novo para a Sarah.");
-      D = r;
-      pintar(D.cor);
-      document.title = "Roteiro · " + D.marca;
+      L = []; V = [];
+      (r.videos || [[r]]).forEach(function (v) { V.push(v.map(function (x) { return L.push(x) - 1; })); });
+      L.forEach(function (x) { if (!Array.isArray(x.partes)) x.partes = []; });
+      pintar(L[0].cor);
+      document.title = (V.length > 1 ? "Roteiros · " : "Roteiro · ") + L[0].marca;
       desenhar();
     });
   }
