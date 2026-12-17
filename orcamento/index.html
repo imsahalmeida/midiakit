@@ -383,18 +383,18 @@ const SEM_EDICAO = [
 
 // Influenciadora solo, avulso (posts no perfil da Sarah)
 const INFLU = [
-  { id:"stories",   nome:"03 stories",                  preco:150, detalhe:"Sequência no meu perfil." },
+  { id:"stories",   nome:"01 combo de 3 stories",       preco:150, detalhe:"Os 3 em sequência, no meu perfil." },
   { id:"feed",      nome:"01 foto no feed",             preco:200, detalhe:"Em collab com a marca.", licenca:true },
   { id:"carrossel", nome:"Carrossel criativo",          preco:400, detalhe:"Até 4 fotos, em collab.", licenca:true },
   { id:"reels",     nome:"01 Reels no Instagram",       preco:500, detalhe:"Em collab com a marca.", licenca:true },
   { id:"reelstk",   nome:"01 Reels + repost no TikTok", preco:600, detalhe:"Collab no Instagram e repost no TikTok.", licenca:true }
 ];
-// Pacotes de influenciadora (stories = sequências de 3)
+// Pacotes de influenciadora (stories = combos de 3)
 const PACOTES_INFLU = [
-  { nome:"Essencial", itens:{feed:1, stories:1},    preco:320,  texto:"01 foto no feed + 03 stories" },
-  { nome:"Conexão",   itens:{reels:1, stories:1},   preco:560,  texto:"01 Reels + 03 stories" },
-  { nome:"Destaque",  itens:{reelstk:1, stories:2}, preco:760,  texto:"01 Reels + repost no TikTok + 06 stories" },
-  { nome:"Impacto",   itens:{reelstk:2, stories:2}, preco:1160, texto:"02 Reels + repost dos dois no TikTok + 06 stories" }
+  { nome:"Essencial", itens:{feed:1, stories:1},    preco:320,  texto:"01 foto no feed + 01 combo de 3 stories" },
+  { nome:"Conexão",   itens:{reels:1, stories:1},   preco:560,  texto:"01 Reels + 01 combo de 3 stories" },
+  { nome:"Destaque",  itens:{reelstk:1, stories:2}, preco:760,  texto:"01 Reels + repost no TikTok + 02 combos de 3 stories" },
+  { nome:"Impacto",   itens:{reelstk:2, stories:2}, preco:1160, texto:"02 Reels + repost dos dois no TikTok + 02 combos de 3 stories" }
 ];
 const LICENCA = [ { id:"0", nome:"Só orgânico", preco:0 }, { id:"30", nome:"30 dias", preco:100 }, { id:"60", nome:"60 dias", preco:200 }, { id:"90", nome:"90 dias", preco:300 } ]; // por post
 
@@ -408,7 +408,7 @@ const CASAL_UGC = [
 ];
 const CASAL_INFLU = [
   { id:"ci-reels",   nome:"Reels com os dois", preco:650, detalhe:"Um Reels com a Sarah e o Dudu, em collab com a marca (quando possível).", reels:1 },
-  { id:"ci-stories", nome:"3 stories em um perfil", preco:150, detalhe:"Sequência no perfil da Sarah ou do Dudu. Os stories são diferentes em cada perfil." }
+  { id:"ci-stories", nome:"Combo de 3 stories em um perfil", preco:150, detalhe:"Os 3 em sequência, no perfil da Sarah ou do Dudu. Os stories são diferentes em cada perfil." }
 ];
 const LICENCA_CASAL = [ { id:"0", nome:"Só orgânico", preco:0 }, { id:"30", nome:"30 dias", preco:150 }, { id:"60", nome:"60 dias", preco:300 }, { id:"90", nome:"90 dias", preco:450 } ]; // por Reels
 const TEXTO_CASAL = "Inclui planejamento, roteiro, gravação, edição e 1 rodada de ajustes por vídeo. Os stories são diferentes em cada perfil.";
@@ -554,7 +554,7 @@ function calcular(){
   if (lic.preco && postsLic) add("Licenciamento " + lic.nome + " (" + postsLic + " post" + (postsLic>1?"s":"") + ")", postsLic*lic.preco, true);
   $("soma-influ").textContent = fmt(itens.slice(antes2).reduce((s,i) => s + i.valor, 0));
   const extraStories = Math.max(0, soma(mInf.usa, PACOTES_INFLU, p => p.itens.stories||0) - qtd.stories);
-  $("eco-influ").textContent = avulsoInflu > totInfluSemLic ? "Pacote " + mInf.usa.map((n,k) => n ? PACOTES_INFLU[k].nome : "").filter(Boolean).join(" + ") + " aplicado: você economiza " + fmt(avulsoInflu - totInfluSemLic) + (extraStories ? " e leva " + (extraStories*3) + " stories a mais" : "") : "";
+  $("eco-influ").textContent = avulsoInflu > totInfluSemLic ? "Pacote " + mInf.usa.map((n,k) => n ? PACOTES_INFLU[k].nome : "").filter(Boolean).join(" + ") + " aplicado: você economiza " + fmt(avulsoInflu - totInfluSemLic) + (extraStories ? " e leva " + extraStories + (extraStories > 1 ? " combos" : " combo") + " de 3 stories a mais" : "") : "";
 
   // passo 03 · em casal
   const antes3 = itens.length;

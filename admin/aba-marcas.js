@@ -14,14 +14,14 @@
     ["ugc-conexao", "UGC Conexão", "2 vídeos, 3 fotos\n30 dias de licenciamento para anúncios\nR$ 590"],
     ["ugc-destaque", "UGC Destaque", "3 vídeos, 4 fotos\n60 dias de licenciamento para anúncios\nR$ 890"],
     ["ugc-impacto", "UGC Impacto", "4 vídeos, 6 fotos\n60 dias de licenciamento para anúncios\nR$ 1.250"],
-    ["influ-essencial", "Influenciadora Essencial", "1 foto no feed, 3 stories\nR$ 320"],
-    ["influ-conexao", "Influenciadora Conexão", "1 Reels, 3 stories\nR$ 560"],
-    ["influ-destaque", "Influenciadora Destaque", "1 Reels com repost no TikTok, 6 stories\nR$ 760"],
-    ["influ-impacto", "Influenciadora Impacto", "2 Reels com repost no TikTok, 6 stories\nR$ 1.160"],
+    ["influ-essencial", "Influenciadora Essencial", "1 foto no feed, 1 combo de 3 stories\nR$ 320"],
+    ["influ-conexao", "Influenciadora Conexão", "1 Reels, 1 combo de 3 stories\nR$ 560"],
+    ["influ-destaque", "Influenciadora Destaque", "1 Reels com repost no TikTok, 2 combos de 3 stories (6 no total)\nR$ 760"],
+    ["influ-impacto", "Influenciadora Impacto", "2 Reels com repost no TikTok, 2 combos de 3 stories (6 no total)\nR$ 1.160"],
     ["casal-ugc-conexao", "UGC em casal Conexão", "1 vídeo com os dois, 2 fotos do casal\n30 dias de licenciamento para anúncios\nR$ 490"],
     ["casal-ugc-impacto", "UGC em casal Impacto", "2 vídeos com os dois, 4 fotos do casal\n60 dias de licenciamento para anúncios\nR$ 890"],
-    ["casal-influ-conexao", "Influenciadores em casal Conexão", "1 Reels com os dois, 3 stories em cada perfil\nR$ 890"],
-    ["casal-influ-impacto", "Influenciadores em casal Impacto", "2 Reels com os dois, 6 stories em cada perfil\nR$ 1.490"],
+    ["casal-influ-conexao", "Influenciadores em casal Conexão", "1 Reels com os dois, 1 combo de 3 stories em cada perfil\nR$ 890"],
+    ["casal-influ-impacto", "Influenciadores em casal Impacto", "2 Reels com os dois, 2 combos de 3 stories (6 no total) em cada perfil\nR$ 1.490"],
     ["personalizado", "Personalizado", ""]
   ];
   const nomePacote = (id) => id ? (PACOTES.find((x) => x[0] === id) || [id, id])[1] : "";
