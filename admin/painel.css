@@ -272,6 +272,7 @@ details.secao[open] > summary{border-bottom:1px solid #f3ece7}
 .rt-videos{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:14px}
 .campos .rt-duas{align-self:end;padding-bottom:7px}
 .campos .rt-duas .marcar{margin:0}
+.rt-pacote{margin:8px 0 0;background:#fbf6f1;border-radius:var(--raio-p);padding:8px 12px;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}
 .rt-versoes{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:12px}
 .btn.rt-base{margin-top:12px}
 .rt-liberar p{margin:0 0 4px}

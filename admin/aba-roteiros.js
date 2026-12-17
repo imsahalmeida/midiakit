@@ -395,7 +395,7 @@
         <h2>Marca</h2>
         <div class="campos">
           <div><label for="rt-marca">Nome da marca *</label><input id="rt-marca" maxlength="200" list="rt-marcas" autocomplete="off" value="${esc(pac.marca)}">
-            <datalist id="rt-marcas">${marcas.map((m) => `<option value="${esc(m.nome)}">`).join("")}</datalist></div>
+            <datalist id="rt-marcas">${marcas.map((m) => `<option value="${esc(m.nome)}">`).join("")}</datalist><div id="rt-pacote"></div></div>
           <div><label>O que a marca contratou?</label><div class="segmento" id="rt-quantos" role="group" aria-label="O que a marca contratou?">
             <button type="button" data-q="um">Vídeo avulso</button><button type="button" data-q="varios">Mais de um vídeo</button></div></div>
           <div><label for="rt-logo">Logo (envie a imagem ou cole o link dela)</label><div class="rt-logo" id="rt-logo-caixa"></div></div>
@@ -412,7 +412,7 @@
         <button type="button" class="btn principal" id="rt-salvar">Salvar</button>
       </div>`;
 
-    el.querySelector("#rt-marca").addEventListener("input", (e) => { pac.marca = e.target.value; marcarMudou(); });
+    el.querySelector("#rt-marca").addEventListener("input", (e) => { pac.marca = e.target.value; marcarMudou(); desenharPacote(); });
     el.querySelector("#rt-quantos").onclick = (e) => {
       const b = e.target.closest("button");
       if (!b || (b.dataset.q === "varios") === pac.videos.length > 1) return;
@@ -434,7 +434,15 @@
     el.querySelectorAll("[data-add]").forEach((b) => { b.onclick = () => adicionar(b.dataset.add); });
     el.querySelector("#rt-salvar").onclick = () => salvar();
     desenharLogo();
+    desenharPacote();
     redesenhar();
+  }
+
+  // Lembrete do pacote que você marcou na aba Marcas. A marca não vê.
+  function desenharPacote() {
+    const nome = pac.marca.trim().toLowerCase();
+    const m = nome && marcas.find((x) => x.pacote && x.nome.trim().toLowerCase() === nome);
+    el.querySelector("#rt-pacote").innerHTML = m ? `<p class="rt-pacote"><b>Pacote: ${esc(P.nomePacote(m.pacote))}</b>${m.pacote_detalhe ? "\n" + esc(m.pacote_detalhe) : ""}</p>` : "";
   }
 
   function desenharCabeca() {
