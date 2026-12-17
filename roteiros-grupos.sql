@@ -1,5 +1,5 @@
 -- =====================================================================
--- VÁRIOS VÍDEOS NUM LINK SÓ, e duas versões do mesmo vídeo
+-- VÁRIOS VÍDEOS NUM LINK SÓ, duas versões do mesmo vídeo, e stories
 --
 -- Onde colar: no Supabase, "SQL Editor", "New query". Cole TUDO e "Run".
 -- Antes: o roteiros.sql e o roteiros-avisos.sql já precisam ter rodado.
@@ -45,6 +45,12 @@ alter table public.roteiros
 create unique index if not exists roteiros_versao_idx
   on public.roteiros (versao_de) where versao_de is not null;
 
+-- O que é: um vídeo ou um combo de stories.
+alter table public.roteiros
+  add column if not exists tipo text not null default 'video';
+alter table public.roteiros drop constraint if exists roteiros_tipo_check;
+alter table public.roteiros add constraint roteiros_tipo_check check (tipo in ('video', 'stories'));
+
 -- Marca quais acontecimentos mandam e-mail. Na abertura, cada roteiro
 -- ganha a sua linha no histórico, mas o e-mail é um só.
 alter table public.roteiros_eventos
@@ -83,7 +89,8 @@ as $$
   );
 $$;
 
--- Nome do roteiro no e-mail: "Vídeo 2, Título, versão B", só com o que existir
+-- Nome do roteiro no e-mail: "Vídeo 2, Título, versão B" ou "Combo Stories 1, Título", só com o que existir.
+-- Vídeos e stories são contados separados, igual na página da marca.
 create or replace function public.roteiro_rotulo(p_id uuid)
 returns text
 language sql
@@ -91,7 +98,10 @@ stable
 set search_path = ''
 as $$
   select concat_ws(', ',
-    case when q.total > 1 then 'Vídeo ' || q.pos end,
+    case when q.itens > 1 or r.tipo = 'stories' then
+      case when r.tipo = 'stories' then 'Combo Stories' else 'Vídeo' end ||
+      case when q.total > 1 then ' ' || q.pos else '' end
+    end,
     nullif(r.titulo, ''),
     case
       when exists (select 1 from public.roteiros a where a.id = r.versao_de and a.status <> 'rascunho') then 'versão B'
@@ -99,13 +109,15 @@ as $$
     end)
   from public.roteiros r
   left join lateral (
-    select x.pos, x.total
+    select x.pos, x.total, x.itens
     from (
       select v.video,
-             row_number() over (order by v.ordem, v.video) as pos,
-             count(*) over () as total
+             row_number() over (partition by v.tipo order by v.ordem, v.video) as pos,
+             count(*) over (partition by v.tipo) as total,
+             count(*) over () as itens
       from (
         select coalesce(y.versao_de, y.id) as video,
+               min(coalesce(a.tipo, y.tipo)) as tipo,
                min(coalesce(a.criado_em, y.criado_em)) as ordem
         from public.roteiros y
         left join public.roteiros a on a.id = y.versao_de
@@ -146,6 +158,7 @@ as $$
     'ok', true,
     'codigo', r.codigo,
     'marca', r.marca,
+    'tipo', r.tipo,
     'titulo', r.titulo,
     'logo', r.logo,
     'cor', r.cor,
@@ -220,12 +233,15 @@ declare
   g public.roteiros_grupos%rowtype;
   v_dona boolean := coalesce(public.eh_dona(), false);
   v_quantos integer;
+  v_stories integer;
   v_primeiro public.roteiros%rowtype;
   v_lista jsonb;
 begin
   select * into g from public.roteiros_grupos where codigo = p_codigo for update;
   if found then
-    select count(distinct coalesce(r.versao_de, r.id)) into v_quantos from public.roteiros r
+    select count(distinct coalesce(r.versao_de, r.id)),
+           count(distinct coalesce(r.versao_de, r.id)) filter (where r.tipo = 'stories')
+      into v_quantos, v_stories from public.roteiros r
       where r.grupo_id = g.id and (v_dona or r.status <> 'rascunho');
   end if;
   if g.id is null or v_quantos = 0 then
@@ -257,7 +273,10 @@ begin
           'tipo', 'abriu',
           'marca', v_primeiro.marca,
           'titulo', concat_ws(', ', nullif(g.nome, ''),
-                      case when v_quantos > 1 then v_quantos || ' vídeos' else nullif(v_primeiro.titulo, '') end),
+                      case when v_quantos > 1 then concat_ws(' e ',
+                        case when v_quantos > v_stories then (v_quantos - v_stories) || case when v_quantos - v_stories = 1 then ' vídeo' else ' vídeos' end end,
+                        case when v_stories > 0 then v_stories || case when v_stories = 1 then ' combo de stories' else ' combos de stories' end end)
+                      else nullif(v_primeiro.titulo, '') end),
           'link', 'https://imsahalmeida.github.io/midiakit/admin/#roteiros/' || v_primeiro.id
         ));
       exception when others then
@@ -501,6 +520,12 @@ declare
   v_b text;
   v_bid uuid;
   v_fora text;
+  v_g2 uuid;
+  v_gcod2 text;
+  v_s0 uuid;
+  v_s2 uuid;
+  v_scod2 text;
+  v_stories jsonb := '[{"id":"s1","tipo":"cena","nome":"Story 1","fala":"a"}]'::jsonb;
   v jsonb;
   v_res jsonb := '[]'::jsonb;
   v_ok boolean;
@@ -524,6 +549,17 @@ begin
       public.roteiro_rotulo(v_v1id) = 'Vídeo 1, Primeiro'
       and public.roteiro_rotulo(v_aid) = 'Vídeo 2, Segundo, versão A'
       and public.roteiro_rotulo(v_bid) = 'Vídeo 2, Segundo, versão B'));
+
+    -- Outro pedido: 1 vídeo e 2 combos de stories
+    insert into public.roteiros_grupos (nome) values ('Teste stories') returning id, codigo into v_g2, v_gcod2;
+    insert into public.roteiros (marca, titulo, status, partes, grupo_id, criado_em)
+      values ('Marca Teste', 'Reels', 'enviado', v_partes, v_g2, now() - interval '3 minutes') returning id into v_s0;
+    insert into public.roteiros (marca, titulo, status, partes, grupo_id, tipo, criado_em)
+      values ('Marca Teste', 'Perfil 1', 'enviado', v_stories, v_g2, 'stories', now() - interval '2 minutes');
+    insert into public.roteiros (marca, titulo, status, partes, grupo_id, tipo, criado_em)
+      values ('Marca Teste', '', 'enviado', v_stories, v_g2, 'stories', now() - interval '1 minute') returning id, codigo into v_s2, v_scod2;
+    v_res := v_res || jsonb_build_array(jsonb_build_array('O e-mail separa vídeo de stories',
+      public.roteiro_rotulo(v_s0) = 'Vídeo, Reels' and public.roteiro_rotulo(v_s2) = 'Combo Stories 2'));
 
     -- a partir daqui, "sou" uma pessoa sem login
     set local role anon;
@@ -576,6 +612,15 @@ begin
       v_ok and v -> 'videos' -> 1 -> 0 ->> 'nao_escolhido' = 'true'
       and v -> 'videos' -> 1 -> 1 ->> 'nao_escolhido' = 'false'));
 
+    v := public.roteiro_aprovar(v_scod2, 'Ana');
+    v := public.roteiros_grupo_abrir(v_gcod2);
+    v_res := v_res || jsonb_build_array(jsonb_build_array('A marca abre e aprova os stories no mesmo link',
+      jsonb_array_length(v -> 'videos') = 3
+      and v -> 'videos' -> 0 -> 0 ->> 'tipo' = 'video'
+      and v -> 'videos' -> 1 -> 0 ->> 'tipo' = 'stories'
+      and v -> 'videos' -> 1 -> 0 ->> 'aprovado_por' is null
+      and v -> 'videos' -> 2 -> 0 ->> 'aprovado_por' = 'Ana'));
+
     v := public.roteiro_abrir(v_fora);
     v_ok := (v ->> 'ok') = 'true' and v ->> 'titulo' = 'Avulso';
     v := public.roteiro_abrir(v_v1);
@@ -608,7 +653,7 @@ notify pgrst, 'reload schema';
 
 -- ---------------------------------------------------------------------
 -- 8. CONFERÊNCIA
--- São 13 linhas, e todas têm que dizer "OK" na coluna resultado.
+-- São 15 linhas, e todas têm que dizer "OK" na coluna resultado.
 -- ---------------------------------------------------------------------
 select c.ordem as n, c.o_que as conferencia,
        case when coalesce(c.certo, false) then 'OK' else 'ERRO' end as resultado
@@ -616,9 +661,9 @@ from (
   select 1 as ordem, 'Tabela dos grupos com a tranca ligada' as o_que,
          (select relrowsecurity from pg_class where oid = 'public.roteiros_grupos'::regclass) as certo
   union all
-  select 2, 'Campos de grupo e de versão criados nos roteiros',
-         (select count(*) = 2 from information_schema.columns
-          where table_schema = 'public' and table_name = 'roteiros' and column_name in ('grupo_id', 'versao_de'))
+  select 2, 'Campos de grupo, de versão e de stories criados nos roteiros',
+         (select count(*) = 3 from information_schema.columns
+          where table_schema = 'public' and table_name = 'roteiros' and column_name in ('grupo_id', 'versao_de', 'tipo'))
   union all
   select 3, 'A página da marca consegue abrir o grupo e usar as ações',
          has_function_privilege('anon', 'public.roteiros_grupo_abrir(text)', 'execute')

@@ -159,6 +159,12 @@ footer{text-align:center;color:var(--suave);font-size:13px;padding:0 16px 32px}
   function chave(i, id) { return i + "/" + id; }
   function videoDe(i) { return V.filter(function (v) { return v.indexOf(i) >= 0; })[0]; }
   function pronto(v) { return v.some(function (i) { return L[i].aprovado_em; }); }
+  // "Vídeo 2", "Combo Stories 1". Vídeos e stories são contados separados, e sem número quando tem um só
+  function ehStories(v) { return L[v[0]].tipo === "stories"; }
+  function nomeItem(n) {
+    var iguais = V.filter(function (v) { return ehStories(v) === ehStories(V[n]); });
+    return (ehStories(V[n]) ? "Combo Stories" : "Vídeo") + (iguais.length > 1 ? " " + (iguais.indexOf(V[n]) + 1) : "");
+  }
   function nomeVersao(i) { return "Versão " + "AB".charAt(videoDe(i).indexOf(i)); }
   function ganchosDe(D) { return D.partes.filter(function (p) { return p.tipo === "gancho"; }); }
 
@@ -189,7 +195,7 @@ footer{text-align:center;color:var(--suave);font-size:13px;padding:0 16px 32px}
 
   // Um roteiro inteiro: situação, ganchos, cenas e aprovação
   function roteiro(i) {
-    var D = L[i], duas = videoDe(i).length > 1, varios = V.length > 1;
+    var D = L[i], duas = videoDe(i).length > 1, varios = V.length > 1, st = ehStories(videoDe(i));
     var ganchos = ganchosDe(D);
     var cenas = D.partes.filter(function (p) { return p.tipo !== "gancho"; });
     var escolhido = ganchos.filter(function (p) { return p.id === D.gancho_id; })[0];
@@ -202,7 +208,7 @@ footer{text-align:center;color:var(--suave);font-size:13px;padding:0 16px 32px}
     if (D.rascunho) h += '<section><div class="centro" style="margin:0">Rascunho: só você vê. A marca vê depois que você liberar.</div></section>';
 
     if (D.aprovado_em) {
-      h += '<section><div class="aprovado"><b>' + (duas ? nomeVersao(i) + " aprovada" : "Roteiro aprovado") + "</b>por " + esc(D.aprovado_por) + " em " + quando(D.aprovado_em) +
+      h += '<section><div class="aprovado"><b>' + (duas ? nomeVersao(i) + " aprovada" : st ? "Combo aprovado" : "Roteiro aprovado") + "</b>por " + esc(D.aprovado_por) + " em " + quando(D.aprovado_em) +
         (escolhido ? "<br>com o " + esc(escolhido.nome) : "") + "</div></section>";
     } else if (D.nao_escolhido) {
       h += '<section><div class="centro" style="margin:0"><b>Não escolhida</b><p>A outra versão foi aprovada.</p></div></section>';
@@ -212,24 +218,24 @@ footer{text-align:center;color:var(--suave);font-size:13px;padding:0 16px 32px}
         '<p class="dica">O gancho é a abertura do vídeo.' + (fechado ? "" : " Escolha o que mais combina com a marca.") + "</p>" + cartoes(ganchos) + "</section>";
     }
     if (cenas.length) {
-      h += "<section>" + titulo("Cenas") + '<p class="dica">' + (D.nao_escolhido ? "" : 'Toque em "Comentar" para sugerir um ajuste em qualquer parte.') + "</p>" + cartoes(cenas) + "</section>";
+      h += "<section>" + titulo(st ? (cenas.length === 1 ? "1 story" : cenas.length + " stories") : "Cenas") + '<p class="dica">' + (D.nao_escolhido ? "" : 'Toque em "Comentar" para sugerir um ajuste em qualquer parte.') + "</p>" + cartoes(cenas) + "</section>";
     }
     if (!fechado) {
-      h += "<section>" + titulo(duas ? "Prefere a " + nomeVersao(i).replace("V", "v") + "?" : varios ? "Aprove este roteiro" : "Aprove o roteiro") +
+      h += "<section>" + titulo(duas ? "Prefere a " + nomeVersao(i).replace("V", "v") + "?" : st ? "Aprove este combo" : varios ? "Aprove este roteiro" : "Aprove o roteiro") +
         '<p class="dica">' + (duas ? "Você aprova só uma das duas versões. " : "Está tudo certo? ") + "Com a sua aprovação, a gravação pode começar.</p>" +
         '<form class="card" data-aprovar><label for="quem-' + i + '" style="margin-top:0">Nome de quem está aprovando</label>' +
         '<input id="quem-' + i + '" name="nome" maxlength="100" autocomplete="name" value="' + esc(nome) + '">' +
-        '<button class="btn cheio">' + (duas ? "Aprovar a " + nomeVersao(i).replace("V", "v") : varios ? "Aprovar este roteiro" : "Aprovar roteiro") + "</button></form></section>";
+        '<button class="btn cheio">' + (duas ? "Aprovar a " + nomeVersao(i).replace("V", "v") : st ? "Aprovar este combo" : varios ? "Aprovar este roteiro" : "Aprovar roteiro") + "</button></form></section>";
     }
     return h + "</div>";
   }
 
   // Um vídeo: o nome dele e uma ou duas versões do roteiro
   function video(v, n) {
-    var h = '<article data-video="' + n + '" tabindex="-1">', duas = v.length > 1;
+    var h = '<article data-video="' + n + '" tabindex="-1">', duas = v.length > 1, st = ehStories(v);
     if (V.length > 1) {
-      h += '<div class="video"><span>Vídeo ' + (n + 1) + "</span><h2>" + esc(L[v[0]].titulo || "Roteiro") + "</h2>" +
-        (duas ? '<p class="dica">' + (pronto(v) ? "Este vídeo tinha duas versões." : "Este vídeo tem duas versões. Aprove só a que preferir.") + '</p><div class="botoes">' + versoes(v) + "</div>" : "") + "</div>";
+      h += '<div class="video">' + (st && !L[v[0]].titulo ? "" : "<span>" + nomeItem(n) + "</span>") + "<h2>" + esc(L[v[0]].titulo || (st ? nomeItem(n) : "Roteiro")) + "</h2>" +
+        (duas ? '<p class="dica">' + (pronto(v) ? (st ? "Este combo tinha" : "Este vídeo tinha") + " duas versões." : (st ? "Este combo tem" : "Este vídeo tem") + " duas versões. Aprove só a que preferir.") + '</p><div class="botoes">' + versoes(v) + "</div>" : "") + "</div>";
     }
     return h + v.map(roteiro).join("") + "</article>";
   }
@@ -249,13 +255,13 @@ footer{text-align:center;color:var(--suave);font-size:13px;padding:0 16px 32px}
     if (n > 1) {
       h += "<p>" + esc(D.marca) + "</p><h1>" + n + ' roteiros pra aprovar</h1><p class="conta">' + ok + " de " + n + " aprovados</p></header>";
     } else {
-      h += "<p>Roteiro para " + esc(D.marca) + "</p><h1>" + esc(D.titulo || "Roteiro") + "</h1>" +
+      h += "<p>" + (ehStories(V[0]) && D.titulo ? "Combo Stories" : "Roteiro") + " para " + esc(D.marca) + "</p><h1>" + esc(D.titulo || (ehStories(V[0]) ? "Combo Stories" : "Roteiro")) + "</h1>" +
         (duas ? '<p class="conta">' + (aprovada ? nomeVersao(L.indexOf(aprovada)) + " aprovada" : "2 versões, aprove a que preferir") + "</p>" : "") + "</header>";
     }
     if (n > 1) {
-      h += '<nav class="pular" aria-label="Ir para cada vídeo"><div>' + V.map(function (v, k) {
+      h += '<nav class="pular" aria-label="Ir para cada roteiro"><div>' + V.map(function (v, k) {
         var feito = pronto(v);
-        return '<button type="button" class="pula' + (feito ? " feito" : "") + '" data-ir="' + k + '"' + (feito ? ' aria-label="Vídeo ' + (k + 1) + ', aprovado"' : "") + ">Vídeo " + (k + 1) + (feito ? " ✓" : "") + "</button>";
+        return '<button type="button" class="pula' + (feito ? " feito" : "") + '" data-ir="' + k + '"' + (feito ? ' aria-label="' + nomeItem(k) + ', aprovado"' : "") + ">" + nomeItem(k) + (feito ? " ✓" : "") + "</button>";
       }).join("") + "</div></nav>";
     } else if (duas) {
       h += '<nav class="pular" aria-label="Ir para cada versão"><div>' + versoes(V[0]) + "</div></nav>";
