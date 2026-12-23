@@ -350,7 +350,7 @@
     j.el.querySelector("[data-novo]").onclick = () => { j.fechar(); novo(); };
     j.el.querySelector(".ig-escolher").onclick = (e) => {
       const b = e.target.closest("[data-usar]"), p = b && I.posts.find((y) => String(y.id) === b.dataset.usar);
-      if (p) { j.fechar(); mudar(p, { dia: iso }, `${P.dataCurta(iso)}: ${p.titulo}`); }
+      if (p) { j.fechar(); mudar(p, { dia: iso, ...(p.etapa === "Ideia" ? { etapa: "Roteiro" } : {}) }, `${P.dataCurta(iso)}: ${p.titulo}`); }
     };
   }
   function formGuia() {
@@ -380,7 +380,7 @@
   const celTitulo = (x) => `<td class="ig-t"><textarea data-c="titulo" rows="1" maxlength="300" aria-label="Título">${esc(x.titulo)}</textarea></td>`;
   const celRef = (x) => `<td><input data-c="referencia" maxlength="1000" value="${esc(x.referencia || "")}" placeholder="https://" aria-label="Link de referência: ${esc(x.titulo)}"></td>`;
   const celDia = (x) => `<td><input type="date" data-c="dia" class="${atrasou(x) ? "atrasou" : x.dia ? "" : "sem"}" value="${dia(x.dia)}" aria-label="Dia: ${esc(x.titulo)}"></td>`;
-  const celAcoes = (x) => `<td class="acoes">${/^https?:\/\//i.test(x.referencia || "") ? `<a class="icone" href="${esc(x.referencia)}" target="_blank" rel="noopener noreferrer" aria-label="Abrir referência de ${esc(x.titulo)}">${ic("link")}</a>` : ""}<button type="button" class="icone" data-abrir aria-label="Abrir ficha: ${esc(x.titulo)}" title="Roteiro, legenda e anotações">${ic("lapis")}</button></td>`;
+  const celAcoes = (x, antes = "") => `<td class="acoes">${antes}${/^https?:\/\//i.test(x.referencia || "") ? `<a class="icone" href="${esc(x.referencia)}" target="_blank" rel="noopener noreferrer" aria-label="Abrir referência de ${esc(x.titulo)}">${ic("link")}</a>` : ""}<button type="button" class="icone" data-abrir aria-label="Abrir ficha: ${esc(x.titulo)}" title="Roteiro, legenda e anotações">${ic("lapis")}</button></td>`;
   const linha = (x) => `<tr data-id="${esc(x.id)}">${celTitulo(x)}
       <td>${escolha(x, "formato", FORMATOS, "Formato")}</td><td>${escolha(x, "etapa", ETAPAS, "Etapa")}</td>${celDia(x)}
       <td><input type="time" data-c="hora" class="${x.hora ? "" : "sem"}" value="${esc(x.hora || "")}" aria-label="Hora: ${esc(x.titulo)}"></td>
@@ -388,7 +388,7 @@
   const linhaIdeia = (x) => `<tr data-id="${esc(x.id)}">${celTitulo(x)}
       <td>${escolha(x, "formato", FORMATOS, "Formato")}</td><td>${escolha(x, "objetivo", OBJETIVOS, "Objetivo")}</td><td>${escolha(x, "quem", QUEM, "Quem aparece")}</td>
       <td><input data-c="obs" maxlength="5000" value="${esc(x.obs || "")}" placeholder="Anotar" aria-label="Anotações: ${esc(x.titulo)}"></td>
-      ${celRef(x)}${celDia(x)}${celAcoes(x)}</tr>`;
+      ${celRef(x)}${celDia(x)}${celAcoes(x, `<button type="button" class="btn ig-vou" data-vou aria-label="Vou gravar: ${esc(x.titulo)}" title="Leva para a Agenda, na etapa Roteiro">Vou gravar</button>`)}</tr>`;
   const linhaMarca = (x) => `<tr class="ig-marca"><td class="ig-t"><a ${ligaMarca(x)}><b>${esc(x.marca)}</b> ${esc(x.texto)}</a></td><td><span class="pilula tb-collab">marca</span></td><td>${x.feito ? "Postado" : esc(x.nota || "A fazer")}</td><td>${x.data ? P.dataBR(x.data) : '<span class="nota">sem dia</span>'}</td><td colspan="4"><span class="nota">muda em ${x.k[0] === "c" ? "Trabalhos" : "Parcerias"}</span></td><td class="acoes"><a class="icone" ${ligaMarca(x)} aria-label="Abrir ${esc(x.marca)}">${ic("dir")}</a></td></tr>`;
   const tabela = (cls, cols, linhas) => `<div class="tabela-caixa"><table class="planilha ig-tabela ${cls}"><thead><tr>${[...cols, ""].map((t) => `<th>${t || '<span class="sr-only">Ações</span>'}</th>`).join("")}</tr></thead><tbody>${linhas}</tbody></table></div>`;
 
@@ -518,6 +518,8 @@
       const antes = ondeFica(x), mud = { [campo]: v };
       if (corpo.id === "ig-corpo" && visual === "colunas") return mudar(x, mud);
       if (v === "Postado" && !dia(x.dia)) mud.dia = P.hoje();
+      // Deu um dia para a ideia: ela foi escolhida e já começa pelo roteiro
+      if (corpo.id === "id-corpo" && campo === "dia" && v) mud.etapa = "Roteiro";
       const p = I.salvar(x, mud), agora = ondeFica(x);
       desenharAgenda();
       if (agora !== antes) { desenhar(); P.toast(`Foi para ${NOME_LISTA[agora]}`); }
@@ -615,6 +617,7 @@
       ligarFiltros(elI, fi, desenharIdeias);
       elI.querySelector(".ig-nova").addEventListener("submit", (e) => { e.preventDefault(); guardarIdeia(e.target, fi); });
       elI.addEventListener("click", (e) => {
+        if (e.target.closest("[data-vou]")) { const x = doEvento(e); if (x) mudar(x, { etapa: "Roteiro" }, "Foi para a Agenda, na etapa Roteiro"); return; }
         if (e.target.closest("[data-nova]")) return I.abrir(null, { valores: { quem: fi.de === "casal" ? "casal" : "eu" }, depois: desenhar });
         if (e.target.closest("[data-abrir]")) { const x = doEvento(e); if (x) I.abrir(x, { depois: desenhar }); }
       });
