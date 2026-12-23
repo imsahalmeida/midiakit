@@ -14,7 +14,7 @@
   };
   const COR_PADRAO = "#750707";
 
-  let el, roteiros = [], grupos = [], marcas = [], busca = "", filtro = "", tipo = "";
+  let el, roteiros = [], grupos = [], marcas = [], trabalhos = [], busca = "", filtro = "", tipo = "";
   let pac = null;        // pedido aberto no editor: marca, logo, cor e os vídeos (cópia de trabalho)
   let atual = null;      // a versão do vídeo que está na tela (faz parte do pac)
   let iV = 0, iB = 0;    // qual vídeo e qual versão (0 = A, 1 = B)
@@ -60,13 +60,12 @@
   /* ---------- Pedidos: tudo o que vai para a marca no mesmo link ----------
      Um pedido tem um ou mais vídeos, e cada vídeo é uma lista com a versão A e, se tiver, a B.
      Vídeo avulso com uma versão só não precisa de grupo no banco. */
-  const grupoDe = (id) => grupos.find((g) => g.id === id);
   const porData = (a, b) => a.criado_em < b.criado_em ? -1 : 1;
 
-  function pedidos() {
+  function pedidos(lista = roteiros, gs = grupos) {
     const mapa = new Map();
-    roteiros.slice().sort(porData).forEach((r) => {
-      const g = grupoDe(r.grupo_id), chave = g ? g.id : r.id;
+    lista.slice().sort(porData).forEach((r) => {
+      const g = gs.find((x) => x.id === r.grupo_id), chave = g ? g.id : r.id;
       if (!mapa.has(chave)) mapa.set(chave, { grupo: g || null, todos: [] });
       mapa.get(chave).todos.push(r);
     });
@@ -113,7 +112,8 @@
 
   /* ---------- Banco ---------- */
   async function carregar() {
-    const [r, m, g] = await Promise.all([P.ler("roteiros", [["criado_em", false]]), P.ler("marcas", [["nome", true]]), P.ler("roteiros_grupos", [["criado_em", true]])]);
+    const [r, m, g, t] = await Promise.all([P.ler("roteiros", [["criado_em", false]]), P.ler("marcas", [["nome", true]]), P.ler("roteiros_grupos", [["criado_em", true]]), P.ler("campanhas")]);
+    trabalhos = t.dados;
     roteiros = r.dados;
     grupos = g.dados;
     marcas = m.dados.filter((x) => !x.exemplo && x.nome);
@@ -275,7 +275,7 @@
   async function abrir(p, id) {
     const base = p.todos ? p.todos[0] : p;
     pac = {
-      grupo_id: p.grupo ? p.grupo.id : null, marca: p.marca || "", logo: base.logo || "", cor: base.cor || COR_PADRAO, apagar: [],
+      trabalho: p.trabalho || null, grupo_id: p.grupo ? p.grupo.id : null, marca: p.marca || "", logo: base.logo || "", cor: base.cor || COR_PADRAO, apagar: [],
       videos: p.videos.map((v) => v.map((r) => ({ ...copia(r), partes: (Array.isArray(r.partes) ? r.partes : []).map((x) => ({ fala: "", aparece: "", referencia: "", foto: "", ...copia(x) })) })))
     };
     iV = Math.max(0, pac.videos.findIndex((v) => v.some((r) => id && r.id === id)));
@@ -406,6 +406,7 @@
   const soltarEndereco = () => history.replaceState(null, "", "#roteiros");
 
   async function abrirItem(id) {
+    if (id === "novo") { if (podeSair()) { pac = atual = null; mudou = false; await abrir({ grupo: null, videos: [[roteiroNovo()]] }); } return; }
     if (pac && idsAbertos().includes(id)) {
       const v = pac.videos.findIndex((x) => x.some((r) => r.id === id));
       return ir(v, pac.videos[v].findIndex((r) => r.id === id));
@@ -509,9 +510,10 @@
   function desenharCabeca() {
     const c = el.querySelector("#rt-cabeca");
     if (!c) return;
-    const p = pedidoSalvo();
+    const p = pedidoSalvo(), doTrabalho = trabalhos.find((t) => t.roteiro_id && idsAbertos().includes(t.roteiro_id));
     c.innerHTML = `
       <button type="button" class="btn" id="rt-voltar">${ic("esq")}Todos os roteiros</button>
+      ${doTrabalho ? `<a class="btn" href="#campanhas/${esc(doTrabalho.id)}">Ver trabalho</a>` : ""}
       ${p ? pilulaDoPedido(p) : pilula("rascunho")}
       <span style="flex:1"></span>
       ${p ? `
@@ -786,6 +788,9 @@
       grupos.push(g.dados);
       eu.grupo_id = g.dados.id;
     }
+    // Tirou do pedido justamente o vídeo que guardava a ligação com o trabalho: liga de novo no fim
+    const ligado = trabalhos.find((t) => t.roteiro_id && eu.apagar.includes(t.roteiro_id));
+    if (ligado) eu.trabalho = ligado.id;
     while (eu.apagar.length) {
       const erro = await apagarRoteiros([eu.apagar[0]]);
       if (erro) return erro;
@@ -803,8 +808,37 @@
       Object.assign(r, copia(s.dados));
     }
     Object.assign(eu, { marca: geral.marca, logo: geral.logo || "" });
+    // Este roteiro nasceu na aba Trabalhos: guarda a ligação na primeira vez que salva
+    if (eu.trabalho) {
+      const t = await P.atualizar("campanhas", eu.trabalho, { roteiro_id: eu.videos[0][0].id });
+      if (t.erro) return "O roteiro foi salvo, mas não consegui ligar ao trabalho. " + t.erro;
+      trabalhos = trabalhos.filter((x) => x.id !== eu.trabalho).concat(t.dados);
+      eu.trabalho = null;
+    }
     return "";
   }
+
+  /* ---------- Para a aba Trabalhos ---------- */
+  P.pedidosDeRoteiros = (lista, gs) => pedidos(lista, gs).map((p) => ({
+    id: p.todos[0].id, ids: p.todos.map((r) => r.id), marca: p.marca || "", estado: estado(p), pilula: pilulaDoPedido(p),
+    nome: [p.marca || "Sem marca", p.videos.length > 1 ? contar(p.videos) : p.todos[0].titulo || contar(p.videos), dia(p.criado_em)].join(", ")
+  }));
+  // Abre o editor já com a marca e os conteúdos do trabalho. Só vai para o banco quando você salvar.
+  P.roteiroParaTrabalho = async (t) => {
+    if (!podeSair()) return;
+    pac = atual = null; mudou = false;
+    history.pushState(null, "", "#roteiros");
+    await P.irPara("roteiros");
+    const videos = [];
+    for (let i = 0; i < Math.min(t.videos, 20); i++) videos.push([roteiroNovo()]);
+    for (let i = 0; i < Math.min(t.stories, 20); i++) videos.push([storiesNovos("", 3)]);
+    await abrir({ grupo: null, trabalho: t.id, marca: t.marca, videos: videos.length ? videos : [[roteiroNovo()]] });
+    marcarMudou();
+  };
+
+  // A ficha dos posts do Instagram usa os mesmos
+  P.enviarImagem = enviarImagem;
+  P.arrumaLink = arrumaLink;
 
   P.registrar("roteiros", {
     titulo: "Roteiros",

@@ -60,14 +60,17 @@ window.P = (function () {
   // Traduz o erro do banco para português simples
   P.explicarErro = (err, tabela) => {
     if (!err) return "";
+    const sql = /^(campanhas|parcerias|painel)/.test(tabela) ? "trabalhos-parcerias.sql" : /^contratos/.test(tabela) ? "contratos.sql" : /^instagram/.test(tabela) ? "instagram.sql" : /^financeiro/.test(tabela) ? "financeiro.sql" : "banco.sql";
     const code = String(err.code || "");
     const msg = [err.message, err.details, err.hint].filter(Boolean).join(" ");
     if (code === "42P01" || code === "PGRST205" || /does not exist|could not find the table/i.test(msg) && /relation|table/i.test(msg)) {
-      return `A tabela "${tabela}" ainda não existe no banco. Rode o arquivo banco.sql no Supabase. O resto do painel continua funcionando.`;
+      return `A tabela "${tabela}" ainda não existe no banco. Rode o arquivo ${sql} no Supabase. O resto do painel continua funcionando.`;
     }
     if (code === "42703" || code === "PGRST204" || /column/i.test(msg) && /does not exist|could not find/i.test(msg)) {
       const m = msg.match(/'([^']+)' column/i) || msg.match(/column\s+(?:[a-z_]+\.)?"?([a-z_]+)"?\s+does not exist/i);
-      return `Falta o campo "${m ? m[1] : "?"}" na tabela "${tabela}". Rode o banco.sql de novo no Supabase.`;
+      if (m && /^(uso_|alcance|salvamentos|compartilhamentos)/.test(m[1])) return "Faltam os campos novos no banco. Rode o arquivo melhorias.sql no Supabase.";
+      if (m && /^retomar_/.test(m[1])) return "Falta o lembrete de retorno no banco. Rode o arquivo marcas-retorno.sql no Supabase.";
+      return `Falta o campo "${m ? m[1] : "?"}" na tabela "${tabela}". Rode o ${sql} de novo no Supabase.`;
     }
     if (code === "PGRST202" || /could not find the function/i.test(msg)) return `Falta uma função do banco (${tabela}). Rode o banco.sql de novo no Supabase.`;
     if (code === "42501" || /permission denied|row-level security/i.test(msg)) return `O banco recusou o acesso a "${tabela}". Confira se você entrou com o seu e-mail e se o banco.sql foi rodado.`;
@@ -100,7 +103,7 @@ window.P = (function () {
   P.conferirCampos = (tabela, linhas, campos) => {
     if (!linhas.length) return;
     const faltam = campos.filter((c) => !(c in linhas[0]));
-    if (faltam.length) P.avisar("campos-" + tabela, `Falta${faltam.length > 1 ? "m" : ""} na tabela "${tabela}": ${faltam.join(", ")}. Rode o banco.sql de novo. O resto funciona normal.`);
+    if (faltam.length) P.avisar("campos-" + tabela, `Falta${faltam.length > 1 ? "m" : ""} na tabela "${tabela}": ${faltam.join(", ")}. Rode o ${tabela === "campanhas" ? "trabalhos-parcerias.sql" : "banco.sql"} de novo. O resto funciona normal.`);
   };
   const tentar = async (tabela, fazer) => {
     try {
@@ -113,23 +116,32 @@ window.P = (function () {
   P.atualizar = (tabela, id, mud, chave) => tentar(tabela, () => db.from(tabela).update(mud).eq(chave || "id", id).select().single());
   P.apagar = (tabela, id, chave) => tentar(tabela, () => db.from(tabela).delete().eq(chave || "id", id));
   P.gravar = (tabela, linha, conflito) => tentar(tabela, () => db.from(tabela).upsert(linha, { onConflict: conflito }));
+  // Suas escolhas do painel ficam numa linha só. Lê de novo antes de gravar, para uma aba não apagar a escolha da outra.
+  P.guardarConfig = async (mud) => {
+    const a = await tentar("painel_config", () => db.from("painel_config").select("*"));
+    if (a.erro) return a;
+    const dados = { ...((a.dados[0] && a.dados[0].dados) || {}), ...mud }, r = await P.gravar("painel_config", { id: 1, dados }, "id");
+    return r.erro ? r : { dados, erro: null };
+  };
   P.rpc = (nome, args) => tentar(nome, () => db.rpc(nome, args || {}));
 
   /* ---------- Janela ---------- */
-  P.janela = ({ titulo, corpo, pe, larga }) => {
+  P.janela = ({ titulo, corpo, pe, larga, classe, podeFechar }) => {
     const fundo = document.createElement("div");
     fundo.className = "janela-fundo";
     fundo.innerHTML = `
-      <div class="janela ${larga ? "larga" : ""}" role="dialog" aria-modal="true" aria-label="${P.esc(titulo)}">
+      <div class="janela ${larga ? "larga" : ""} ${classe || ""}" role="dialog" aria-modal="true" aria-label="${P.esc(titulo)}">
         <div class="janela-topo"><h3>${P.esc(titulo)}</h3><button type="button" class="icone" data-fechar aria-label="Fechar">${P.ic("fechar")}</button></div>
         <div class="janela-corpo">${corpo || ""}</div>
         ${pe ? `<div class="janela-pe">${pe}</div>` : ""}
       </div>`;
     const antes = document.activeElement;
     const fechar = () => { fundo.remove(); document.removeEventListener("keydown", tecla); if (antes && antes.focus) antes.focus(); };
-    const tecla = (e) => { if (e.key === "Escape") fechar(); };
-    fundo.addEventListener("mousedown", (e) => { if (e.target === fundo) fechar(); });
-    fundo.querySelector("[data-fechar]").onclick = fechar;
+    const tecla = (e) => { if (e.key === "Escape") tentarFechar(); };
+    // Clicou fora, no X ou apertou Esc: quem abriu pode salvar antes
+    const tentarFechar = () => { if (!podeFechar || podeFechar()) fechar(); };
+    fundo.addEventListener("mousedown", (e) => { if (e.target === fundo) tentarFechar(); });
+    fundo.querySelector("[data-fechar]").onclick = tentarFechar;
     document.addEventListener("keydown", tecla);
     document.body.appendChild(fundo);
     const foco = fundo.querySelector(".janela-corpo input, .janela-corpo select, .janela-corpo textarea, .janela-corpo button");
@@ -153,7 +165,7 @@ window.P = (function () {
       } else if (c.tipo === "area") {
         ctl = `<textarea id="${id}" name="${c.nome}" ${req}>${P.esc(v)}</textarea>`;
       } else {
-        const tipo = { email: "email", tel: "tel", link: "url", data: "date", numero: "number", dinheiro: "number" }[c.tipo] || "text";
+        const tipo = { email: "email", tel: "tel", link: "url", data: "date", hora: "time", numero: "number", dinheiro: "number" }[c.tipo] || "text";
         const extra = c.tipo === "dinheiro" ? 'step="0.01" min="0" inputmode="decimal"' : c.tipo === "numero" ? 'step="1" min="0" inputmode="numeric"' : "";
         const lista = c.sugestoes && c.sugestoes.length ? `list="${id}-l"` : "";
         ctl = `<input id="${id}" name="${c.nome}" type="${tipo === "url" ? "text" : tipo}" ${extra} ${lista} ${req} value="${P.esc(v == null ? "" : v)}" placeholder="${P.esc(c.dica || "")}">` +
@@ -227,15 +239,18 @@ window.P = (function () {
   // O endereço pode ser só a aba (#roteiros) ou a aba e um item dela (#roteiros/id), como no link do e-mail
   P.irPara = async (destino) => {
     let [nome, item] = String(destino).split("/");
-    if (!document.getElementById("aba-" + nome)) nome = "portfolio";
+    if (!document.getElementById("aba-" + nome)) nome = "inicio";
     P.$$(".aba").forEach((s) => { s.hidden = s.id !== "aba-" + nome; });
     P.$$(".menu nav a").forEach((a) => { if (a.dataset.aba === nome) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
     document.body.classList.remove("gaveta-aberta");
+    document.body.dataset.aba = nome;
     const aba = P.abas[nome];
     const el = document.getElementById("aba-" + nome);
-    const titulos = { portfolio: "Portfólio", marcas: "Marcas", calendario: "Calendário", campanhas: "Campanhas", roteiros: "Roteiros", checklist: "Checklist do portfólio" };
-    P.$("#titulo-aba").textContent = (aba && aba.titulo) || titulos[nome];
-    document.title = P.$("#titulo-aba").textContent + " | Painel";
+    const titulos = { inicio: "Visão geral", portfolio: "Portfólio", marcas: "Marcas", calendario: "Planner", instagram: "Instagram", ideias: "Ideias", campanhas: "Trabalhos", parcerias: "Parcerias", roteiros: "Roteiros", contratos: "Contratos", financeiro: "Financeiro", checklist: "Checklist do portfólio" };
+    const frases = { calendario: "um dia de cada vez", instagram: "agenda de conteúdo", ideias: "anota antes que fuja", campanhas: "do briefing ao pix", roteiros: "o gancho vem primeiro", contratos: "tudo combinado no papel", financeiro: "o seu trabalho vale", marcas: "quem já chegou e quem vem aí", parcerias: "quem cresce comigo", portfolio: "a minha vitrine", checklist: "os últimos retoques" };
+    const titulo = (aba && aba.titulo) || titulos[nome];
+    P.$("#titulo-aba").innerHTML = P.esc(titulo) + (frases[nome] ? ` <i>${frases[nome]}</i>` : "");
+    document.title = titulo + " | Painel";
     if (!aba) { el.innerHTML = `<div class="aviso erro">Esta parte do painel não carregou. Recarregue a página.</div>`; return; }
     try {
       if (!P.iniciadas[nome]) { P.iniciadas[nome] = true; await aba.iniciar(el); }
@@ -270,10 +285,21 @@ window.P = (function () {
     P.$("#meu-email").textContent = sessao.user.email || "";
     db.auth.onAuthStateChange((evento, s) => { if (evento === "SIGNED_OUT" || (!s && evento !== "INITIAL_SESSION")) location.replace("../login/"); });
     P.$("#sair").onclick = async () => { try { await db.auth.signOut(); } catch (e) {} location.replace("../login/"); };
+    const tema = () => {
+      const escuro = document.documentElement.dataset.tema === "escuro";
+      P.$("#tema").innerHTML = `${P.ic(escuro ? "sol" : "lua")}<span>${escuro ? "Modo claro" : "Modo escuro"}</span>`;
+      P.$('meta[name="theme-color"]').content = escuro ? "#170c0d" : "#8c1a1e";
+    };
+    tema();
+    P.$("#tema").onclick = () => {
+      if (document.documentElement.dataset.tema === "escuro") delete document.documentElement.dataset.tema; else document.documentElement.dataset.tema = "escuro";
+      try { localStorage.setItem("painelTema", document.documentElement.dataset.tema || "claro"); } catch (e) {}
+      tema();
+    };
     P.$("#abrir-menu").onclick = () => document.body.classList.add("gaveta-aberta");
     P.$("#fundo-gaveta").onclick = () => document.body.classList.remove("gaveta-aberta");
     window.addEventListener("hashchange", () => P.irPara(location.hash.slice(1)));
-    P.irPara(location.hash.slice(1) || "portfolio");
+    P.irPara(location.hash.slice(1) || "inicio");
   };
 
   return P;

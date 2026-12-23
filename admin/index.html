@@ -8,7 +8,8 @@
 <meta name="theme-color" content="#8c1a1e">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;600&family=Michroma&family=Playfair+Display:ital,wght@0,600;1,500&display=swap" rel="stylesheet">
+<script>try { if (localStorage.getItem("painelTema") === "escuro") document.documentElement.dataset.tema = "escuro"; } catch (e) {}</script>
 <style>html.conferindo body{visibility:hidden}</style>
 <link rel="stylesheet" href="painel.css">
 </head>
@@ -18,7 +19,8 @@
   <symbol id="i-play" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M10 9l5 3-5 3z"/></symbol>
   <symbol id="i-marcas" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12h18"/></symbol>
   <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
-  <symbol id="i-camp" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+  <symbol id="i-camp" viewBox="0 0 24 24"><rect x="3" y="10" width="18" height="10.5" rx="2"/><path d="M3.3 10L3 6.8 19.8 3.5l.5 3.2zM8.2 5.8l2.3 2.9M13.6 4.7l2.3 2.9"/></symbol>
+  <symbol id="i-parceria" viewBox="0 0 24 24"><path d="M12 20s-8-4.7-8-10.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8 2.5C20 15.3 12 20 12 20z"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 12l3 3 5-6"/></symbol>
   <symbol id="i-sair" viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l-5-5 5-5M5 12h11"/></symbol>
   <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
@@ -31,32 +33,54 @@
   <symbol id="i-alca" viewBox="0 0 24 24"><circle cx="9" cy="6" r="1"/><circle cx="15" cy="6" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="9" cy="18" r="1"/><circle cx="15" cy="18" r="1"/></symbol>
   <symbol id="i-zap" viewBox="0 0 24 24"><path d="M3 21l1.7-5A8.5 8.5 0 1 1 8 19.3z"/><path d="M9 9.5c.3 2.5 2.5 4.8 5 5.2l1.2-1.3 2 1-.4 1.6c-3.8.4-8.5-4.3-8.1-8.1l1.6-.4 1 2z"/></symbol>
   <symbol id="i-insta" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h0"/></symbol>
+  <symbol id="i-ideia" viewBox="0 0 24 24"><path d="M9 17.5h6M10 21h4M12 3a6.5 6.5 0 0 0-4 11.6c.7.6 1 1.4 1 2.4v.5h6V17c0-1 .3-1.8 1-2.4A6.5 6.5 0 0 0 12 3z"/></symbol>
+  <symbol id="i-inicio" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></symbol>
+  <symbol id="i-lua" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></symbol>
+  <symbol id="i-sol" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4"/></symbol>
+  <symbol id="i-filtro" viewBox="0 0 24 24"><path d="M4 7h16M7 12h10M10 17h4"/></symbol>
+  <symbol id="i-certo" viewBox="0 0 24 24"><path d="M5 13l4.5 4.5L19 7"/></symbol>
   <symbol id="i-esq" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
   <symbol id="i-dir" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
   <symbol id="i-estrela" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 17l-5.4 2.8 1.1-6.1-4.5-4.3 6.1-.8z"/></symbol>
   <symbol id="i-fechar" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
   <symbol id="i-roteiro" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h5"/></symbol>
+  <symbol id="i-dinheiro" viewBox="0 0 24 24"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H17v3M4 7.5A2.5 2.5 0 0 0 6.5 10H20v9H6.5A2.5 2.5 0 0 1 4 16.5zM16 14.5h.01"/></symbol>
+  <symbol id="i-contrato" viewBox="0 0 24 24"><path d="M4 20.5h16M7 16.5l.8-3.8L16.5 4l3 3-8.7 8.7z"/></symbol>
   <symbol id="i-copiar" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4V5a1 1 0 0 1 1-1h10v1"/></symbol>
   <symbol id="i-cima" viewBox="0 0 24 24"><path d="M5 15l7-7 7 7"/></symbol>
   <symbol id="i-baixo" viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></symbol>
+  <symbol id="i-mensagem" viewBox="0 0 24 24"><path d="M4 5h16v11H10l-5 4v-4H4zM8 9h8M8 12h5"/></symbol>
+  <symbol id="i-relogio" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+  <symbol id="i-busca" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></symbol>
+  <symbol id="i-celular" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></symbol>
   <symbol id="i-link" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
 </svg>
 
 <aside class="menu" id="menu" aria-label="Menu do painel">
-  <div class="menu-topo"><b>Sarah Almeida</b><small>painel</small></div>
+  <a class="menu-topo" href="#inicio"><img src="../imagens/miniatura.jpg" alt="" width="40" height="40"><span><b>Sarah Almeida</b><small>painel</small></span></a>
   <nav>
-    <p class="menu-secao">meu site</p>
-    <a href="#portfolio" data-aba="portfolio"><svg class="ic"><use href="#i-play"/></svg>Portfólio</a>
-    <a href="#marcas" data-aba="marcas"><svg class="ic"><use href="#i-marcas"/></svg>Marcas</a>
-    <p class="menu-secao">minha rotina</p>
-    <a href="#calendario" data-aba="calendario"><svg class="ic"><use href="#i-cal"/></svg>Calendário</a>
-    <a href="#campanhas" data-aba="campanhas"><svg class="ic"><use href="#i-camp"/></svg>Campanhas</a>
-    <a href="#roteiros" data-aba="roteiros"><svg class="ic"><use href="#i-roteiro"/></svg>Roteiros</a>
-    <a href="#checklist" data-aba="checklist"><svg class="ic"><use href="#i-check"/></svg>Checklist</a>
+    <a href="#inicio" data-aba="inicio"><svg class="ic"><use href="#i-inicio"/></svg><span>Visão geral</span></a>
+    <p class="menu-secao"><span>produção</span></p>
+    <a href="#calendario" data-aba="calendario"><svg class="ic"><use href="#i-cal"/></svg><span>Planner</span></a>
+    <a href="#campanhas" data-aba="campanhas"><svg class="ic"><use href="#i-camp"/></svg><span>Trabalhos</span></a>
+    <a href="#roteiros" data-aba="roteiros"><svg class="ic"><use href="#i-roteiro"/></svg><span>Roteiros</span></a>
+    <a href="#contratos" data-aba="contratos"><svg class="ic"><use href="#i-contrato"/></svg><span>Contratos</span></a>
+    <a href="#financeiro" data-aba="financeiro"><svg class="ic"><use href="#i-dinheiro"/></svg><span>Financeiro</span></a>
+    <p class="menu-secao"><span>instagram</span></p>
+    <a href="#instagram" data-aba="instagram"><svg class="ic"><use href="#i-insta"/></svg><span>Agenda</span></a>
+    <a href="#ideias" data-aba="ideias"><svg class="ic"><use href="#i-ideia"/></svg><span>Ideias</span></a>
+    <p class="menu-secao"><span>marcas</span></p>
+    <a href="#marcas" data-aba="marcas"><svg class="ic"><use href="#i-marcas"/></svg><span>Marcas</span></a>
+    <a href="#parcerias" data-aba="parcerias"><svg class="ic"><use href="#i-parceria"/></svg><span>Parcerias</span></a>
+    <p class="menu-secao"><span>meu site</span></p>
+    <a href="#portfolio" data-aba="portfolio"><svg class="ic"><use href="#i-play"/></svg><span>Portfólio</span></a>
+    <a href="#checklist" data-aba="checklist"><svg class="ic"><use href="#i-check"/></svg><span>Checklist</span></a>
   </nav>
   <div class="menu-pe">
-    <span id="meu-email"></span>
-    <button type="button" id="sair"><svg class="ic"><use href="#i-sair"/></svg>Sair</button>
+    <button type="button" id="copia"><svg class="ic"><use href="#i-baixar"/></svg><span>Cópia dos dados</span></button>
+    <button type="button" id="tema"><svg class="ic"><use href="#i-lua"/></svg><span>Modo escuro</span></button>
+    <button type="button" id="sair"><svg class="ic"><use href="#i-sair"/></svg><span>Sair da conta</span></button>
+    <small id="meu-email"></small>
   </div>
 </aside>
 <div class="fundo-gaveta" id="fundo-gaveta"></div>
@@ -65,15 +89,23 @@
   <header class="topo">
     <button type="button" class="abrir-menu" id="abrir-menu" aria-label="Abrir menu"><svg class="ic"><use href="#i-menu"/></svg></button>
     <h1 id="titulo-aba">Painel</h1>
-    <a class="ver-site" href="../" target="_blank" rel="noopener"><svg class="ic"><use href="#i-link"/></svg>Ver meu site</a>
+    <a class="ver-site" href="../" target="_blank" rel="noopener"><svg class="ic"><use href="#i-link"/></svg><span>Ver meu site</span></a>
+    <button type="button" class="at-topo" id="buscar" title="Buscar em tudo" aria-label="Buscar em tudo"><svg class="ic"><use href="#i-busca"/></svg></button>
+    <button type="button" class="at-topo at-mais" id="criar" title="Criar" aria-label="Criar"><svg class="ic"><use href="#i-mais"/></svg></button>
   </header>
   <div id="avisos" aria-live="polite"></div>
 
+  <section class="aba" id="aba-inicio" hidden></section>
   <section class="aba" id="aba-portfolio" hidden></section>
   <section class="aba" id="aba-marcas" hidden></section>
   <section class="aba" id="aba-calendario" hidden></section>
+  <section class="aba" id="aba-instagram" hidden></section>
+  <section class="aba" id="aba-ideias" hidden></section>
   <section class="aba" id="aba-campanhas" hidden></section>
+  <section class="aba" id="aba-parcerias" hidden></section>
+  <section class="aba" id="aba-contratos" hidden></section>
   <section class="aba" id="aba-roteiros" hidden></section>
+  <section class="aba" id="aba-financeiro" hidden></section>
   <section class="aba" id="aba-checklist" hidden></section>
 </main>
 
@@ -86,10 +118,18 @@
 <script src="../js/biblioteca.js"></script>
 <script src="aba-portfolio.js"></script>
 <script src="aba-marcas.js"></script>
+<script src="mensagens.js"></script>
 <script src="aba-calendario.js"></script>
+<script src="aba-instagram.js"></script>
 <script src="aba-campanhas.js"></script>
+<script src="aba-parcerias.js"></script>
 <script src="aba-roteiros.js"></script>
+<script src="aba-contratos.js"></script>
+<script src="aba-financeiro.js"></script>
 <script src="aba-checklist.js"></script>
+<script src="aba-inicio.js"></script>
+<script src="atalhos.js"></script>
+<script src="levar.js"></script>
 <script>
   if (window.P) P.comecar();
   else {
