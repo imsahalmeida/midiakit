@@ -58,7 +58,7 @@
   // Só aparece quando chegou a hora de voltar a falar com alguém
   function retomarHtml() {
     const l = P.retomar.devidas(marcas), hoje = P.hoje();
-    return !l.length ? "" : `<section class="bloco"><div class="vg-cab"><h2>Para <i>retomar</i> <span class="nota">${l.length}</span></h2><a href="#marcas/retomar">Marcas</a></div>
+    return !l.length ? "" : `<section class="bloco"><div class="vg-cab"><h2>Para <i>retomar</i> <span class="nota">${l.length}</span></h2><a href="#marcas/retomar">Contatos</a></div>
       <ul class="vg-retomar">${l.slice(0, 5).map((m) => { const n = P.diasEntre(P.retomar.retomarEm(m), hoje); return `<li data-marca="${esc(m.id)}"><a class="oque" href="#marcas/${esc(m.id)}"><b>${esc(m.nome) || "sem nome"}</b><small>${esc(m.retomar_obs) || (dia(m.ultimo_contato) ? `último contato ${P.dataCurta(m.ultimo_contato)}` : "voltar a falar")}${n ? ` · era há ${P.plural(n, "dia", "dias")}` : ""}</small></a>${P.retomar.botoesContato(m)}<button type="button" class="btn" data-retomar>${ic("certo")}Falei</button></li>`; }).join("")}</ul>${l.length > 5 ? `<p class="nota" style="margin:10px 0 0">e mais ${l.length - 5} em Marcas</p>` : ""}</section>`;
   }
   // Prazo de uso em anúncios acabando: hora de cobrar a renovação
@@ -145,7 +145,7 @@
         const us = e.target.closest("[data-resolver]"), c = us && base.campanhas.find((x) => String(x.id) === us.closest("[data-uso]").dataset.uso);
         if (c) return P.trabalho.abrirUso(c, desenhar);
         const ms = e.target.closest("[data-mensagem]"), dela = ms && marcas.find((x) => String(x.id) === ms.closest("[data-marca]").dataset.marca);
-        if (dela) return P.mensagem({ marca: dela, tipo: "retorno" });
+        if (dela) return P.mensagem({ marca: dela, tipo: "followup" });
         const rt = e.target.closest("[data-retomar]"), m = rt && marcas.find((x) => String(x.id) === rt.closest("[data-marca]").dataset.marca);
         if (m) return P.retomar.abrir(m, desenhar);
         const b = e.target.closest("[data-ok]"), k = b && b.closest("[data-k]").dataset.k, x = k && P.planner.itens().tudo.find((y) => y.k === k);

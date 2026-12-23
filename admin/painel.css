@@ -48,7 +48,7 @@ svg.ic{width:17px;height:17px;flex:none;fill:none;stroke:currentColor;stroke-wid
 .menu-pe{border-top:1px solid var(--borda);padding:8px 12px 12px}
 .menu-pe small{display:block;font-size:11px;color:var(--suave);overflow:hidden;text-overflow:ellipsis;padding:4px 13px 0}
 /* Tela baixa: aperta os botões para caber tudo sem rolar */
-@media (max-height: 790px){
+@media (max-height: 890px){
   .menu-topo{padding:10px 14px 6px}
   .menu nav a,.menu-pe button{padding:6px 13px;margin-bottom:1px}
   .menu-secao{margin:3px 10px 2px}
@@ -923,8 +923,9 @@ body:not([data-aba="inicio"]) .topo::after{content:"";position:absolute;left:0;r
 .at-lista .nota{margin:6px}
 .ms-tipos{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
 .ms-campo textarea{min-height:230px;line-height:1.55}
-.ms-textos textarea{min-height:130px}
-.ms-textos .campos > div{grid-column:1/-1}
+.ms-textos textarea{min-height:230px;line-height:1.55}
+.ms-textos .nota{margin:8px 0 6px}
+.ms-palavras{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
 .ms-falta{color:var(--erro);font-size:12.5px;margin:0 0 10px}
 .ms-janela .janela-pe{flex-wrap:wrap}
 .ret-escrever{margin-bottom:12px}
@@ -1136,3 +1137,16 @@ body:not([data-aba="inicio"]) .topo::after{content:"";position:absolute;left:0;r
   .planilha.ig-ideias td.ig-t{grid-column:1/-1}
   .planilha.ig-ideias td.acoes{grid-column:span 3;grid-row:auto;align-self:end}
 }
+
+/* Aba Mensagens */
+.ms-topo{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+.ms-topo .nota{margin:0}
+.ms-linha{display:flex;align-items:center;gap:16px;padding:12px 0;border-top:1px solid var(--linha)}
+.tb-grupo + .ms-linha{border-top:0;padding-top:6px}
+.ms-linha:last-child{padding-bottom:0}
+.ms-linha > div{flex:1;min-width:0}
+.ms-linha p{margin:4px 0 0;font-size:12.5px;color:var(--suave);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
+.ms-palavra{color:var(--principal);font-weight:600}
+.ms-acoes{display:flex;align-items:center;gap:6px;flex:none}
+.ms-vazio{margin:6px 0 0}
+@media (max-width: 560px){.ms-topo,.ms-linha{flex-wrap:wrap}.ms-linha > div{flex-basis:100%}.ms-linha{gap:10px}}

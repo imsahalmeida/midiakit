@@ -678,7 +678,7 @@
       const op = pacotes.filter((p) => p.categoria === cat || p.id === lista.value);
       botoes.innerHTML = [...op.map((p) => [p.id, p.curto, P.moeda(p.valor).replace(/,00$/, "")]), ["personalizado", "Personalizado", ""]].map(([id, nome, preco]) =>
         `<button type="button" class="chip" data-pacote="${id}" aria-pressed="${lista.value === id}">${esc(nome)}${preco ? `<span class="nota">${preco}</span>` : ""}</button>`).join("") +
-        (m && m.pacote && m.pacote !== lista.value ? `<p class="nota">Na aba Marcas, esta marca está com: <button type="button" class="tb-dica" data-pacote="${esc(m.pacote)}">${esc(P.nomePacote(m.pacote))}</button></p>` : "");
+        (m && m.pacote && m.pacote !== lista.value ? `<p class="nota">Na aba Contatos, esta marca está com: <button type="button" class="tb-dica" data-pacote="${esc(m.pacote)}">${esc(P.nomePacote(m.pacote))}</button></p>` : "");
       campo("qtd").labels[0].textContent = cat === "Influ" ? "Reels" : "Vídeos";
       caixa("qtd_stories").hidden = cat !== "Influ" && !Number(campo("qtd_stories").value);
     }

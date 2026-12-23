@@ -275,7 +275,7 @@
         <div class="bloco"><h2>Por onde as pessoas chegaram <span class="nota">últimos 14 dias</span></h2><div id="pf-origens"></div></div>
         <div class="bloco"><h2>Vídeos mais clicados</h2><div id="pf-cliques"><p class="vazio">Carregando...</p></div></div>
         <div class="bloco"><h2>Do primeiro clique até a mensagem</h2><div id="pf-funil"><p class="vazio">Carregando...</p></div></div>
-        <div class="bloco"><h2>Página de orçamento <span class="nota">os pedidos ficam na aba Marcas</span></h2><div id="pf-orcamento"><p class="vazio">Carregando...</p></div></div>
+        <div class="bloco"><h2>Página de orçamento <span class="nota">os pedidos ficam na aba Contatos</span></h2><div id="pf-orcamento"><p class="vazio">Carregando...</p></div></div>
         <div class="bloco"><h2>Botões do WhatsApp mais clicados</h2><div id="pf-whats"><p class="vazio">Carregando...</p></div></div>
         <div class="bloco">
           <div class="bloco-topo"><h2>Meus vídeos <span class="nota" id="pf-qtd"></span></h2>

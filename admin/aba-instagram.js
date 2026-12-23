@@ -249,7 +249,7 @@
   const linkMarca = (x) => (x.k[0] === "c" ? "#campanhas/" + x.k.split("|")[1] : "#parcerias");
 
   const ondeFica = (x) => (x.etapa === "Postado" ? "postados" : x.etapa === "Ideia" && !dia(x.dia) ? "ideias" : "andamento");
-  const NOME_LISTA = { andamento: "a Agenda", ideias: "Ideias", postados: "Postados" };
+  const NOME_LISTA = { andamento: "a agenda do Instagram", ideias: "Ideias", postados: "Postados" };
   const tem = (texto, b) => !b || texto.toLowerCase().includes(b.toLowerCase());
   const passa = (x, q) => q.de !== "marcas" && (!q.de || x.quem === q.de) && (!q.formato || x.formato === q.formato) && (!q.objetivo || x.objetivo === q.objetivo)
     && tem([x.titulo, x.legenda, textoRoteiro(x.roteiro), x.obs].join(" "), q.busca);
@@ -388,7 +388,7 @@
   const linhaIdeia = (x) => `<tr data-id="${esc(x.id)}">${celTitulo(x)}
       <td>${escolha(x, "formato", FORMATOS, "Formato")}</td><td>${escolha(x, "objetivo", OBJETIVOS, "Objetivo")}</td><td>${escolha(x, "quem", QUEM, "Quem aparece")}</td>
       <td><input data-c="obs" maxlength="5000" value="${esc(x.obs || "")}" placeholder="Anotar" aria-label="Anotações: ${esc(x.titulo)}"></td>
-      ${celRef(x)}${celDia(x)}${celAcoes(x, `<button type="button" class="btn ig-vou" data-vou aria-label="Vou gravar: ${esc(x.titulo)}" title="Leva para a Agenda, na etapa Roteiro">Vou gravar</button>`)}</tr>`;
+      ${celRef(x)}${celDia(x)}${celAcoes(x, `<button type="button" class="btn ig-vou" data-vou aria-label="Vou gravar: ${esc(x.titulo)}" title="Leva para a agenda do Instagram, na etapa Roteiro">Vou gravar</button>`)}</tr>`;
   const linhaMarca = (x) => `<tr class="ig-marca"><td class="ig-t"><a ${ligaMarca(x)}><b>${esc(x.marca)}</b> ${esc(x.texto)}</a></td><td><span class="pilula tb-collab">marca</span></td><td>${x.feito ? "Postado" : esc(x.nota || "A fazer")}</td><td>${x.data ? P.dataBR(x.data) : '<span class="nota">sem dia</span>'}</td><td colspan="4"><span class="nota">muda em ${x.k[0] === "c" ? "Trabalhos" : "Parcerias"}</span></td><td class="acoes"><a class="icone" ${ligaMarca(x)} aria-label="Abrir ${esc(x.marca)}">${ic("dir")}</a></td></tr>`;
   const tabela = (cls, cols, linhas) => `<div class="tabela-caixa"><table class="planilha ig-tabela ${cls}"><thead><tr>${[...cols, ""].map((t) => `<th>${t || '<span class="sr-only">Ações</span>'}</th>`).join("")}</tr></thead><tbody>${linhas}</tbody></table></div>`;
 
@@ -617,7 +617,7 @@
       ligarFiltros(elI, fi, desenharIdeias);
       elI.querySelector(".ig-nova").addEventListener("submit", (e) => { e.preventDefault(); guardarIdeia(e.target, fi); });
       elI.addEventListener("click", (e) => {
-        if (e.target.closest("[data-vou]")) { const x = doEvento(e); if (x) mudar(x, { etapa: "Roteiro" }, "Foi para a Agenda, na etapa Roteiro"); return; }
+        if (e.target.closest("[data-vou]")) { const x = doEvento(e); if (x) mudar(x, { etapa: "Roteiro" }, "Foi para a agenda do Instagram, na etapa Roteiro"); return; }
         if (e.target.closest("[data-nova]")) return I.abrir(null, { valores: { quem: fi.de === "casal" ? "casal" : "eu" }, depois: desenhar });
         if (e.target.closest("[data-abrir]")) { const x = doEvento(e); if (x) I.abrir(x, { depois: desenhar }); }
       });

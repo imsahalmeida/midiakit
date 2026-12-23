@@ -134,7 +134,7 @@
     j.el.querySelectorAll("[data-dia]").forEach((b) => { b.onclick = () => { data.value = b.dataset.dia; erro(""); marcarDia(); }; });
     data.oninput = marcarDia;
     marcarDia();
-    q("[data-escrever]").onclick = () => P.mensagem({ marca: m, tipo: "retorno" });
+    q("[data-escrever]").onclick = () => P.mensagem({ marca: m, tipo: "followup" });
     q("[data-salvar]").onclick = () => {
       if (!data.value) return erro("Escolha o dia, ou clique em \"Sem lembrete\".");
       if (data.value < P.hoje()) return erro("Escolha um dia de hoje em diante.");
@@ -247,7 +247,7 @@
   }
 
   P.registrar("marcas", {
-    titulo: "Marcas",
+    titulo: "Contatos",
     iniciar: async (aba) => {
       el = aba;
       el.innerHTML = `
@@ -274,7 +274,7 @@
         if (e.target.closest("[data-fora]")) return;
         const tr = e.target.closest("tr[data-id]");
         const m = tr && marcas.find((x) => String(x.id) === tr.dataset.id);
-        if (m && e.target.closest("[data-mensagem]")) return P.mensagem({ marca: m, tipo: m.ultimo_contato || m.situacao !== "lead" ? "retorno" : "primeiro" });
+        if (m && e.target.closest("[data-mensagem]")) return P.mensagem({ marca: m, tipo: m.ultimo_contato || m.situacao !== "lead" ? "followup" : "abordagem" });
         if (m && e.target.closest("[data-retomar]")) return janelaRetomar(m, desenhar);
         if (m) formMarca(m);
       });

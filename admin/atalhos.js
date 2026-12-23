@@ -2,9 +2,9 @@
 (function () {
   "use strict";
   const { esc, ic } = P;
-  const CRIAR = [["campanhas/novo", "camp", "Trabalho"], ["marcas/nova", "marcas", "Marca"], ["instagram/novo", "insta", "Post"], ["roteiros/novo", "roteiro", "Roteiro"],
+  const CRIAR = [["campanhas/novo", "camp", "Trabalho"], ["marcas/nova", "contato", "Marca"], ["instagram/novo", "insta", "Post"], ["roteiros/novo", "roteiro", "Roteiro"],
     ["calendario/tarefa", "cal", "Tarefa"], ["parcerias/nova", "parceria", "Parceria"], ["financeiro/entrada", "dinheiro", "Entrada"], ["financeiro/gasto", "dinheiro", "Gasto"]];
-  const ABAS = [["inicio", "Visão geral"], ["calendario", "Planner"], ["campanhas", "Trabalhos"], ["roteiros", "Roteiros"], ["contratos", "Contratos"], ["financeiro", "Financeiro"], ["instagram", "Instagram, Agenda"], ["ideias", "Ideias"], ["marcas", "Marcas"], ["parcerias", "Parcerias"], ["portfolio", "Portfólio"], ["checklist", "Checklist"]];
+  const ABAS = [["inicio", "Visão geral"], ["calendario", "Planner"], ["campanhas", "Trabalhos"], ["roteiros", "Roteiros"], ["contratos", "Contratos"], ["financeiro", "Financeiro"], ["instagram", "Instagram, Agenda"], ["ideias", "Ideias"], ["marcas", "Contatos"], ["mensagens", "Mensagens"], ["parcerias", "Parcerias"], ["portfolio", "Portfólio"], ["checklist", "Checklist"]];
   // Vai para a aba e já abre o item. O endereço fica só com a aba, para o mesmo atalho valer de novo.
   const ir = (destino) => { history.pushState(null, "", "#" + destino.split("/")[0]); return P.irPara(destino); };
   const semAcento = (t) => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -33,17 +33,18 @@
   /* ---------- Buscar em tudo ---------- */
   async function juntar() {
     const nomes = ["marcas", "campanhas", "parcerias", "roteiros", "instagram_posts", "contratos", "calendario", "financeiro"], T = P.trabalho;
-    const r = await Promise.all(nomes.map((t) => P.ler(t))), d = Object.fromEntries(nomes.map((t, i) => [t, r[i].dados]));
+    const [msgs, ...r] = await Promise.all([P.mensagens.ler(), ...nomes.map((t) => P.ler(t))]), d = Object.fromEntries(nomes.map((t, i) => [t, r[i].dados]));
     const partes = (l) => (Array.isArray(l) ? l : []).map((p) => [p.nome, p.fala, p.aparece].join(" ")).join(" "), data = (x) => (P.dataValida(x) ? P.dataBR(x) : "");
     return [
       ["Trabalhos", d.campanhas.map((c) => [T.marca(c), [T.titulo(c) || T.entregas(c), T.etapa(c), data(c.prazo)], "campanhas/" + c.id, [c.entregas, c.nicho, c.origem, c.obs, ...T.conteudos(c).map((x) => x.titulo)]])],
-      ["Marcas", d.marcas.map((m) => [m.nome || "Sem nome", [m.instagram], "marcas/" + m.id, [m.email, m.telefone, m.obs, m.retomar_obs]])],
+      ["Contatos", d.marcas.map((m) => [m.nome || "Sem nome", [m.instagram], "marcas/" + m.id, [m.email, m.telefone, m.obs, m.retomar_obs]])],
       ["Roteiros", d.roteiros.map((x) => [x.titulo || "Roteiro", [x.marca], "roteiros/" + x.id, [partes(x.partes)]])],
       ["Instagram", d.instagram_posts.map((x) => [x.titulo, [x.formato, x.etapa, data(x.dia)], (x.etapa === "Ideia" && !x.dia ? "ideias/" : "instagram/") + x.id, [x.legenda, x.obs, partes(x.roteiro)]])],
       ["Contratos", d.contratos.map((x) => [x.marca || "Contrato", [data(x.criado_em)], "contratos/" + x.id, []])],
       ["Parcerias", d.parcerias.map((p) => [p.marca, [p.cupom], "parcerias/" + p.id, [p.ganho, p.entregas, p.obs]])],
       ["Tarefas", d.calendario.map((x) => [x.titulo || "Sem título", [x.marca, data(x.data)], "calendario/tarefa-" + x.id, []])],
       ["Financeiro", d.financeiro.map((x) => [x.descricao, [P.moeda(x.valor), data(x.data)], "financeiro/" + x.id, [x.categoria, x.obs]])],
+      ["Mensagens", msgs.map((x) => [x.nome, [P.mensagens.momento(x.momento)], "mensagens/" + x.id, [x.texto]])],
       ["Abas", ABAS.map(([k, r]) => [r, [], k, []])]
     ].map(([nome, l]) => [nome, l.map(([titulo, sub, destino, resto]) => { sub = sub.filter(Boolean).join(" · "); return { titulo, sub, destino, t: semAcento(titulo), tudo: semAcento([titulo, sub, ...resto].join(" ")) }; })]);
   }
@@ -60,7 +61,7 @@
     const pintar = () => {
       if (!grupos) return;
       const palavras = semAcento(campo.value).split(/\s+/).filter(Boolean);
-      if (!palavras.length) { lista.innerHTML = '<p class="nota">Procura em trabalhos, marcas, roteiros, posts, ideias, contratos, parcerias, tarefas e financeiro.</p>'; return; }
+      if (!palavras.length) { lista.innerHTML = '<p class="nota">Procura em trabalhos, marcas, roteiros, posts, ideias, contratos, parcerias, mensagens, tarefas e financeiro.</p>'; return; }
       // Primeiro o que tem exatamente o que você escreveu no nome
       const frase = palavras.join(" "), pontos = (x) => (x.t === frase ? 4 : x.t.startsWith(frase) ? 3 : x.t.includes(frase) ? 2 : palavras.every((p) => x.t.includes(p)) ? 1 : 0);
       const achou = grupos.map(([nome, l]) => [nome, l.filter((x) => palavras.every((p) => x.tudo.includes(p))).sort((a, b) => pontos(b) - pontos(a))]).filter((g) => g[1].length);
