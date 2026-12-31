@@ -21,8 +21,8 @@ const aviso = {
   frases: ["conteúdos de fim de ano para a sua marca", "peça o seu orçamento personalizado"],
   link: "https://wa.me/5511978855896?text=Oi%20Sarah!%20Quero%20um%20or%C3%A7amento%20para%20conte%C3%BAdos%20de%20fim%20de%20ano"
 };
-/* NATAL: muda "ate" para escolher até quando os enfeites ficam no ar (ou ativo: false para desligar já). */
-const natal = { ativo: true, ate: "2027-01-06" };
+/* NATAL: desligado em 31/12/2026. Para voltar no próximo Natal: ativo: true e a nova data em "ate" (e a data do "aviso" acima). */
+const natal = { ativo: false, ate: "2027-01-06" };
 // Já abre com a barra e os enfeites certos, sem piscar a versão antiga
 if (natal.ativo && new Date() <= new Date(natal.ate + "T23:59:59")) document.documentElement.classList.add("natal");
 if (!aviso.ativa || new Date() > new Date(aviso.data + "T23:59:59")) document.documentElement.classList.add("sem-aviso");
