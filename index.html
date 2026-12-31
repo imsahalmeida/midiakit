@@ -780,11 +780,12 @@ section,.rodape{isolation:isolate}
 @media (max-width:760px){.capa.plastico::before{-webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 520px),transparent calc(100% - 380px));mask-image:linear-gradient(to bottom,#000 calc(100% - 520px),transparent calc(100% - 380px))}}
 
 /* Digital da Sarah atrás das fotos do sobre mim */
-/* Digital bem grande atrás da foto: ocupa o laranja e some aos poucos antes do texto */
-.digital::before{inset:auto;left:50%;top:50%;width:230%;aspect-ratio:2/3;translate:-50% -50%;border-radius:0;pointer-events:none;background:url("imagens/digital-grande.webp") center/100% 100% no-repeat;-webkit-mask-image:linear-gradient(90deg,#000 70%,transparent 84%);mask-image:linear-gradient(90deg,#000 70%,transparent 84%)}
+/* Digital inteira atrás da foto: grande, mas com o contorno todo aparecendo */
+.digital::before{inset:auto;left:50%;top:50%;width:138%;aspect-ratio:.75;translate:-50% -50%;border-radius:0;pointer-events:none;background:url("imagens/digital-grande.webp") center/100% 100% no-repeat}
+@media (min-width:901px) and (max-width:1250px){.digital{max-width:340px}.digital::before{width:134%;aspect-ratio:.7}}
 #sobre .sobre-grid{clip-path:inset(calc(-1 * clamp(68px,9vw,108px)) -100vw calc(-26px - clamp(56px,7vw,80px)))}
 #sobre .marcas{z-index:3}
-@media (max-width:900px){.digital::before{width:190%;-webkit-mask-image:linear-gradient(#000 66%,transparent 74%);mask-image:linear-gradient(#000 66%,transparent 74%)}}
+@media (max-width:900px){#sobre .digital{max-width:min(70vw,340px);margin:clamp(24px,6.5vw,52px) auto 56px}.digital::before{width:130%;aspect-ratio:.74}}
 
 /* Rede de cada métrica */
 .kpi .rede{display:inline-block;font-family:var(--texto);font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--vinho);background:var(--laranja-claro);border-radius:999px;padding:.3em .8em;margin-bottom:8px}
