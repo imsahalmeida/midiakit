@@ -7,7 +7,8 @@
   const EXPLICA = { influ: "Produto em troca de conteúdo, sem comissão", afiliada: "Só comissão pelo link ou cupom", ambas: "Produto em troca de conteúdo, mais comissão pelo link ou cupom" };
   const SITUACOES = [["ativa", "Ativa"], ["pausada", "Pausada"], ["encerrada", "Encerrada"]];
   const nomeDe = (lista, v) => (lista.find((x) => x[0] === v) || lista[0])[1];
-  let el, parcerias = [], meses = [], marcas = [], mes = P.hoje().slice(0, 7), formato = "", ver = "atuais";
+  let el, parcerias = [], meses = [], marcas = [], mes = P.hoje().slice(0, 7), formato = "", ver = "atuais", visual = "colunas";
+  try { if (localStorage.getItem("parceriasVisual") === "grade") visual = "grade"; } catch (e) {}
 
   const dia = (t) => (P.dataValida(t) ? String(t).slice(0, 10) : "");
   const nomeMes = (m) => { const t = new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeric", timeZone: "UTC" }).format(P.isoParaData(m + "-01")); return t[0].toUpperCase() + t.slice(1); };
@@ -98,6 +99,17 @@
     </article>`;
   }
 
+  const emColunas = (l) => [FORMATOS[0], FORMATOS[2], FORMATOS[1]].map(([v, r]) => {
+    const itens = l.filter((p) => p.formato === v);
+    return `<section class="pc-coluna" data-coluna="${v}"><header><h2>${r}</h2><span class="nota">${itens.length}</span><p class="nota">${EXPLICA[v]}</p></header>${itens.length ? `<div class="tb-rolar" aria-label="${r}">${itens.map(cartao).join("")}</div>` : '<p class="vazio">Nenhuma marca aqui.</p>'}</section>`;
+  }).join("");
+
+  // Grade sem buracos: cada cartão ocupa só a própria altura, e o de baixo sobe para encaixar
+  function encaixar() {
+    const l = el.querySelectorAll(".pc-grade > .pc-cartao");
+    l.forEach((c) => { const alto = c.getBoundingClientRect().height; if (alto) c.style.gridRowEnd = "span " + Math.ceil(alto + 14); });
+  }
+
   function desenhar() {
     if (!el) return;
     resumo();
@@ -105,11 +117,17 @@
     el.querySelector("#pc-hoje").hidden = mes === P.hoje().slice(0, 7);
     el.querySelectorAll("[data-ver]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.ver === ver));
     el.querySelectorAll("[data-formato]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.formato === formato));
-    const l = parcerias.filter((p) => (ver === "encerradas") === (p.situacao === "encerrada") && (!formato || p.formato === formato || p.formato === "ambas"))
+    const l = parcerias.filter((p) => (ver === "encerradas") === (p.situacao === "encerrada") && (visual === "colunas" || !formato || p.formato === formato || p.formato === "ambas"))
       // Primeiro quem tem pendência; pausadas no fim
       .sort((a, b) => (a.situacao === "pausada") - (b.situacao === "pausada") || !!faltam(meses, b, mes) - !!faltam(meses, a, mes) || a.marca.localeCompare(b.marca, "pt-BR"));
-    el.querySelector("#pc-lista").innerHTML = l.length ? l.map(cartao).join("") :
+    const area = el.querySelector("#pc-lista"), colunas = visual === "colunas" && l.length > 0, alturas = P.rolagemDasColunas(area);
+    el.querySelectorAll("[data-visual]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.visual === visual));
+    // Nas colunas cada tipo já tem a sua, então o filtro de tipo não faz falta
+    el.querySelector("#pc-tipos").hidden = visual === "colunas";
+    area.className = colunas ? "pc-colunas" : "pc-grade";
+    area.innerHTML = l.length ? (colunas ? emColunas(l) : l.map(cartao).join("")) :
       `<div class="bloco pc-vazio"><p class="vazio">${parcerias.length ? "Nenhuma parceria com esse filtro." : "Nenhuma parceria ainda. Clique em \"Nova parceria\" para cadastrar a primeira marca."}</p></div>`;
+    if (colunas) P.limitarColunas(area, alturas); else encaixar();
   }
 
   /* ---------- Gravar o mês ----------
@@ -132,6 +150,8 @@
     resumo();
     const velho = el.querySelector(`[data-id="${CSS.escape(String(p.id))}"]`);
     if (velho) velho.outerHTML = cartao(p);
+    const area = el.querySelector("#pc-lista");
+    if (visual === "grade") encaixar(); else P.limitarColunas(area, P.rolagemDasColunas(area));
   }
 
   /* ---------- Uma entrega: dia, cupom e link à mão. O Planner abre a mesma janela. ---------- */
@@ -231,7 +251,8 @@
         <div class="faixa" id="pc-faixa"></div>
         <div class="bloco-topo">
           <div class="pc-navega"><button type="button" class="icone" data-mes="-1" aria-label="Mês anterior">${ic("esq")}</button><b id="pc-mes"></b><button type="button" class="icone" data-mes="1" aria-label="Próximo mês">${ic("dir")}</button><button type="button" class="btn" id="pc-hoje">Este mês</button></div>
-          <div class="segmento" role="group" aria-label="Tipo de parceria"><button type="button" data-formato="">Todas</button><button type="button" data-formato="influ">Influ</button><button type="button" data-formato="afiliada">Afiliada</button></div>
+          <div class="segmento" role="group" aria-label="Jeito de ver"><button type="button" data-visual="colunas">Colunas</button><button type="button" data-visual="grade">Grade</button></div>
+          <div class="segmento" role="group" aria-label="Tipo de parceria" id="pc-tipos"><button type="button" data-formato="">Todas</button><button type="button" data-formato="influ">Influ</button><button type="button" data-formato="afiliada">Afiliada</button></div>
           <div class="segmento" role="group" aria-label="Mostrar"><button type="button" data-ver="atuais">Atuais</button><button type="button" data-ver="encerradas">Encerradas</button></div>
           <span style="flex:1"></span>
           <button type="button" class="btn principal" id="pc-novo">${ic("mais")}Nova parceria</button>
@@ -241,6 +262,10 @@
       el.querySelector("#pc-hoje").onclick = () => { mes = P.hoje().slice(0, 7); desenhar(); };
       el.querySelectorAll("[data-formato]").forEach((b) => { b.onclick = () => { formato = b.dataset.formato; desenhar(); }; });
       el.querySelectorAll("[data-ver]").forEach((b) => { b.onclick = () => { ver = b.dataset.ver; desenhar(); }; });
+      el.querySelectorAll("[data-visual]").forEach((b) => { b.onclick = () => { visual = b.dataset.visual; try { localStorage.setItem("parceriasVisual", visual); } catch (e) {} desenhar(); }; });
+      // A janela mudou de tamanho ou as letras chegaram: encaixa de novo
+      new ResizeObserver(() => { if (visual === "grade") encaixar(); }).observe(el.querySelector("#pc-lista"));
+      if (document.fonts) document.fonts.ready.then(() => { if (visual === "grade") encaixar(); });
       el.querySelector("#pc-novo").onclick = () => formParceria(null);
       const lista = el.querySelector("#pc-lista");
       const doEvento = (e) => { const c = e.target.closest("[data-id]"); return c && parcerias.find((x) => String(x.id) === c.dataset.id); };

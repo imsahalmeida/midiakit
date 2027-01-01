@@ -173,7 +173,7 @@ window.P = (function () {
   // Colunas: no máximo 3 cartões à vista. O resto fica na barra de rolar, e ela não volta ao topo quando a tela redesenha.
   P.rolagemDasColunas = (area) => { const r = {}; area.querySelectorAll("[data-coluna]").forEach((c) => { const x = c.querySelector(".tb-rolar"); if (x) r[c.dataset.coluna] = x.scrollTop; }); return r; };
   P.limitarColunas = (area, antes = {}) => area.querySelectorAll("[data-coluna]").forEach((c) => {
-    const x = c.querySelector(".tb-rolar"), l = x ? x.querySelectorAll(".tb-cartao") : [];
+    const x = c.querySelector(".tb-rolar"), l = x ? x.querySelectorAll(".tb-cartao, .pc-cartao") : [];
     if (l.length <= 3) return;
     x.classList.add("cheia");
     x.tabIndex = 0;
