@@ -111,7 +111,7 @@
         });
       });
       const prazo = dia(c.prazo);
-      if (prazo) por({ k: "z|" + c.id, tipo: "prazo", marca, texto: "Prazo do trabalho", data: prazo, feito: et === "Entregue", abrir: () => P.editarCampanha(c, carregar) });
+      if (prazo) por({ k: "z|" + c.id, tipo: "prazo", marca, texto: T.presenca(c) ? [T.categoria(c), (c.presenca || {}).chegada && "chegar às " + c.presenca.chegada, (c.presenca || {}).local].filter(Boolean).join(" · ") : "Prazo do trabalho", data: prazo, feito: et === "Entregue", abrir: () => P.editarCampanha(c, carregar) });
     });
 
     // Posts da aba Instagram. Sem dia, só aparece o que já está pronto: as ideias ficam lá.

@@ -73,6 +73,7 @@
       <div><small>Para renovar</small><strong>${acabando}</strong><em>acabam em até 30 dias</em></div>`;
   }
 
+  const pct = (p) => (P.num(p.comissao_pct) > 0 ? P.num(p.comissao_pct).toLocaleString("pt-BR", { maximumFractionDigits: 2 }) + "%" : "");
   function cartao(p) {
     const r = registroDe(meses, p, mes), feitos = r.feitos || [], lista = entregasDe(p), vale = valeNoMes(p, mes);
     const prontas = lista.filter((x) => feitos.includes(x.chave)).length;
@@ -81,6 +82,7 @@
       <div class="pc-topo"><h2>${esc(p.marca)}</h2>${p.exemplo ? '<span class="tag-exemplo">exemplo</span>' : ""}<button type="button" class="icone" data-editar aria-label="Editar ${esc(p.marca)}" title="Editar">${ic("lapis")}</button></div>
       <div class="pc-etiquetas"><span class="pilula ${p.formato === "afiliada" ? "t-conteudo" : "t-publicidade"}">${nomeDe(FORMATOS, p.formato)}</span>${p.situacao !== "ativa" ? `<span class="pilula">${nomeDe(SITUACOES, p.situacao)}</span>` : ""}${avisoFim(p)}</div>
       <p class="pc-explica">${EXPLICA[p.formato] || ""}</p>
+      ${p.formato === "influ" ? "" : pct(p) ? `<p class="pc-pct"><strong>${pct(p)}</strong> de comissão</p>` : p.situacao === "encerrada" ? "" : '<p class="pc-pct"><button type="button" class="tb-dica" data-editar>colocar a porcentagem da comissão</button></p>'}
       ${p.ganho ? `<p class="pc-ganho"><small>Eu ganho</small>${esc(p.ganho)}</p>` : ""}
       ${p.cupom || link ? `<div class="pc-links">${p.cupom ? `<button type="button" class="btn" data-copiar="${esc(p.cupom)}" title="Copiar cupom">${ic("copiar")}<b>${esc(p.cupom)}</b></button>` : ""}${link ? `<button type="button" class="btn" data-copiar="${esc(link)}">${ic("copiar")}Copiar link</button>` : ""}</div>` : ""}
       ${p.situacao === "encerrada" ? "" : !vale ? '<p class="nota">Fora do período desta parceria neste mês.</p>' : `
@@ -154,10 +156,11 @@
   function formParceria(p) {
     const j = P.formulario({
       titulo: p ? "Editar parceria" : "Nova parceria",
-      valores: p ? { ...p, inicio: dia(p.inicio), ate: dia(p.ate) } : { formato: formato || "influ", situacao: "ativa" },
+      valores: p ? { ...p, comissao_pct: P.num(p.comissao_pct) || "", inicio: dia(p.inicio), ate: dia(p.ate) } : { formato: formato || "influ", situacao: "ativa" },
       campos: [
         { nome: "marca", rotulo: "Marca", obrigatorio: true, sugestoes: [...new Set(marcas.map((m) => m.nome).filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt-BR")) },
         { nome: "formato", rotulo: "Como você atua", tipo: "lista", opcoes: FORMATOS },
+        { nome: "comissao_pct", rotulo: "Minha comissão (%)", tipo: "dinheiro", dica: "Ex.: 10", inteiro: true },
         { nome: "ganho", rotulo: "O que eu ganho", inteiro: true, dica: "Ex.: 10% por venda + produtos todo mês" },
         { nome: "cupom", rotulo: "Meu cupom" },
         { nome: "link", rotulo: "Meu link", tipo: "link", dica: "https://" },
@@ -173,6 +176,10 @@
           d.link = "https://" + d.link;
         }
         if (d.inicio && d.ate && d.ate < d.inicio) return "A data \"Vale até\" está antes do começo.";
+        if (d.comissao_pct > 100) return "A comissão vai de 0 a 100%.";
+        // Permuta não tem comissão. E sem a coluna no banco, o resto continua salvando.
+        if (d.formato === "influ") d.comissao_pct = 0;
+        if (!d.comissao_pct && !(p && "comissao_pct" in p)) delete d.comissao_pct;
         d.dias = [...j.el.querySelectorAll("#pc-dias [aria-pressed=true]")].map((b) => Number(b.dataset.d));
         const r = p ? await P.atualizar("parcerias", p.id, d) : await P.inserir("parcerias", d);
         if (r.erro) return r.erro;
@@ -206,6 +213,7 @@
       const f = campo("formato").value;
       j.el.querySelector("#pc-tipo").textContent = EXPLICA[f];
       campo("ganho").placeholder = { influ: "Ex.: produtos todo mês", afiliada: "Ex.: 10% por venda", ambas: "Ex.: produtos todo mês + 10% por venda" }[f];
+      campo("comissao_pct").closest("div").hidden = f === "influ";
       campo("link").closest("div").hidden = f === "influ" && !campo("link").value.trim();
       campo("entregas").closest("div").hidden = f === "afiliada" && !campo("entregas").value.trim();
     };

@@ -41,12 +41,16 @@ alter table public.campanhas add column if not exists repete_ate text;
 alter table public.campanhas add column if not exists collab boolean not null default false;
 -- Cada vídeo, foto ou story do trabalho, com status e data. Os nomes e as quantidades vêm do trabalho.
 alter table public.campanhas add column if not exists conteudos jsonb not null default '[]'::jsonb;
+-- Figuração e modelo: tipo, hora de chegar, horas, diárias, local e uso da imagem.
+alter table public.campanhas add column if not exists presenca jsonb not null default '{}'::jsonb;
+alter table public.campanhas drop constraint if exists campanhas_presenca_check;
+alter table public.campanhas add constraint campanhas_presenca_check check (jsonb_typeof(presenca) = 'object' and length(presenca::text) <= 3000);
 -- Garante um trabalho só por mês, mesmo com o painel aberto em dois lugares.
 create unique index if not exists campanhas_serie_unica on public.campanhas (serie_id, serie_mes);
 
 alter table public.campanhas drop constraint if exists campanhas_trabalho_check;
 alter table public.campanhas add constraint campanhas_trabalho_check check (
-  (categoria is null or categoria in ('UGC', 'Influ'))
+  (categoria is null or categoria in ('UGC', 'Influ', 'Figuração', 'Modelo'))
   and (etapa is null or etapa in (
     'Negociação', 'Fechado', 'Aguardando produto', 'Roteiro', 'Aprovação do roteiro',
     'Gravação', 'Edição', 'Enviar', 'Aprovação final', 'Entregue', 'Cancelado'))
@@ -97,6 +101,10 @@ alter table public.parcerias_meses drop constraint if exists parcerias_meses_dat
 alter table public.parcerias_meses add constraint parcerias_meses_datas_check check (jsonb_typeof(datas) = 'object');
 alter table public.parcerias drop constraint if exists parcerias_dias_check;
 alter table public.parcerias add constraint parcerias_dias_check check (jsonb_typeof(dias) = 'array');
+-- A porcentagem da comissão de cada parceria.
+alter table public.parcerias add column if not exists comissao_pct numeric(5, 2) not null default 0;
+alter table public.parcerias drop constraint if exists parcerias_comissao_pct_check;
+alter table public.parcerias add constraint parcerias_comissao_pct_check check (comissao_pct between 0 and 100);
 
 
 -- Suas escolhas do painel, como a meta de marcas. É uma linha só.

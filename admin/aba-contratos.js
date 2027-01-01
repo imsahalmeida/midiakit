@@ -316,7 +316,7 @@
   // Fechou de novo com a mesma marca: só entram os trabalhos abertos que ainda não têm contrato.
   // No trabalho que se repete, um contrato vale para todos os meses
   const temContrato = (t) => contratos.some((x) => x.trabalho_id && (x.trabalho_id === t.id || (t.serie_id && trabalhos.some((y) => y.id === x.trabalho_id && y.serie_id === t.serie_id))));
-  const trabalhosDaMarca = (c) => c.marca ? trabalhos.filter((t) => igual(P.trabalho.marca(t), c.marca) && !["Cancelado", "Entregue"].includes(P.trabalho.etapa(t)) && !temContrato(t))
+  const trabalhosDaMarca = (c) => c.marca ? trabalhos.filter((t) => igual(P.trabalho.marca(t), c.marca) && !["Cancelado", "Entregue"].includes(P.trabalho.etapa(t)) && !P.trabalho.presenca(t) && !temContrato(t))
     // Os meses do mesmo trabalho contam como um: fica o mais recente
     .filter((t, i, l) => !t.serie_id || !l.some((y) => y.serie_id === t.serie_id && y.serie_mes > t.serie_mes)) : [];
   function puxarFechado(c) {

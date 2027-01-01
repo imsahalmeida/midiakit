@@ -5,12 +5,12 @@
   "use strict";
   const { esc, ic } = P;
   // Cada categoria tem sempre a mesma cor: [nome, classe]
-  const CATS = [["UGC", "ugc"], ["Influ", "influ"], ["Parcerias", "parc"], ["Modelo", "modelo"], ["Outros", "outros"]];
-  const DE_ENTRADA = ["Outros", "Modelo", "UGC", "Influ"], DE_GASTO = ["Equipamento", "Produção", "Transporte", "Assinaturas", "Impostos", "Outros"];
+  const CATS = [["UGC", "ugc"], ["Influ", "influ"], ["Figuração", "figura"], ["Parcerias", "parc"], ["Modelo", "modelo"], ["Outros", "outros"]];
+  const DE_ENTRADA = ["Outros", "Modelo", "Figuração", "UGC", "Influ"], DE_GASTO = ["Equipamento", "Produção", "Transporte", "Assinaturas", "Impostos", "Outros"];
   const VERES = [["recebido", "Recebido"], ["receber", "A receber"], ["gastos", "Gastos"]];
   const JEITOS = [["cat", "Categoria"], ["marca", "Marca"], ["origem", "Origem"]];
   const dia = (t) => (P.dataValida(t) ? String(t).slice(0, 10) : "");
-  const classe = (cat) => (CATS.find((c) => c[0] === cat) || CATS[4])[1];
+  const classe = (cat) => (CATS.find((c) => c[0] === cat) || CATS[CATS.length - 1])[1];
   const formato = (op) => { const f = new Intl.DateTimeFormat("pt-BR", { ...op, timeZone: "UTC" }); return (m) => f.format(P.isoParaData(m + "-01")); };
   const nomeMes = formato({ month: "long" }), mesCurto = (m) => formato({ month: "short" })(m).replace(".", "");
   const curto = new Intl.NumberFormat("pt-BR", { notation: "compact", maximumFractionDigits: 1 });

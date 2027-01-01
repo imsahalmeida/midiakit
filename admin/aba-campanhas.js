@@ -11,7 +11,11 @@
     "Roteiro": "Escrevendo", "Aprovação do roteiro": "Com a marca", "Gravação": "Gravar vídeos e fotos", "Edição": "Editar o material",
     "Enviar": "Pronto, falta mandar", "Aprovação final": "Enviado, a marca está vendo", "Entregue": "Aprovado, falta receber"
   };
-  const CATEGORIAS = [["", "Todos"], ["UGC", "UGC"], ["Influ", "Influ"]];
+  // Figuração e modelo: você vai até lá. As etapas são menos, e com outro nome.
+  const PRESENCA = ["Figuração", "Modelo"], NOME_PRESENCA = { "Negociação": "Teste ou negociação", Fechado: "Confirmado", Entregue: "Feito" };
+  const etapasDe = (presenca, atual) => ETAPAS.filter((x) => !presenca || NOME_PRESENCA[x] || x === "Cancelado" || x === atual);
+  const nomeEtapa = (presenca, x) => (presenca && NOME_PRESENCA[x]) || x;
+  const CATEGORIAS = [["", "Todos"], ["UGC", "UGC"], ["Influ", "Influ"], ["Figuração", "Figuração"], ["Modelo", "Modelo"]];
   const VISUAIS = [["lista", "Lista"], ["grade", "Grade"], ["colunas", "Colunas"]];
   let listas = { plataformas: [], agencias: [] };
   let el, trabalhos = [], marcas = [], parcerias = [], meses = [], roteiros = [], contratos = [];
@@ -26,9 +30,15 @@
     marca: (c) => c.cliente || c.campanha || "Sem nome",
     titulo: (c) => (c.cliente && c.campanha && c.campanha !== c.cliente ? c.campanha : ""),
     categoria: (c) => c.categoria || (c.tipo === "Publicidade" ? "Influ" : "UGC"),
+    // Sem pacote, roteiro nem contrato de conteúdo
+    presenca: (c) => PRESENCA.includes(T.categoria(c)),
     etapa: (c) => c.etapa || (c.ativa === false ? "Entregue" : ETAPA_ANTIGA[c.status] || c.status || "Fechado"),
     // "2 vídeos, 3 fotos". Para influ o vídeo é Reels.
     entregas: (c) => {
+      if (T.presenca(c)) {
+        const x = c.presenca || {}, h = P.num(x.horas), n = P.num(x.diarias);
+        return [x.tipo, n > 1 && P.plural(n, "diária", "diárias"), h && `${h.toLocaleString("pt-BR")} ${h === 1 ? "hora" : "horas"}${n > 1 ? " por dia" : ""}`, x.local].filter(Boolean).join(", ");
+      }
       const v = P.num(c.qtd), f = P.num(c.qtd_fotos), s = P.num(c.qtd_stories);
       return [v && (T.categoria(c) === "Influ" ? `${v} Reels` : P.plural(v, "vídeo", "vídeos")), f && P.plural(f, "foto", "fotos"),
         s && P.plural(s, "combo de stories", "combos de stories")].filter(Boolean).join(", ");
@@ -314,17 +324,17 @@
     }
     if (T.encerrado(c)) {
       const d = diaDe(c.pago_em) || diaDe(c.entregue_em) || diaDe(c.prazo);
-      return d ? `<span class="nota">${diaDe(c.pago_em) && !c.permuta ? "pago" : diaDe(c.entregue_em) ? "entregue" : "prazo"}</span> ${P.dataBR(d)}` : "";
+      return d ? `<span class="nota">${diaDe(c.pago_em) && !c.permuta ? "pago" : diaDe(c.entregue_em) ? (T.presenca(c) ? "feito" : "entregue") : T.presenca(c) ? "dia" : "prazo"}</span> ${P.dataBR(d)}` : "";
     }
     const d = diaDe(c.prazo);
     if (!d) return "";
     const n = P.diasEntre(hoje, d);
     const a = n < 0 ? `<span class="alerta vermelho">${P.plural(-n, "dia", "dias")} de atraso</span>` : n === 0 ? '<span class="alerta amarelo">hoje</span>' : n <= 3 ? `<span class="alerta amarelo">em ${P.plural(n, "dia", "dias")}</span>` : "";
-    return `<span class="nota">entrega</span> ${P.dataCurta(d)}${a}`;
+    return `<span class="nota">${T.presenca(c) ? "dia" : "entrega"}</span> ${P.dataCurta(d)}${a}`;
   }
 
   /* ---------- Pedaços que se repetem na lista, na grade e nas colunas ---------- */
-  const pilulaCat = (c) => `<span class="pilula ${T.categoria(c) === "Influ" ? "t-publicidade" : "t-conteudo"}">${T.categoria(c)}</span>`;
+  const pilulaCat = (c) => `<span class="pilula ${{ Influ: "t-publicidade", "Figuração": "t-figuracao", Modelo: "t-modelo" }[T.categoria(c)] || "t-conteudo"}">${T.categoria(c)}</span>`;
   // "2 de 6", quando o contrato tem mês para acabar
   const entreMeses = (a, b) => (Number(b.slice(0, 4)) - Number(a.slice(0, 4))) * 12 + Number(b.slice(5, 7)) - Number(a.slice(5, 7)) + 1;
   const conta = (c) => {
@@ -338,7 +348,7 @@
   const pilulaMes = (c) => c.serie_mes && (repete(c) || serieDe(c).length > 1) ? `<span class="pilula tb-mes" title="${repete(c) ? "Repete todo mês" : "Parou de repetir"}">${repete(c) ? "Todo mês: " : ""}${esc(nomeMes(c.serie_mes))}${conta(c)}</span>` : "";
   const escolhaEtapa = (c) => {
     const et = T.etapa(c);
-    return `<select class="tb-etapa e-${ETAPAS.indexOf(et)}" data-etapa aria-label="Etapa de ${esc(T.marca(c))}">${ETAPAS.map((x) => `<option ${x === et ? "selected" : ""}>${x}</option>`).join("")}</select>`;
+    return `<select class="tb-etapa e-${ETAPAS.indexOf(et)}" data-etapa aria-label="Etapa de ${esc(T.marca(c))}">${etapasDe(T.presenca(c), et).map((x) => `<option value="${x}" ${x === et ? "selected" : ""}>${nomeEtapa(T.presenca(c), x)}</option>`).join("")}</select>`;
   };
   const valorDe = (c) => c.permuta ? '<span class="pilula">Permuta</span>' : `<b>${P.moeda(c.valor)}</b>${T.pago(c) ? ' <span class="pilula pago">Pago</span>' : ""}`;
   const botaoRecebi = (c) => T.faltaReceber(c) ? `<button type="button" class="btn tb-acao" data-recebi>${ic("check")}Recebi</button>` : "";
@@ -350,13 +360,13 @@
       const proxima = n < 5 && n > 0 && r.estado === "aprovado" ? "Gravação" : n < 4 && n > 0 && (r.estado === "enviado" || r.estado === "visto") ? "Aprovação do roteiro" : "";
       return `<div class="tb-roteiro"><a href="#roteiros/${esc(r.id)}" title="Abrir o roteiro">${ic("roteiro")}Roteiro</a>${r.pilula}${proxima ? `<button type="button" class="tb-dica" data-ir="${proxima}">Passar para ${proxima}</button>` : ""}</div>`;
     }
-    if (n < 1 || n > 4) return "";
+    if (n < 1 || n > 4 || T.presenca(c)) return "";
     return `<div class="tb-roteiro">${roteirosSoltos(T.marca(c)).length ? `<button type="button" class="tb-dica" data-ligar>${ic("link")}Ligar ao roteiro que já existe</button>` : `<button type="button" class="tb-dica" data-escrever>${ic("roteiro")}Escrever roteiro</button>`}</div>`;
   }
 
   const usoHtml = (c) => {
     const u = T.uso(c), cobrar = T.faltaReceber(c) ? `<div class="tb-roteiro"><button type="button" class="tb-dica" data-cobrar>${ic("mensagem")}Escrever cobrança</button></div>` : "";
-    return cobrar + (u ? `<div class="tb-roteiro"><button type="button" class="tb-dica ${u.avisa ? "us-avisa" : ""}" data-uso title="Renovar ou encerrar">${ic("relogio")}Uso em anúncios ${u.texto}</button></div>` : "");
+    return cobrar + (u ? `<div class="tb-roteiro"><button type="button" class="tb-dica ${u.avisa ? "us-avisa" : ""}" data-uso title="Renovar ou encerrar">${ic("relogio")}${T.presenca(c) ? "Uso da imagem" : "Uso em anúncios"} ${u.texto}</button></div>` : "");
   };
 
   /* ---------- Janela do uso em anúncios: renovou, não renovou ou manda mensagem ---------- */
@@ -402,7 +412,7 @@
   function contratoHtml(c) {
     const k = contratoDe(c);
     if (k) return `<div class="tb-roteiro"><a href="#contratos/${esc(k.id)}" title="Abrir o contrato">${ic("contrato")}Contrato</a>${P.pilulaContrato(k.status)}</div>`;
-    return ETAPAS.indexOf(T.etapa(c)) < 3 ? `<div class="tb-roteiro"><button type="button" class="tb-dica" data-contrato>${ic("contrato")}Gerar contrato</button></div>` : "";
+    return ETAPAS.indexOf(T.etapa(c)) < 3 && !T.presenca(c) ? `<div class="tb-roteiro"><button type="button" class="tb-dica" data-contrato>${ic("contrato")}Gerar contrato</button></div>` : "";
   }
 
   // Quantos conteúdos já saíram e qual é o próximo
@@ -501,6 +511,8 @@
     resumo();
     const marcar = (nome, valor) => el.querySelectorAll(`[data-${nome}]`).forEach((b) => b.setAttribute("aria-pressed", b.dataset[nome] === valor));
     marcar("ver", ver); marcar("cat", categoria); marcar("visual", visual);
+    // Figuração e Modelo só viram botão quando existe algum
+    el.querySelectorAll("[data-cat]").forEach((b) => { b.hidden = ["Figuração", "Modelo"].includes(b.dataset.cat) && b.dataset.cat !== categoria && !trabalhos.some((c) => T.categoria(c) === b.dataset.cat); });
     desenharFiltros();
 
     const novas = semTrabalho();
@@ -532,7 +544,7 @@
   };
 
   function passar(c, etapa) {
-    const recado = etapa === "Entregue" ? (c.permuta || T.pago(c) ? "Entregue. Foi para o Histórico." : "Entregue. Agora falta receber.") : etapa === "Cancelado" ? "Cancelado. Foi para o Histórico." : `Agora em: ${etapa}`;
+    const recado = etapa === "Entregue" ? (c.permuta || T.pago(c) ? `${nomeEtapa(T.presenca(c), etapa)}. Foi para o Histórico.` : `${nomeEtapa(T.presenca(c), etapa)}. Agora falta receber.`) : etapa === "Cancelado" ? "Cancelado. Foi para o Histórico." : `Agora em: ${nomeEtapa(T.presenca(c), etapa)}`;
     return mudar(c, datasDaEtapa(c, etapa), recado);
   }
 
@@ -553,13 +565,13 @@
     const j = P.formulario({
       titulo: c ? "Editar trabalho" : "Novo trabalho",
       valores: c ? {
-        ...c, marca: T.marca(c), titulo: T.titulo(c), categoria: T.categoria(c), etapa: T.etapa(c), roteiro: ligado ? ligado.id : "", repete: repete(c), repete_dia: (serieDe(c)[0] || c).repete_dia || "",
+        ...c, ...Object.fromEntries(Object.entries(c.presenca || {}).map(([k, v]) => ["pr_" + k, v || ""])), marca: T.marca(c), titulo: T.titulo(c), categoria: T.categoria(c), etapa: T.etapa(c), roteiro: ligado ? ligado.id : "", repete: repete(c), repete_dia: (serieDe(c)[0] || c).repete_dia || "",
         qtd: P.num(c.qtd) || "", qtd_fotos: P.num(c.qtd_fotos) || "", qtd_stories: P.num(c.qtd_stories) || "",
         uso_dias: P.num(c.uso_dias) || "", uso_ate: diaDe(c.uso_ate), prazo: diaDe(c.prazo), pagamento_previsto: diaDe(c.pagamento_previsto), recebido: T.pago(c), pago_em: diaDe(c.pago_em), valor: P.num(c.valor) || ""
       } : { categoria: categoria || "UGC", etapa: "Fechado", ...inicial },
       campos: [
         { nome: "marca", rotulo: "Marca", obrigatorio: true, sugestoes: [...new Set(nomes)].sort((a, b) => a.localeCompare(b, "pt-BR")) },
-        { nome: "categoria", rotulo: "Categoria", tipo: "lista", opcoes: [["UGC", "UGC"], ["Influ", "Influ"]] },
+        { nome: "categoria", rotulo: "Categoria", tipo: "lista", opcoes: CATEGORIAS.slice(1) },
         { nome: "nicho", rotulo: "Nicho", sugestoes: nichos, dica: "Escolha ou escreva" },
         { nome: "origem", rotulo: "De onde veio", sugestoes: origens, dica: "Agência, plataforma ou direto" },
         { nome: "contato", rotulo: "Como começou", tipo: "lista", inteiro: true, opcoes: [["", "Não marcado"], ["inbound", "Inbound: a marca me procurou"], ["outbound", "Outbound: eu procurei a marca"]] },
@@ -568,6 +580,12 @@
         { nome: "qtd_fotos", rotulo: "Fotos", tipo: "numero" },
         { nome: "qtd_stories", rotulo: "Combos de stories", tipo: "numero" },
         { nome: "collab", rotulo: "Vai para o meu feed em collab com a marca", tipo: "marcar", inteiro: true },
+        { nome: "pr_tipo", rotulo: "Tipo de trabalho", sugestoes: ["Comercial"], dica: "Escolha ou escreva" },
+        { nome: "pr_chegada", rotulo: "Hora de chegar", tipo: "hora" },
+        { nome: "pr_horas", rotulo: "Quantas horas por dia", tipo: "dinheiro", dica: "Ex.: 8" },
+        { nome: "pr_diarias", rotulo: "Quantas diárias", tipo: "numero", dica: "Ex.: 1" },
+        { nome: "pr_local", rotulo: "Local", inteiro: true },
+        { nome: "pr_imagem", rotulo: "Onde podem usar a minha imagem", inteiro: true, dica: "Ex.: TV e internet, por 1 ano" },
         { nome: "entregas", rotulo: "Detalhes da entrega", tipo: "area" },
         { nome: "uso_dias", rotulo: "Dias de uso em anúncios", tipo: "numero", dica: "Ex.: 30. Vazio: não incluído" },
         { nome: "uso_ate", rotulo: "Pode usar até", tipo: "data" },
@@ -596,6 +614,12 @@
           pagamento: recebeu ? "pago" : "pendente", pago_em: recebeu ? d.pago_em || (c && T.pago(c) ? null : P.hoje()) : null,
           uso_dias: d.uso_dias || null, uso_ate: d.uso_ate
         };
+        if (PRESENCA.includes(d.categoria)) {
+          if (d.pr_horas > 24) return "As horas por dia vão até 24.";
+          if (d.pr_diarias > 365) return "Confira a quantidade de diárias.";
+          if ([d.pr_tipo, d.pr_local, d.pr_imagem].some((x) => (x || "").length > 300)) return "Um dos textos ficou muito longo. O limite é de 300 letras.";
+          linha.presenca = { tipo: d.pr_tipo, chegada: d.pr_chegada, horas: d.pr_horas, diarias: d.pr_diarias, local: d.pr_local, imagem: d.pr_imagem };
+        }
         if (d.uso_dias > 3650) return "Os dias de uso em anúncios passaram do limite de 10 anos.";
         // Mudou os dias sem mexer na data: refaz a conta
         const contou = c && diaDe(c.uso_ate) && diaDe(c.entregue_em) && P.num(c.uso_dias) && diaDe(c.uso_ate) === P.somarDias(diaDe(c.entregue_em), P.num(c.uso_dias));
@@ -658,7 +682,7 @@
     // Títulos que separam a ficha em partes
     [["pacote", "O que entregar"], ["etapa", "Andamento"], ["permuta", "Pagamento"], ["titulo", "Mais detalhes"]]
       .forEach(([n, t]) => caixa(n).insertAdjacentHTML("beforebegin", `<h4 class="inteiro tb-parte">${t}</h4>`));
-    caixa("uso_ate").insertAdjacentHTML("afterend", '<p class="nota inteiro" style="margin:-4px 0 0">Deixe a data vazia para o painel contar os dias a partir da entrega. Ele avisa uma semana antes de acabar.</p>');
+    caixa("uso_ate").insertAdjacentHTML("afterend", '<p class="nota inteiro" id="tb-nota-uso" style="margin:-4px 0 0">Deixe a data vazia para o painel contar os dias a partir da entrega. Ele avisa uma semana antes de acabar.</p>');
     // As quantidades ficam lado a lado
     const qtds = document.createElement("div");
     qtds.className = "inteiro tb-qtds";
@@ -720,6 +744,34 @@
       nota.hidden = !campo("collab").checked;
       nota.textContent = campo("categoria").value === "Influ" ? "Aparece no contrato como collab." : "Os vídeos entram no Planner como post do feed. Se for só um deles, salve, clique em \"0 de 3\" no cartão e desmarque os outros.";
     };
+    // Figuração e modelo têm ficha própria: diária, horas, local e cachê no lugar de vídeos e pacote.
+    // Um campo de conteúdo que já tem algo escrito nunca some.
+    const PROPRIOS = ["pr_tipo", "pr_chegada", "pr_horas", "pr_diarias", "pr_local", "pr_imagem"], parteEntrega = caixa("pacote").previousElementSibling;
+    const TIPOS_DE = { Modelo: ["Ensaio de fotos", "Campanha em vídeo", "Desfile", "Evento", "Prova de roupa"], "Figuração": ["Comercial", "Série ou novela", "Filme", "Videoclipe", "Programa de TV"] };
+    const ajustarPresenca = () => {
+      const cat = campo("categoria").value, f = PRESENCA.includes(cat), tem = (n) => !!campo(n).value.trim() && campo(n).value !== "0";
+      const nome = (n, sim, nao) => { campo(n).labels[0].textContent = f ? sim : nao; };
+      PROPRIOS.forEach((n) => { caixa(n).hidden = !f; });
+      ["nicho", "pacote", "roteiro", "uso_dias"].forEach((n) => { caixa(n).hidden = f && !tem(n); });
+      qtds.hidden = f && !["qtd", "qtd_fotos", "qtd_stories"].some(tem);
+      ["collab", "repete"].forEach((n) => { caixa(n).hidden = f && !campo(n).checked; });
+      j.el.querySelector("#tb-nota-uso").hidden = f;
+      parteEntrega.textContent = f ? "O trabalho" : "O que entregar";
+      nome("marca", "Marca ou produção *", "Marca *");
+      nome("origem", "Agência ou quem chamou", "De onde veio");
+      nome("entregas", "Figurino, o que levar e outros detalhes", "Detalhes da entrega");
+      nome("prazo", "Dia do trabalho", "Prazo de entrega");
+      nome("uso_ate", "Imagem liberada até", "Pode usar até");
+      nome("valor", "Cachê (R$)", "Valor (R$)");
+      nome("titulo", "Nome da campanha ou produção (se tiver)", "Nome da campanha (se tiver)");
+      if (f) caixa("pr_tipo").after(caixa("prazo")); else caixa("etapa").after(caixa("prazo"));
+      campo("pr_tipo").list.innerHTML = (TIPOS_DE[cat] || []).map((x) => `<option value="${x}">`).join("");
+      const et = campo("etapa"), v = et.value, op = etapasDe(f, v);
+      et.innerHTML = op.map((x) => `<option value="${x}">${nomeEtapa(f, x)}</option>`).join("");
+      et.value = v;
+    };
+    campo("categoria").addEventListener("change", ajustarPresenca);
+    ajustarPresenca();
     campo("collab").addEventListener("change", explicarCollab);
     campo("categoria").addEventListener("change", explicarCollab);
     explicarCollab();
@@ -764,7 +816,7 @@
     const f = filtrados(), l = ver === "historico" ? ordenar(historico(f)) : grupos(f).flatMap((x) => ordenar(x[1]));
     if (!l.length) return P.toast("Não tem nenhum trabalho para baixar.", true);
     P.baixarCsv("trabalhos", ["Marca", "Campanha", "Categoria", "Pacote", "Vídeos ou Reels", "Fotos", "Combos de stories", "Detalhes", "Nicho", "Etapa", "Prazo", "Entregue em", "Permuta", "Valor", "Previsão de pagamento", "Recebido", "Recebido em", "De onde veio", "Contato", "Observação"],
-      l.map((c) => [T.marca(c), T.titulo(c), T.categoria(c), P.nomePacote(c.pacote), P.num(c.qtd), P.num(c.qtd_fotos), P.num(c.qtd_stories), c.entregas, c.nicho, T.etapa(c), P.dataBR(c.prazo), P.dataBR(c.entregue_em), c.permuta ? "sim" : "",
+      l.map((c) => [T.marca(c), T.titulo(c), T.categoria(c), P.nomePacote(c.pacote), P.num(c.qtd), P.num(c.qtd_fotos), P.num(c.qtd_stories), T.presenca(c) ? [T.entregas(c), c.entregas].filter(Boolean).join(". ") : c.entregas, c.nicho, nomeEtapa(T.presenca(c), T.etapa(c)), P.dataBR(c.prazo), P.dataBR(c.entregue_em), c.permuta ? "sim" : "",
         P.num(c.valor).toLocaleString("pt-BR", { minimumFractionDigits: 2 }), P.dataBR(c.pagamento_previsto), T.pago(c) ? "sim" : "", P.dataBR(c.pago_em), c.origem, c.contato, c.obs]));
   }
 
