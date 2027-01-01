@@ -73,24 +73,28 @@
       <div><small>Para renovar</small><strong>${acabando}</strong><em>acabam em até 30 dias</em></div>`;
   }
 
+  // Cupom para copiar, e link que abre direto
+  const cupomELink = (p, classe) => {
+    const link = /^https?:\/\//i.test(p.link || "") ? p.link : "";
+    return p.cupom || link ? `<div class="${classe}pc-links">${p.cupom ? `<button type="button" class="btn" data-copiar="${esc(p.cupom)}" title="Copiar cupom"><span aria-hidden="true">🎟️</span><b>${esc(p.cupom)}</b>${ic("copiar")}</button>` : ""}${link ? `<a class="btn" href="${esc(link)}" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">🔗</span>Abrir link</a><button type="button" class="btn" data-copiar="${esc(link)}">${ic("copiar")}Copiar link</button>` : ""}</div>` : "";
+  };
   const pct = (p) => (P.num(p.comissao_pct) > 0 ? P.num(p.comissao_pct).toLocaleString("pt-BR", { maximumFractionDigits: 2 }) + "%" : "");
   function cartao(p) {
     const r = registroDe(meses, p, mes), feitos = r.feitos || [], lista = entregasDe(p), vale = valeNoMes(p, mes);
     const prontas = lista.filter((x) => feitos.includes(x.chave)).length;
-    const link = /^https?:\/\//i.test(p.link || "") ? p.link : "";
     return `<article class="bloco pc-cartao ${p.situacao !== "ativa" ? "parada" : ""}" data-id="${esc(p.id)}">
       <div class="pc-topo"><h2>${esc(p.marca)}</h2>${p.exemplo ? '<span class="tag-exemplo">exemplo</span>' : ""}<button type="button" class="icone" data-editar aria-label="Editar ${esc(p.marca)}" title="Editar">${ic("lapis")}</button></div>
       <div class="pc-etiquetas"><span class="pilula ${p.formato === "afiliada" ? "t-conteudo" : "t-publicidade"}">${nomeDe(FORMATOS, p.formato)}</span>${p.situacao !== "ativa" ? `<span class="pilula">${nomeDe(SITUACOES, p.situacao)}</span>` : ""}${avisoFim(p)}</div>
       <p class="pc-explica">${EXPLICA[p.formato] || ""}</p>
-      ${p.formato === "influ" ? "" : pct(p) ? `<p class="pc-pct"><strong>${pct(p)}</strong> de comissão</p>` : p.situacao === "encerrada" ? "" : '<p class="pc-pct"><button type="button" class="tb-dica" data-editar>colocar a porcentagem da comissão</button></p>'}
-      ${p.ganho ? `<p class="pc-ganho"><small>Eu ganho</small>${esc(p.ganho)}</p>` : ""}
-      ${p.cupom || link ? `<div class="pc-links">${p.cupom ? `<button type="button" class="btn" data-copiar="${esc(p.cupom)}" title="Copiar cupom">${ic("copiar")}<b>${esc(p.cupom)}</b></button>` : ""}${link ? `<button type="button" class="btn" data-copiar="${esc(link)}">${ic("copiar")}Copiar link</button>` : ""}</div>` : ""}
+      ${p.formato === "influ" ? "" : pct(p) ? `<p class="pc-pct"><strong>${pct(p)}</strong> de comissão 💸</p>` : p.situacao === "encerrada" ? "" : '<p class="pc-pct"><button type="button" class="tb-dica" data-editar>colocar a porcentagem da comissão</button></p>'}
+      ${p.ganho ? `<p class="pc-ganho"><small>🎁 Eu ganho</small>${esc(p.ganho)}</p>` : ""}
+      ${cupomELink(p, "")}
       ${p.situacao === "encerrada" ? "" : !vale ? '<p class="nota">Fora do período desta parceria neste mês.</p>' : `
         ${lista.length ? `<div class="pc-mes"><small>${prontas === lista.length ? "Tudo feito neste mês" : `${prontas} de ${lista.length} neste mês`}</small><div class="progresso"><i style="width:${Math.round(prontas / lista.length * 100)}%"></i></div></div>
         ${lista.map((x) => { const d = dia((r.datas || {})[x.chave]), feito = feitos.includes(x.chave); return `<div class="pc-item"><label class="check"><input type="checkbox" data-feito="${esc(x.chave)}" ${feito ? "checked" : ""}><span><span class="t">${esc(x.texto)}</span></span></label>${feito && !d ? "" : `<button type="button" class="tb-dica" data-dia="${esc(x.chave)}" aria-label="Dia de ${esc(x.texto)}">${d ? P.dataCurta(d) : "escolher dia"}</button>`}</div>`; }).join("")}
         ${p.situacao === "ativa" && mes >= P.hoje().slice(0, 7) && lista.some((x) => x.stories && !feitos.includes(x.chave) && !(r.datas || {})[x.chave]) ? `<a class="tb-dica pc-planner" href="#calendario/distribuir-${mes}">${ic("cal")}Distribuir os stories no planner</a>` : ""}` : p.formato === "afiliada" ? "" : '<p class="nota">Sem entrega fixa por mês.</p>'}`}
-      ${(p.situacao === "encerrada" || p.formato === "influ") && !P.num(r.comissao) ? "" : `<label class="pc-comissao"><span>Entrou no mês (R$)</span><input type="number" min="0" step="0.01" inputmode="decimal" data-comissao value="${P.num(r.comissao) || ""}" placeholder="0,00"></label>`}
-      ${p.obs ? `<p class="nota pc-obs">${esc(p.obs)}</p>` : ""}
+      ${(p.situacao === "encerrada" || p.formato === "influ") && !P.num(r.comissao) ? "" : `<label class="pc-comissao"><span>💰 Entrou no mês (R$)</span><input type="number" min="0" step="0.01" inputmode="decimal" data-comissao value="${P.num(r.comissao) || ""}" placeholder="0,00"></label>`}
+      ${p.obs ? `<p class="nota pc-obs">📝 ${esc(p.obs)}</p>` : ""}
     </article>`;
   }
 
@@ -132,11 +136,10 @@
 
   /* ---------- Uma entrega: dia, cupom e link à mão. O Planner abre a mesma janela. ---------- */
   P.janelaEntrega = ({ p, item, data, feito, mudar }) => {
-    const link = /^https?:\/\//i.test(p.link || "") ? p.link : "";
     const j = P.janela({
       titulo: p.marca,
       corpo: `<form class="campos"><p class="inteiro pl-oque"><b>${esc(item.texto)}</b>${feito ? ' <span class="pilula pago">Feito</span>' : ""}</p>
-        ${p.cupom || link ? `<div class="inteiro pc-links">${p.cupom ? `<button type="button" class="btn" data-copiar="${esc(p.cupom)}">${ic("copiar")}<b>${esc(p.cupom)}</b></button>` : ""}${link ? `<button type="button" class="btn" data-copiar="${esc(link)}">${ic("copiar")}Copiar link</button>` : ""}</div>` : ""}
+        ${cupomELink(p, "inteiro ")}
         <div class="inteiro"><label for="en-data">Dia</label><input type="date" id="en-data" value="${data}"></div>${p.obs ? `<p class="inteiro nota pc-obs">${esc(p.obs)}</p>` : ""}</form>`,
       pe: `${data ? '<button type="button" class="btn" data-tirar>Tirar do dia</button>' : ""}<span style="flex:1"></span><button type="button" class="btn" data-feito>${feito ? "Desmarcar" : `${ic("check")}Feito`}</button><button type="button" class="btn principal" data-salvar>Salvar dia</button>`
     });
@@ -158,17 +161,17 @@
       titulo: p ? "Editar parceria" : "Nova parceria",
       valores: p ? { ...p, comissao_pct: P.num(p.comissao_pct) || "", inicio: dia(p.inicio), ate: dia(p.ate) } : { formato: formato || "influ", situacao: "ativa" },
       campos: [
-        { nome: "marca", rotulo: "Marca", obrigatorio: true, sugestoes: [...new Set(marcas.map((m) => m.nome).filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt-BR")) },
-        { nome: "formato", rotulo: "Como você atua", tipo: "lista", opcoes: FORMATOS },
-        { nome: "comissao_pct", rotulo: "Minha comissão (%)", tipo: "dinheiro", dica: "Ex.: 10", inteiro: true },
-        { nome: "ganho", rotulo: "O que eu ganho", inteiro: true, dica: "Ex.: 10% por venda + produtos todo mês" },
-        { nome: "cupom", rotulo: "Meu cupom" },
-        { nome: "link", rotulo: "Meu link", tipo: "link", dica: "https://" },
-        { nome: "entregas", rotulo: "O que entrego todo mês (uma coisa por linha)", tipo: "area" },
-        { nome: "inicio", rotulo: "Começou em", tipo: "data" },
-        { nome: "ate", rotulo: "Vale até", tipo: "data" },
-        { nome: "situacao", rotulo: "Situação", tipo: "lista", opcoes: SITUACOES, inteiro: true },
-        { nome: "obs", rotulo: "Observação", tipo: "area" }
+        { nome: "marca", rotulo: "🏷️ Marca", obrigatorio: true, sugestoes: [...new Set(marcas.map((m) => m.nome).filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt-BR")) },
+        { nome: "formato", rotulo: "✨ Como você atua", tipo: "lista", opcoes: FORMATOS },
+        { nome: "comissao_pct", rotulo: "💸 Minha comissão (%)", tipo: "dinheiro", dica: "Ex.: 10", inteiro: true },
+        { nome: "ganho", rotulo: "🎁 O que eu ganho", inteiro: true, dica: "Ex.: 10% por venda + produtos todo mês" },
+        { nome: "cupom", rotulo: "🎟️ Nome do cupom", dica: "Ex.: SARAH10" },
+        { nome: "link", rotulo: "🔗 Link do cupom", tipo: "link", dica: "Cole aqui o link que já vai com o cupom" },
+        { nome: "entregas", rotulo: "🎬 O que entrego todo mês (uma coisa por linha)", tipo: "area" },
+        { nome: "inicio", rotulo: "📅 Começou em", tipo: "data" },
+        { nome: "ate", rotulo: "⏳ Vale até", tipo: "data" },
+        { nome: "situacao", rotulo: "💛 Situação", tipo: "lista", opcoes: SITUACOES, inteiro: true },
+        { nome: "obs", rotulo: "📝 Observação", tipo: "area" }
       ],
       aoSalvar: async (d) => {
         if (d.link && !/^https?:\/\//i.test(d.link)) {
@@ -198,7 +201,7 @@
     campo("entregas").placeholder = "1 Reels em collab\n4 combos de stories";
     // Mostra como o texto vai virar marcações, e os dias preferidos quando tem stories
     const marcados = p && Array.isArray(p.dias) ? p.dias : [];
-    campo("entregas").insertAdjacentHTML("afterend", `<p class="pc-explica" id="pc-conta" aria-live="polite"></p><div id="pc-dias"><label>Melhores dias para os stories (se a marca preferir)</label><div class="tb-pacotes">${SEMANA.map(([d, n]) => `<button type="button" class="chip" data-d="${d}" aria-pressed="${marcados.includes(d)}">${n}</button>`).join("")}</div></div>`);
+    campo("entregas").insertAdjacentHTML("afterend", `<p class="pc-explica" id="pc-conta" aria-live="polite"></p><div id="pc-dias"><label>📲 Melhores dias para os stories (se a marca preferir)</label><div class="tb-pacotes">${SEMANA.map(([d, n]) => `<button type="button" class="chip" data-d="${d}" aria-pressed="${marcados.includes(d)}">${n}</button>`).join("")}</div></div>`);
     j.el.querySelector("#pc-dias").onclick = (e) => { const b = e.target.closest("[data-d]"); if (b) b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") !== "true"); };
     const contar = () => {
       const l = entregasDe({ entregas: campo("entregas").value }), s = l.filter((x) => x.stories).length, f = l.length - s;
@@ -214,7 +217,6 @@
       j.el.querySelector("#pc-tipo").textContent = EXPLICA[f];
       campo("ganho").placeholder = { influ: "Ex.: produtos todo mês", afiliada: "Ex.: 10% por venda", ambas: "Ex.: produtos todo mês + 10% por venda" }[f];
       campo("comissao_pct").closest("div").hidden = f === "influ";
-      campo("link").closest("div").hidden = f === "influ" && !campo("link").value.trim();
       campo("entregas").closest("div").hidden = f === "afiliada" && !campo("entregas").value.trim();
     };
     campo("formato").addEventListener("change", ajustar);
