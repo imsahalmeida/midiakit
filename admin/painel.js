@@ -170,6 +170,20 @@ window.P = (function () {
   ];
   P.emoji = (nome) => { const e = EMOJIS.find(([r]) => r.test(nome)); return e ? `${e[1]}\u2002${nome}` : nome; };
 
+  // Colunas: no máximo 3 cartões à vista. O resto fica na barra de rolar, e ela não volta ao topo quando a tela redesenha.
+  P.rolagemDasColunas = (area) => { const r = {}; area.querySelectorAll("[data-coluna]").forEach((c) => { const x = c.querySelector(".tb-rolar"); if (x) r[c.dataset.coluna] = x.scrollTop; }); return r; };
+  P.limitarColunas = (area, antes = {}) => area.querySelectorAll("[data-coluna]").forEach((c) => {
+    const x = c.querySelector(".tb-rolar"), l = x ? x.querySelectorAll(".tb-cartao") : [];
+    if (l.length <= 3) return;
+    x.classList.add("cheia");
+    x.tabIndex = 0;
+    const medir = () => { const alto = l[2].getBoundingClientRect().bottom - l[0].getBoundingClientRect().top; x.style.maxHeight = alto > 0 ? Math.ceil(alto) + 2 + "px" : ""; };
+    medir();
+    // As letras do painel podem chegar depois e mudar a altura dos cartões
+    if (document.fonts && document.fonts.status !== "loaded") document.fonts.ready.then(medir);
+    x.scrollTop = antes[c.dataset.coluna] || 0;
+  });
+
   P.formulario = ({ titulo, campos, valores, aoSalvar, aoApagar, textoSalvar }) => {
     valores = valores || {};
     const campoHtml = (c) => {

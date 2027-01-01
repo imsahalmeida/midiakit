@@ -416,16 +416,17 @@
 
   /* ---------- Colunas ---------- */
   function desenharColunas() {
-    const meus = I.posts.filter((x) => passa(x, f));
+    const meus = I.posts.filter((x) => passa(x, f)), alturas = P.rolagemDasColunas(el.querySelector("#ig-corpo"));
     el.querySelector("#ig-listas").innerHTML = "";
     el.querySelector("#ig-corpo").innerHTML = f.de === "marcas" ? '<p class="vazio">Os posts de marcas têm etapas próprias. Veja na planilha, ou mude em Trabalhos e Parcerias.</p>' : `<div class="tb-quadro">${ETAPAS.map(([v, r]) => {
       const l = meus.filter((x) => x.etapa === v).sort((a, b) => (v === "Postado" ? dia(b.dia).localeCompare(dia(a.dia)) : (dia(a.dia) || "9999").localeCompare(dia(b.dia) || "9999"))), mostra = v === "Postado" ? l.slice(0, 10) : l;
-      return `<section class="tb-coluna" data-coluna="${v}"><header><h2>${r}</h2><span class="nota">${l.length}</span></header>${mostra.map((x) => `<article class="tb-cartao" data-id="${esc(x.id)}" draggable="true">
+      return `<section class="tb-coluna" data-coluna="${v}"><header><h2>${r}</h2><span class="nota">${l.length}</span></header><div class="tb-rolar" aria-label="${r}">${mostra.map((x) => `<article class="tb-cartao" data-id="${esc(x.id)}" draggable="true">
           <button type="button" class="ig-nome" data-abrir>${esc(x.titulo)}</button>
           ${x.formato || x.objetivo || x.quem === "casal" ? `<div class="ig-etiquetas">${[x.formato, x.objetivo, x.quem === "casal" && "Casal"].filter(Boolean).map((t) => `<span class="pilula">${esc(t)}</span>`).join("")}</div>` : ""}
           ${dia(x.dia) ? `<span class="nota ${atrasou(x) ? "atrasou" : ""}">${P.dataCurta(x.dia)}${x.hora ? ", " + esc(x.hora) : ""}</span>` : ""}
-          ${escolha(x, "etapa", ETAPAS, "Etapa")}</article>`).join("")}${l.length > mostra.length ? `<p class="nota">e mais ${l.length - mostra.length} na planilha</p>` : ""}</section>`;
+          ${escolha(x, "etapa", ETAPAS, "Etapa")}</article>`).join("")}</div>${l.length > mostra.length ? `<p class="nota">e mais ${l.length - mostra.length} na planilha</p>` : ""}</section>`;
     }).join("")}</div><p class="nota" style="margin:4px 0 0">Os posts de marcas têm etapas próprias, por isso aparecem só na planilha e na agenda.</p>`;
+    P.limitarColunas(el.querySelector("#ig-corpo"), alturas);
   }
 
   /* ---------- Resultados: o que você copia do Instagram, e o que mais funciona ----------

@@ -502,7 +502,7 @@
     return `<div class="tb-quadro" tabindex="0" aria-label="Trabalhos por etapa">${ETAPAS.slice(0, -1).map((et, i) => {
       const itens = ordenar(lista.filter((c) => T.etapa(c) === et && !T.encerrado(c)).sort(porPrazo)), total = somar(itens);
       return `<section class="tb-coluna" data-coluna="${et}"><header title="${EXPLICA[et]}"><i class="e-${i}"></i><h2>${et}</h2><span class="nota">${itens.length}</span></header>
-        <p class="nota">${EXPLICA[et]}${total ? `<br>${P.moeda(total)}` : ""}</p>${itens.map((c) => cartao(c, true)).join("")}</section>`;
+        <p class="nota">${EXPLICA[et]}${total ? `<br>${P.moeda(total)}` : ""}</p><div class="tb-rolar" aria-label="${et}">${itens.map((c) => cartao(c, true)).join("")}</div></section>`;
     }).join("")}</div>`;
   }
 
@@ -521,8 +521,9 @@
     const l = filtrados(), filtrando = categoria || origem || nicho || busca || Object.values(marcados).some((x) => x.length), area = el.querySelector("#cp-lista");
     const g = (ver === "historico" ? [["Histórico", historico(l)]] : grupos(l)).filter((x) => x[1].length).map(([nome, itens]) => [nome, ordenar(itens)]);
     if (visual === "colunas" && ver === "ativos" && g.length) {
-      const q = area.querySelector(".tb-quadro"), rolagem = q ? q.scrollLeft : 0;
+      const q = area.querySelector(".tb-quadro"), rolagem = q ? q.scrollLeft : 0, alturas = P.rolagemDasColunas(area);
       area.innerHTML = quadro(l);
+      P.limitarColunas(area, alturas);
       area.firstElementChild.scrollLeft = rolagem;
       return;
     }
