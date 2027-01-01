@@ -67,7 +67,7 @@
     const j = P.janela({
       titulo: `Mensagem para ${m.nome || "a marca"}`, larga: true, classe: "ms-janela",
       corpo: `<div class="ms-tipos" role="group" aria-label="Momento da conversa">${momentos.map(([k, r]) => `<button type="button" class="chip" data-tipo="${k}">${r}</button>`).join("")}</div>
-        <div class="campos ms-campo"><div class="inteiro" data-qual hidden><label for="ms-qual">Texto</label><select id="ms-qual"></select></div><div class="inteiro"><label for="ms-texto">Revise antes de mandar</label><textarea id="ms-texto" maxlength="3000"></textarea></div></div>
+        <div class="campos ms-campo"><div class="inteiro" data-qual hidden><label for="ms-qual">💬 Texto</label><select id="ms-qual"></select></div><div class="inteiro"><label for="ms-texto">✍️ Revise antes de mandar</label><textarea id="ms-texto" maxlength="3000"></textarea></div></div>
         <p class="ms-falta" role="status" hidden></p><button type="button" class="tb-dica" data-modelo>${ic("lapis")}Mudar este texto pronto</button>`,
       pe: `<button type="button" class="btn" data-copiar>${ic("copiar")}Copiar</button>${m.email ? '<button type="button" class="btn" data-email>E-mail</button>' : ""}${insta ? `<button type="button" class="btn" data-insta>${ic("insta")}Copiar e abrir Instagram</button>` : ""}<span style="flex:1"></span>${zap ? `<button type="button" class="btn principal" data-zap>${ic("zap")}Abrir no WhatsApp</button>` : ""}`
     });

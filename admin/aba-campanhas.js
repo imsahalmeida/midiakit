@@ -381,7 +381,7 @@
         <button type="button" class="btn" data-escrever style="margin-top:12px">${ic("mensagem")}Escrever sobre a renovação</button>
         <p class="ret-pergunta">A marca renovou? Até quando?</p>
         <div class="ret-dias us-dias">${dias.map((n) => `<button type="button" data-dia="${P.somarDias(base, n)}"><b>mais ${n} dias</b><small>${P.dataBR(P.somarDias(base, n))}</small></button>`).join("")}</div>
-        <div class="campos"><div><label for="us-data">Ou escolha o dia</label><input type="date" id="us-data" min="${P.hoje()}"></div></div>
+        <div class="campos"><div><label for="us-data">📅 Ou escolha o dia</label><input type="date" id="us-data" min="${P.hoje()}"></div></div>
         <p class="nota">O valor da renovação não entra sozinho: quando receber, anote em Financeiro, no botão Entrada.</p><p class="erro-form" hidden></p>`,
       pe: '<button type="button" class="btn" data-nao title="O aviso some. Lembre a marca de tirar os anúncios do ar.">Não renovou</button><span style="flex:1"></span><button type="button" class="btn principal" data-salvar>Salvar renovação</button>'
     });
@@ -703,7 +703,7 @@
       botoes.innerHTML = [...op.map((p) => [p.id, p.curto, P.moeda(p.valor).replace(/,00$/, "")]), ["personalizado", "Personalizado", ""]].map(([id, nome, preco]) =>
         `<button type="button" class="chip" data-pacote="${id}" aria-pressed="${lista.value === id}">${esc(nome)}${preco ? `<span class="nota">${preco}</span>` : ""}</button>`).join("") +
         (m && m.pacote && m.pacote !== lista.value ? `<p class="nota">Na aba Contatos, esta marca está com: <button type="button" class="tb-dica" data-pacote="${esc(m.pacote)}">${esc(P.nomePacote(m.pacote))}</button></p>` : "");
-      campo("qtd").labels[0].textContent = cat === "Influ" ? "Reels" : "Vídeos";
+      campo("qtd").labels[0].textContent = P.emoji(cat === "Influ" ? "Reels" : "Vídeos");
       caixa("qtd_stories").hidden = cat !== "Influ" && !Number(campo("qtd_stories").value);
     }
     function usarPacote(id) {
@@ -750,7 +750,7 @@
     const TIPOS_DE = { Modelo: ["Ensaio de fotos", "Campanha em vídeo", "Desfile", "Evento", "Prova de roupa"], "Figuração": ["Comercial", "Série ou novela", "Filme", "Videoclipe", "Programa de TV"] };
     const ajustarPresenca = () => {
       const cat = campo("categoria").value, f = PRESENCA.includes(cat), tem = (n) => !!campo(n).value.trim() && campo(n).value !== "0";
-      const nome = (n, sim, nao) => { campo(n).labels[0].textContent = f ? sim : nao; };
+      const nome = (n, sim, nao) => { campo(n).labels[0].textContent = P.emoji(f ? sim : nao); };
       PROPRIOS.forEach((n) => { caixa(n).hidden = !f; });
       ["nicho", "pacote", "roteiro", "uso_dias"].forEach((n) => { caixa(n).hidden = f && !tem(n); });
       qtds.hidden = f && !["qtd", "qtd_fotos", "qtd_stories"].some(tem);

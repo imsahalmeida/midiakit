@@ -308,7 +308,7 @@
     const j = P.janela({
       titulo: `Distribuir em ${soMes(ref)}`,
       corpo: `<p class="nota" style="margin-top:0">Estas datas são só uma sugestão. Mude as que quiser e desmarque o que preferir deixar sem dia.</p>
-        <div class="cn-espalhar"><label for="pl-inicio">Sugerir a partir de</label><input type="date" id="pl-inicio" min="${hoje}" value="${primeiro > hoje ? primeiro : hoje}">${temFeed ? '<label class="pl-comfeed"><input type="checkbox" id="pl-feed">Incluir os posts do feed</label>' : ""}</div><div id="pl-plano"></div>`,
+        <div class="cn-espalhar"><label for="pl-inicio">📅 Sugerir a partir de</label><input type="date" id="pl-inicio" min="${hoje}" value="${primeiro > hoje ? primeiro : hoje}">${temFeed ? '<label class="pl-comfeed"><input type="checkbox" id="pl-feed">Incluir os posts do feed</label>' : ""}</div><div id="pl-plano"></div>`,
       pe: '<span style="flex:1"></span><button type="button" class="btn" data-cancelar>Cancelar</button><button type="button" class="btn principal" data-salvar>Colocar no planner</button>'
     });
     const caixa = j.el.querySelector("#pl-feed"), ok = j.el.querySelector("[data-salvar]"), lista = j.el.querySelector("#pl-plano"), inicio = j.el.querySelector("#pl-inicio");

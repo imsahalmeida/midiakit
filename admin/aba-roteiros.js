@@ -369,8 +369,8 @@
         <button type="button" class="btn" data-stories>${ic("mais")}${faltam > 1 ? `${faltam} Combos Stories` : "Combo Stories"}</button>
         ${varios ? `<span style="flex:1"></span><button type="button" class="btn" data-tirar>${ic("lixo")}Tirar ${nome}</button>` : ""}</div>
       <div class="campos">
-        <div><label for="rt-titulo">Título ${st ? "do combo (opcional)" : "do vídeo"}</label><input id="rt-titulo" maxlength="200" value="${esc(atual.titulo)}" placeholder="${st ? "Ex.: Rotina com o produto" : `Ex.: Criativo ${iV + 1}`}"></div>
-        <div class="rt-duas"><label class="marcar"><input type="checkbox" id="rt-duas" ${duas ? "checked" : ""}>Mandar duas versões ${st ? "deste combo" : "deste vídeo"}</label></div>
+        <div><label for="rt-titulo">✨ Título ${st ? "do combo (opcional)" : "do vídeo"}</label><input id="rt-titulo" maxlength="200" value="${esc(atual.titulo)}" placeholder="${st ? "Ex.: Rotina com o produto" : `Ex.: Criativo ${iV + 1}`}"></div>
+        <div class="rt-duas"><label class="marcar"><input type="checkbox" id="rt-duas" ${duas ? "checked" : ""}>👯 Mandar duas versões ${st ? "deste combo" : "deste vídeo"}</label></div>
       </div>
       ${duas ? `<div class="rt-versoes"><div class="segmento" role="group" aria-label="Versão">${video.map((r, i) => `<button type="button" data-b="${i}" aria-pressed="${i === iB}">Versão ${"AB"[i]}${r.status === "aprovado" ? " ✓" : ""}</button>`).join("")}</div>
         <span class="nota">${naoEscolhido(video, atual) ? "Não escolhida: a marca aprovou a outra." : "A marca aprova só uma."}</span></div>` : ""}
@@ -457,12 +457,12 @@
       <div class="bloco">
         <h2>Marca</h2>
         <div class="campos">
-          <div><label for="rt-marca">Nome da marca *</label><input id="rt-marca" maxlength="200" list="rt-marcas" autocomplete="off" value="${esc(pac.marca)}">
+          <div><label for="rt-marca">🏷️ Nome da marca *</label><input id="rt-marca" maxlength="200" list="rt-marcas" autocomplete="off" value="${esc(pac.marca)}">
             <datalist id="rt-marcas">${marcas.map((m) => `<option value="${esc(m.nome)}">`).join("")}</datalist><div id="rt-pacote"></div></div>
-          <div><label>O que a marca contratou?</label><div class="segmento" id="rt-quantos" role="group" aria-label="O que a marca contratou?">
+          <div><label>📦 O que a marca contratou?</label><div class="segmento" id="rt-quantos" role="group" aria-label="O que a marca contratou?">
             <button type="button" data-q="um">Avulso</button><button type="button" data-q="varios">Mais de um</button></div></div>
-          <div><label for="rt-logo">Logo (envie a imagem ou cole o link dela)</label><div class="rt-logo" id="rt-logo-caixa"></div></div>
-          <div><label for="rt-cor">Cor da marca</label><div class="rt-cor"><input type="color" id="rt-cor" value="${esc(pac.cor)}"><input id="rt-cor-texto" maxlength="7" value="${esc(pac.cor)}" aria-label="Código da cor"></div></div>
+          <div><label for="rt-logo">🖼️ Logo (envie a imagem ou cole o link dela)</label><div class="rt-logo" id="rt-logo-caixa"></div></div>
+          <div><label for="rt-cor">🎨 Cor da marca</label><div class="rt-cor"><input type="color" id="rt-cor" value="${esc(pac.cor)}"><input id="rt-cor-texto" maxlength="7" value="${esc(pac.cor)}" aria-label="Código da cor"></div></div>
         </div>
       </div>
       <div class="bloco" id="rt-video"></div>
@@ -689,10 +689,10 @@
           <button type="button" class="icone" data-tira title="Tirar" aria-label="Tirar ${esc(p.nome)}">${ic("lixo")}</button>
         </div>
         <div class="campos">
-          <div><label for="${id}-f">Fala</label><textarea id="${id}-f" data-campo="fala">${esc(p.fala)}</textarea></div>
-          <div><label for="${id}-a">O que aparece</label><textarea id="${id}-a" data-campo="aparece" ${st ? 'placeholder="Imagem, texto na tela, @ da marca, link e cupom"' : ""}>${esc(p.aparece)}</textarea></div>
-          <div><label for="${id}-r">Referência (link)</label><input id="${id}-r" data-campo="referencia" value="${esc(p.referencia)}" placeholder="https://"></div>
-          <div><label>Referência (foto)</label><div class="rt-logo">
+          <div><label for="${id}-f">🎙️ Fala</label><textarea id="${id}-f" data-campo="fala">${esc(p.fala)}</textarea></div>
+          <div><label for="${id}-a">👀 O que aparece</label><textarea id="${id}-a" data-campo="aparece" ${st ? 'placeholder="Imagem, texto na tela, @ da marca, link e cupom"' : ""}>${esc(p.aparece)}</textarea></div>
+          <div><label for="${id}-r">🔗 Referência (link)</label><input id="${id}-r" data-campo="referencia" value="${esc(p.referencia)}" placeholder="https://"></div>
+          <div><label>🖼️ Referência (foto)</label><div class="rt-logo">
             ${ehLink(p.foto) ? `<img src="${esc(p.foto)}" alt="Foto de referência"><button type="button" class="btn" data-tira-foto>Tirar foto</button>` : ""}
             <label class="btn">${p.foto ? "Trocar" : "Enviar foto"}<input type="file" class="sr-only" accept="image/png,image/jpeg,image/webp,image/gif"></label></div></div>
         </div>

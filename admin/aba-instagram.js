@@ -46,9 +46,9 @@
     // x vazio: post novo, que só vai para o banco quando você escreve algo. depois(): redesenha a tela de onde foi aberta.
     abrir: (x, { valores, depois } = {}) => {
       const v = { titulo: "", etapa: "Ideia", quem: "eu", ...(x || valores) };
-      const lista = (n, rotulo, l, vazio) => `<div><label for="f-${n}">${rotulo}</label><select id="f-${n}" data-c="${n}">${vazio ? `<option value="">${vazio}</option>` : ""}${l.map((o) => { const [a, b] = Array.isArray(o) ? o : [o, o]; return `<option value="${a}" ${a === v[n] ? "selected" : ""}>${b}</option>`; }).join("")}</select></div>`;
-      const campo = (n, rotulo, extra, valor) => `<div><label for="f-${n}">${rotulo}</label><input id="f-${n}" data-c="${n}" ${extra} value="${esc(valor || "")}"></div>`;
-      const area = (n, rotulo) => `<div><label for="f-${n}">${rotulo}</label><textarea id="f-${n}" data-c="${n}" maxlength="5000">${esc(v[n] || "")}</textarea></div>`;
+      const lista = (n, rotulo, l, vazio) => `<div><label for="f-${n}">${P.emoji(rotulo)}</label><select id="f-${n}" data-c="${n}">${vazio ? `<option value="">${vazio}</option>` : ""}${l.map((o) => { const [a, b] = Array.isArray(o) ? o : [o, o]; return `<option value="${a}" ${a === v[n] ? "selected" : ""}>${b}</option>`; }).join("")}</select></div>`;
+      const campo = (n, rotulo, extra, valor) => `<div><label for="f-${n}">${P.emoji(rotulo)}</label><input id="f-${n}" data-c="${n}" ${extra} value="${esc(valor || "")}"></div>`;
+      const area = (n, rotulo) => `<div><label for="f-${n}">${P.emoji(rotulo)}</label><textarea id="f-${n}" data-c="${n}" maxlength="5000">${esc(v[n] || "")}</textarea></div>`;
       const copiar = (n, r) => `<button type="button" class="tb-dica ig-copiar" data-copiar="${n}">${ic("copiar")}${r}</button>`;
       const j = P.janela({
         titulo: x ? "Post" : "Post novo", classe: "ig-ficha", podeFechar: () => { encerrar(); return false; },
@@ -80,9 +80,9 @@
           const l = irmas(p), k = l.indexOf(p), id = "fp-" + esc(p.id);
           return `<div class="rt-parte ${p.tipo === "gancho" ? "ig-gancho" : ""}" data-parte="${esc(p.id)}"><div class="rt-parte-topo"><input class="rt-nome" data-p="nome" maxlength="100" value="${esc(p.nome)}" aria-label="Nome da parte">
               <button type="button" class="icone" data-anda="-1" aria-label="Subir ${esc(p.nome)}" title="Subir" ${k ? "" : "disabled"}>${ic("cima")}</button><button type="button" class="icone" data-anda="1" aria-label="Descer ${esc(p.nome)}" title="Descer" ${k < l.length - 1 ? "" : "disabled"}>${ic("baixo")}</button><button type="button" class="icone" data-tira aria-label="Tirar ${esc(p.nome)}" title="Tirar">${ic("lixo")}</button></div>
-            <div class="campos"><div><label for="${id}-f">Fala</label><textarea id="${id}-f" data-p="fala" maxlength="5000">${esc(p.fala)}</textarea></div><div><label for="${id}-a">O que aparece</label><textarea id="${id}-a" data-p="aparece" maxlength="5000">${esc(p.aparece)}</textarea></div>
-              <div><label for="${id}-r">Referência (link)</label><input id="${id}-r" data-p="referencia" maxlength="1000" value="${esc(p.referencia)}" placeholder="https://"></div>
-              <div><label>Referência (foto)</label><div class="rt-logo">${ehLink(p.foto) ? `<img src="${esc(p.foto)}" alt="Foto de referência"><button type="button" class="btn" data-tira-foto>Tirar foto</button>` : ""}<label class="btn">${p.foto ? "Trocar" : "Enviar foto"}<input type="file" class="sr-only" accept="image/png,image/jpeg,image/webp,image/gif"></label></div></div></div></div>`;
+            <div class="campos"><div><label for="${id}-f">🎙️ Fala</label><textarea id="${id}-f" data-p="fala" maxlength="5000">${esc(p.fala)}</textarea></div><div><label for="${id}-a">👀 O que aparece</label><textarea id="${id}-a" data-p="aparece" maxlength="5000">${esc(p.aparece)}</textarea></div>
+              <div><label for="${id}-r">🔗 Referência (link)</label><input id="${id}-r" data-p="referencia" maxlength="1000" value="${esc(p.referencia)}" placeholder="https://"></div>
+              <div><label>🖼️ Referência (foto)</label><div class="rt-logo">${ehLink(p.foto) ? `<img src="${esc(p.foto)}" alt="Foto de referência"><button type="button" class="btn" data-tira-foto>Tirar foto</button>` : ""}<label class="btn">${p.foto ? "Trocar" : "Enviar foto"}<input type="file" class="sr-only" accept="image/png,image/jpeg,image/webp,image/gif"></label></div></div></div></div>`;
         }).join("") || '<p class="nota">Nenhuma parte ainda. Use os botões abaixo.</p>';
         const alvo = foco && [...j.el.querySelectorAll("[data-parte]")].find((c) => c.dataset.parte === foco);
         if (alvo) { alvo.scrollIntoView({ block: "center" }); alvo.querySelector("textarea").focus({ preventScroll: true }); }
@@ -473,7 +473,7 @@
   }
 
   /* ---------- Ideia rápida, igual nas duas páginas ---------- */
-  const novaHtml = (id) => `<form class="bloco pl-hoje ig-nova"><label for="${id}">Teve uma ideia?</label><input id="${id}" name="ideia" maxlength="300" autocomplete="off" placeholder="Escreva e aperte Enter"><button class="btn principal">${ic("mais")}Guardar</button></form>`;
+  const novaHtml = (id) => `<form class="bloco pl-hoje ig-nova"><label for="${id}">💡 Teve uma ideia?</label><input id="${id}" name="ideia" maxlength="300" autocomplete="off" placeholder="Escreva e aperte Enter"><button class="btn principal">${ic("mais")}Guardar</button></form>`;
   async function guardarIdeia(form, q) {
     const campo = form.elements.ideia, titulo = campo.value.trim(), b = form.querySelector("button");
     if (!titulo || b.disabled) return campo.focus();

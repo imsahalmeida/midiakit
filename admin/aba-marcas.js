@@ -111,8 +111,8 @@
       corpo: `<button type="button" class="btn ret-escrever" data-escrever>${ic("mensagem")}Escrever mensagem</button><label class="marcar"><input type="checkbox" data-falei ${vencido ? "checked" : ""}>Falei com a marca hoje</label>
         <p class="ret-pergunta">Quando você quer voltar a falar?</p>
         <div class="ret-dias">${DIAS.map((n) => `<button type="button" data-dia="${daquiA(n)}"><b>${n} dias</b><small>${porExtenso(daquiA(n))}</small></button>`).join("")}</div>
-        <div class="campos"><div><label for="ret-data">Ou escolha o dia</label><input type="date" id="ret-data" min="${P.hoje()}" value="${vencido ? "" : retomarEm(m)}"></div>
-          <div><label for="ret-obs">Sobre o quê</label><input id="ret-obs" maxlength="200" value="${esc(m.retomar_obs)}" placeholder="Ex.: perguntar se viram a proposta"></div></div>
+        <div class="campos"><div><label for="ret-data">📅 Ou escolha o dia</label><input type="date" id="ret-data" min="${P.hoje()}" value="${vencido ? "" : retomarEm(m)}"></div>
+          <div><label for="ret-obs">💬 Sobre o quê</label><input id="ret-obs" maxlength="200" value="${esc(m.retomar_obs)}" placeholder="Ex.: perguntar se viram a proposta"></div></div>
         <p class="erro-form" hidden></p>`,
       pe: `${m.situacao === "lead" || m.situacao === "conversando" ? '<button type="button" class="btn" data-parar title="A marca vai para a situação Parada e o lembrete some">Não insistir mais</button>' : ""}<button type="button" class="btn" data-sem>Sem lembrete</button><span style="flex:1"></span><button type="button" class="btn principal" data-salvar>Salvar</button>`
     });

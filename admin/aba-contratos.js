@@ -362,11 +362,11 @@
 
   function desenharEditor() {
     const c = atual, d = c.dados, travado = congelado(c), influ = c.modelo === "influ";
-    const campo = (k, rot, extra = "", cls = "") => `<div class="${cls}"><label for="ct-${k}">${rot}</label><input id="ct-${k}" data-k="${k}" value="${esc(d[k] == null ? "" : d[k])}" ${extra}></div>`;
+    const campo = (k, rot, extra = "", cls = "") => `<div class="${cls}"><label for="ct-${k}">${P.emoji(rot)}</label><input id="ct-${k}" data-k="${k}" value="${esc(d[k] == null ? "" : d[k])}" ${extra}></div>`;
     const num = (k, rot, dica = "") => campo(k, rot, `type="number" min="0" step="1" inputmode="numeric" placeholder="${dica}"`);
-    const area = (k, rot, dica = "") => `<div class="inteiro"><label for="ct-${k}">${rot}</label><textarea id="ct-${k}" data-k="${k}" placeholder="${esc(dica)}">${esc(d[k] || "")}</textarea></div>`;
-    const marcar = (k, rot) => `<div class="inteiro"><label class="marcar"><input type="checkbox" data-k="${k}" ${d[k] ? "checked" : ""}>${rot}</label></div>`;
-    const lista = (k, rot, op, v, cls = "") => `<div class="${cls}"><label for="ct-${k}">${rot}</label><select id="ct-${k}" data-k="${k}">${op.map(([a, b]) => `<option value="${esc(a)}" ${String(v || "") === String(a) ? "selected" : ""}>${esc(b)}</option>`).join("")}</select></div>`;
+    const area = (k, rot, dica = "") => `<div class="inteiro"><label for="ct-${k}">${P.emoji(rot)}</label><textarea id="ct-${k}" data-k="${k}" placeholder="${esc(dica)}">${esc(d[k] || "")}</textarea></div>`;
+    const marcar = (k, rot) => `<div class="inteiro"><label class="marcar"><input type="checkbox" data-k="${k}" ${d[k] ? "checked" : ""}>${P.emoji(rot)}</label></div>`;
+    const lista = (k, rot, op, v, cls = "") => `<div class="${cls}"><label for="ct-${k}">${P.emoji(rot)}</label><select id="ct-${k}" data-k="${k}">${op.map(([a, b]) => `<option value="${esc(a)}" ${String(v || "") === String(a) ? "selected" : ""}>${esc(b)}</option>`).join("")}</select></div>`;
     const escolha = (k, rot, op, v) => `<div class="segmento" role="group" aria-label="${rot}">${op.map(([a, b]) => `<button type="button" data-escolha="${k}" data-v="${a}" aria-pressed="${a === v}">${b}</button>`).join("")}</div>`;
     const parte = (t) => `<h4 class="inteiro tb-parte">${t}</h4>`;
     const T = P.trabalho;
@@ -387,11 +387,11 @@
           ${!travado && d.manual ? `<p class="aviso">Você ajustou o texto à mão, então os campos não mudam mais o contrato. <button type="button" class="tb-dica" id="ct-refazer">Voltar a usar os campos</button></p>` : ""}
           <fieldset class="campos" ${travado ? "disabled" : ""}>
             ${lista("trabalho", "Trabalho", [["", "Nenhum"], ...trabalhos.filter((t) => t.id === c.trabalho_id || T.etapa(t) !== "Cancelado").map((t) => [t.id, `${T.marca(t)}: ${descrever(t)}`])], c.trabalho_id, "inteiro")}
-            <div class="inteiro"><label>Tipo de contrato</label><div class="ct-tipo">
+            <div class="inteiro"><label>💼 Tipo de contrato</label><div class="ct-tipo">
               ${escolha("modelo", "Modelo", MODELOS, c.modelo)}${escolha("casal", "Quem participa", [["", "Só eu"], ["1", "Em casal"]], d.casal ? "1" : "")}${escolha("permuta", "Pagamento", [["", "Pago"], ["1", "Permuta"]], d.permuta ? "1" : "")}${escolha("mensal", "Duração", [["", "Uma entrega"], ["1", "Todo mês"]], d.mensal ? "1" : "")}
             </div></div>
             ${parte("Dados da empresa")}
-            <div><label for="ct-marca">Nome da marca *</label><input id="ct-marca" data-k="marca" list="ct-marcas" autocomplete="off" value="${esc(c.marca)}"><datalist id="ct-marcas">${[...new Set([...trabalhos.filter((t) => T.etapa(t) !== "Cancelado").map(T.marca), ...marcas.filter((m) => !m.exemplo).map((m) => m.nome), ...contratos.map((x) => x.marca)].filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt-BR")).map((n) => `<option value="${esc(n)}">`).join("")}</datalist></div>
+            <div><label for="ct-marca">🏷️ Nome da marca *</label><input id="ct-marca" data-k="marca" list="ct-marcas" autocomplete="off" value="${esc(c.marca)}"><datalist id="ct-marcas">${[...new Set([...trabalhos.filter((t) => T.etapa(t) !== "Cancelado").map(T.marca), ...marcas.filter((m) => !m.exemplo).map((m) => m.nome), ...contratos.map((x) => x.marca)].filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt-BR")).map((n) => `<option value="${esc(n)}">`).join("")}</datalist></div>
             <div class="inteiro" id="ct-achei" hidden></div>
             ${campo("documento", "CNPJ (ou CPF)")}
             ${campo("razao", "Razão social", "", "inteiro")}
@@ -403,7 +403,7 @@
               ${num("meses", "Quantos meses (0 = sem prazo para acabar)")}
               ${num("aviso", "Aviso para encerrar antes (dias)")}` : ""}
             ${parte(d.mensal ? "O que está incluído em cada mês" : "O que está incluído")}
-            <div class="inteiro"><label>Pacote fechado</label><div class="tb-pacotes">${[...(P.pacotes || []).filter((p) => (p.categoria === "Influ") === influ && p.id.startsWith("casal") === !!d.casal).map((p) => [p.id, p.curto.replace("Casal ", ""), P.moeda(p.valor).replace(/,00$/, "")]), ["personalizado", "Personalizado", ""]].map(([id, nome, preco]) =>
+            <div class="inteiro"><label>📦 Pacote fechado</label><div class="tb-pacotes">${[...(P.pacotes || []).filter((p) => (p.categoria === "Influ") === influ && p.id.startsWith("casal") === !!d.casal).map((p) => [p.id, p.curto.replace("Casal ", ""), P.moeda(p.valor).replace(/,00$/, "")]), ["personalizado", "Personalizado", ""]].map(([id, nome, preco]) =>
               `<button type="button" class="chip" data-pacote="${id}" aria-pressed="${d.pacote_id === id}">${esc(nome)}${preco ? `<span class="nota">${preco}</span>` : ""}</button>`).join("")}</div></div>
             ${d.pacote_id === "personalizado" ? campo("pacote", "Nome do pacote no contrato", "", "inteiro") : ""}
             <div class="inteiro tb-qtds">${num("videos", influ ? "Reels" : "Vídeos")}${num("fotos", "Fotos")}${influ || P.num(d.stories) ? num("stories", "Combos de stories") : ""}</div>

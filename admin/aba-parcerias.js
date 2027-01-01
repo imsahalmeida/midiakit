@@ -140,7 +140,7 @@
       titulo: p.marca,
       corpo: `<form class="campos"><p class="inteiro pl-oque"><b>${esc(item.texto)}</b>${feito ? ' <span class="pilula pago">Feito</span>' : ""}</p>
         ${cupomELink(p, "inteiro ")}
-        <div class="inteiro"><label for="en-data">Dia</label><input type="date" id="en-data" value="${data}"></div>${p.obs ? `<p class="inteiro nota pc-obs">${esc(p.obs)}</p>` : ""}</form>`,
+        <div class="inteiro"><label for="en-data">📅 Dia</label><input type="date" id="en-data" value="${data}"></div>${p.obs ? `<p class="inteiro nota pc-obs">${esc(p.obs)}</p>` : ""}</form>`,
       pe: `${data ? '<button type="button" class="btn" data-tirar>Tirar do dia</button>' : ""}<span style="flex:1"></span><button type="button" class="btn" data-feito>${feito ? "Desmarcar" : `${ic("check")}Feito`}</button><button type="button" class="btn principal" data-salvar>Salvar dia</button>`
     });
     const q = (s) => j.el.querySelector(s), ir = (m) => { j.fechar(); mudar(m); };
@@ -161,17 +161,17 @@
       titulo: p ? "Editar parceria" : "Nova parceria",
       valores: p ? { ...p, comissao_pct: P.num(p.comissao_pct) || "", inicio: dia(p.inicio), ate: dia(p.ate) } : { formato: formato || "influ", situacao: "ativa" },
       campos: [
-        { nome: "marca", rotulo: "🏷️ Marca", obrigatorio: true, sugestoes: [...new Set(marcas.map((m) => m.nome).filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt-BR")) },
-        { nome: "formato", rotulo: "✨ Como você atua", tipo: "lista", opcoes: FORMATOS },
-        { nome: "comissao_pct", rotulo: "💸 Minha comissão (%)", tipo: "dinheiro", dica: "Ex.: 10", inteiro: true },
-        { nome: "ganho", rotulo: "🎁 O que eu ganho", inteiro: true, dica: "Ex.: 10% por venda + produtos todo mês" },
-        { nome: "cupom", rotulo: "🎟️ Nome do cupom", dica: "Ex.: SARAH10" },
-        { nome: "link", rotulo: "🔗 Link do cupom", tipo: "link", dica: "Cole aqui o link que já vai com o cupom" },
-        { nome: "entregas", rotulo: "🎬 O que entrego todo mês (uma coisa por linha)", tipo: "area" },
-        { nome: "inicio", rotulo: "📅 Começou em", tipo: "data" },
-        { nome: "ate", rotulo: "⏳ Vale até", tipo: "data" },
-        { nome: "situacao", rotulo: "💛 Situação", tipo: "lista", opcoes: SITUACOES, inteiro: true },
-        { nome: "obs", rotulo: "📝 Observação", tipo: "area" }
+        { nome: "marca", rotulo: "🏷️ Marca", obrigatorio: true, sugestoes: [...new Set(marcas.map((m) => m.nome).filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt-BR")) },
+        { nome: "formato", rotulo: "✨ Como você atua", tipo: "lista", opcoes: FORMATOS },
+        { nome: "comissao_pct", rotulo: "💸 Minha comissão (%)", tipo: "dinheiro", dica: "Ex.: 10", inteiro: true },
+        { nome: "ganho", rotulo: "🎁 O que eu ganho", inteiro: true, dica: "Ex.: 10% por venda + produtos todo mês" },
+        { nome: "cupom", rotulo: "🎟️ Nome do cupom", dica: "Ex.: SARAH10" },
+        { nome: "link", rotulo: "🔗 Link do cupom", tipo: "link", dica: "Cole aqui o link que já vai com o cupom" },
+        { nome: "entregas", rotulo: "🎬 O que entrego todo mês (uma coisa por linha)", tipo: "area" },
+        { nome: "inicio", rotulo: "📅 Começou em", tipo: "data" },
+        { nome: "ate", rotulo: "⏳ Vale até", tipo: "data" },
+        { nome: "situacao", rotulo: "💛 Situação", tipo: "lista", opcoes: SITUACOES, inteiro: true },
+        { nome: "obs", rotulo: "📝 Observação", tipo: "area" }
       ],
       aoSalvar: async (d) => {
         if (d.link && !/^https?:\/\//i.test(d.link)) {
@@ -201,7 +201,7 @@
     campo("entregas").placeholder = "1 Reels em collab\n4 combos de stories";
     // Mostra como o texto vai virar marcações, e os dias preferidos quando tem stories
     const marcados = p && Array.isArray(p.dias) ? p.dias : [];
-    campo("entregas").insertAdjacentHTML("afterend", `<p class="pc-explica" id="pc-conta" aria-live="polite"></p><div id="pc-dias"><label>📲 Melhores dias para os stories (se a marca preferir)</label><div class="tb-pacotes">${SEMANA.map(([d, n]) => `<button type="button" class="chip" data-d="${d}" aria-pressed="${marcados.includes(d)}">${n}</button>`).join("")}</div></div>`);
+    campo("entregas").insertAdjacentHTML("afterend", `<p class="pc-explica" id="pc-conta" aria-live="polite"></p><div id="pc-dias"><label>📲 Melhores dias para os stories (se a marca preferir)</label><div class="tb-pacotes">${SEMANA.map(([d, n]) => `<button type="button" class="chip" data-d="${d}" aria-pressed="${marcados.includes(d)}">${n}</button>`).join("")}</div></div>`);
     j.el.querySelector("#pc-dias").onclick = (e) => { const b = e.target.closest("[data-d]"); if (b) b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") !== "true"); };
     const contar = () => {
       const l = entregasDe({ entregas: campo("entregas").value }), s = l.filter((x) => x.stories).length, f = l.length - s;

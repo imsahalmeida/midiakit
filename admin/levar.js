@@ -102,7 +102,7 @@
     const j = P.janela({
       titulo: "Prazos no calendário do celular", classe: "lv-janela",
       corpo: `<p style="margin-top:0">Baixe um arquivo com as suas datas para o calendário do celular te avisar às 9h do dia.</p>
-        <div class="campos"><div class="inteiro"><label for="lv-dias">Levar o que tem nos próximos</label><select id="lv-dias"><option value="30">30 dias</option><option value="60">60 dias</option><option value="90">90 dias</option></select></div></div>
+        <div class="campos"><div class="inteiro"><label for="lv-dias">📅 Levar o que tem nos próximos</label><select id="lv-dias"><option value="30">30 dias</option><option value="60">60 dias</option><option value="90">90 dias</option></select></div></div>
         <div class="lv-grupos">${GRUPOS.map(([k, r, sim]) => `<label class="marcar"><input type="checkbox" value="${k}" ${sim ? "checked" : ""}><span>${r}</span><b></b></label>`).join("")}</div>
         <p class="nota"><b>No iPhone:</b> abra o arquivo e toque em adicionar tudo.<br><b>No Google Agenda:</b> no computador, entre em Configurações, Importar, e escolha o arquivo. Aparece no celular também.</p>
         <p class="nota">Se uma data mudar no painel, o celular não fica sabendo sozinho: baixe de novo. Crie um calendário só para isso, assim é fácil apagar e trocar.</p>`,

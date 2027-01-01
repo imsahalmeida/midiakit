@@ -151,6 +151,25 @@ window.P = (function () {
 
   /* ---------- Formulário pronto ----------
      campos: [{ nome, rotulo, tipo: texto|email|tel|link|data|numero|dinheiro|area|lista|marcar, opcoes, obrigatorio, inteiro, sugestoes }] */
+  // Um emoji para cada campo do painel, num lugar só. Vale a primeira linha que combinar com o começo do nome.
+  const EMOJIS = [
+    [/^(Nome da marca|Marca)/, "🏷️"], [/^Instagram|^Meu Instagram/, "📸"], [/^E-mail/, "💌"], [/^Telefone/, "📱"],
+    [/^(Categoria|Tipo|Contar)/, "🗂️"], [/^Nicho/, "🎯"], [/^(De onde veio|De quem|Agência|Plataformas)/, "🧭"], [/^Como começou/, "👋"],
+    [/^(Pacote|Nome do pacote|O que inclui|O que a marca contratou)/, "📦"], [/^(Vídeos|Reels|O que é)/, "🎬"], [/^Fotos/, "📷"], [/^Combos/, "📲"],
+    [/^(Vai para o meu feed|Também vai para o meu feed|Post em collab)/, "🤝"], [/^Repostagem/, "🎵"],
+    [/^Hora/, "⏰"], [/^Quantas horas/, "⏱️"], [/^Quantas diárias/, "☀️"], [/^(Local|Endereço|Cidade)/, "📍"], [/^(Onde podem usar|Imagem liberada)/, "🖼️"],
+    [/^Figurino/, "👗"], [/^(Dias de uso|Pode usar até)/, "📣"], [/^(Etapa|Status|Situação|Momento)/, "🚦"],
+    [/^(Quando deve cair|Recebi em)/, "🗓️"], [/^(Prazo|Dia|Data|Começa|Último contato|Contados|De qual mês)/, "📅"], [/^(Repete|Retomar)/, "🔁"], [/^(Até|Vale)/, "⏳"],
+    [/^Roteiro/, "✍️"], [/^(É permuta|A marca vai mandar|O que a marca vai dar)/, "🎁"], [/^(Valor|Cachê)/, "💰"], [/^Já recebi/, "✅"], [/^(Chave PIX|Como paga)/, "💸"],
+    [/^(Nome da campanha|Título)/, "✨"], [/^(Observação|Anotações|Detalhes|Entregas|Descreva)/, "📝"], [/^(Sobre o quê|Texto|Legenda|Revise)/, "💬"],
+    [/^(Meu nome|Nome completo|Como me apresento|Como se apresenta|Representante|Quem aparece)/, "🙋"], [/^(CPF|RG|CNPJ)/, "🪪"], [/^Razão social/, "🏢"],
+    [/^(Link|Referência \(link)/, "🔗"], [/^(Capa|Referência \(foto|Logo)/, "🖼️"], [/^Formato/, "🎞️"], [/^Objetivo/, "🎯"], [/^Funil/, "🧲"],
+    [/^Destaque/, "⭐"], [/^Mostrar no site/, "👀"], [/^Quantas marcas/, "🏆"], [/^Nome, só/, "🏷️"], [/^(Trabalho|Tipo de contrato)/, "💼"],
+    [/^(Quantos|Quantas|Ajustes|Rodadas)/, "🔢"], [/^Aviso/, "🔔"], [/^(Paga até|Multa|Juros)/, "💸"], [/^(Meses|Duração|Uso em|Por quanto)/, "⏳"],
+    [/^Fala/, "🎙️"], [/^O que aparece/, "👀"], [/^Cor da marca/, "🎨"]
+  ];
+  P.emoji = (nome) => { const e = EMOJIS.find(([r]) => r.test(nome)); return e ? `${e[1]}\u2002${nome}` : nome; };
+
   P.formulario = ({ titulo, campos, valores, aoSalvar, aoApagar, textoSalvar }) => {
     valores = valores || {};
     const campoHtml = (c) => {
@@ -158,7 +177,7 @@ window.P = (function () {
       const v = valores[c.nome];
       const req = c.obrigatorio ? "required" : "";
       const cls = c.inteiro || c.tipo === "area" ? "inteiro" : "";
-      if (c.tipo === "marcar") return `<div class="${cls}"><label class="marcar"><input type="checkbox" id="${id}" name="${c.nome}" ${v ? "checked" : ""}>${P.esc(c.rotulo)}</label></div>`;
+      if (c.tipo === "marcar") return `<div class="${cls}"><label class="marcar"><input type="checkbox" id="${id}" name="${c.nome}" ${v ? "checked" : ""}>${P.esc(P.emoji(c.rotulo))}</label></div>`;
       let ctl;
       if (c.tipo === "lista") {
         ctl = `<select id="${id}" name="${c.nome}" ${req}>${c.opcoes.map(([val, rot]) => `<option value="${P.esc(val)}" ${String(v == null ? c.padrao : v) === String(val) ? "selected" : ""}>${P.esc(rot)}</option>`).join("")}</select>`;
@@ -171,7 +190,7 @@ window.P = (function () {
         ctl = `<input id="${id}" name="${c.nome}" type="${tipo === "url" ? "text" : tipo}" ${extra} ${lista} ${req} value="${P.esc(v == null ? "" : v)}" placeholder="${P.esc(c.dica || "")}">` +
           (lista ? `<datalist id="${id}-l">${c.sugestoes.map((s) => `<option value="${P.esc(s)}">`).join("")}</datalist>` : "");
       }
-      return `<div class="${cls}"><label for="${id}">${P.esc(c.rotulo)}${c.obrigatorio ? " *" : ""}</label>${ctl}</div>`;
+      return `<div class="${cls}"><label for="${id}">${P.esc(P.emoji(c.rotulo))}${c.obrigatorio ? " *" : ""}</label>${ctl}</div>`;
     };
     const j = P.janela({
       titulo,
